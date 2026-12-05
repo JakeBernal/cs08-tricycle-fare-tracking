@@ -1,0 +1,38 @@
+{
+  "name": "cs08-tricycle-fare-tracking",
+  "version": "1.0.0",
+  "description": "Tricycle Fare Calculator and Route API",
+  "main": "src/server.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "seed": "node --env-file=.env src/db/seed.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JakeBernal/cs08-tricycle-fare-tracking.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/JakeBernal/cs08-tricycle-fare-tracking/issues"
+  },
+  "homepage": "https://github.com/JakeBernal/cs08-tricycle-fare-tracking#readme",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.26.1"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0"
+  }
+}
