@@ -7,7 +7,8 @@
     "test": "node --test",
     "start": "node --env-file=.env src/server.js",
     "dev": "node --watch --env-file=.env src/server.js",
-    "seed": "node --env-file=.env src/db/seed.js"
+    "seed": "node --env-file=.env src/db/seed.js",
+    "db:check": "node --env-file=.env src/db/healthCheck.js"
   },
   "repository": {
     "type": "git",
