@@ -8,6 +8,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import pool from '../db/pool.js';
+import { recordAccountActivity } from '../utils/eventBus.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
@@ -86,6 +87,11 @@ export async function register(req, res, next) {
             [cleanName, cleanEmail, passwordHash, 'passenger']
         );
 
+        await recordAccountActivity(
+        result.insertId,
+        'USER_REGISTERED',
+        'New passenger account registered.'
+        );
         return res.status(201).json({
             message: 'Registration successful.',
             user: {
@@ -156,6 +162,12 @@ export async function login(req, res, next) {
             }
         );
 
+        await recordAccountActivity(
+            user.id,
+            'USER_LOGIN',
+            'User logged in successfully.'
+        );
+        
         return res.status(200).json({
             message: 'Login successful.',
             token,

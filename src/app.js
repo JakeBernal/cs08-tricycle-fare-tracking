@@ -1,17 +1,23 @@
+
 // CS08 - Tricycle Fare Tracking System
 // Course: ELEC 3 - Node.js
 // Contributor: JesseZero2
-// Date: December 5, 2026
+// Date: December 6, 2026
 // Description: Express application configuration
 
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 
+// Database health check
 import { checkDatabaseConnection } from './db/healthCheck.js';
 
+// API routes
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import settingsRoutes from './routes/settingsRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
+// Error handling middleware
 import {
     notFound,
     errorHandler
@@ -42,7 +48,10 @@ app.use(express.urlencoded({
     extended: false
 }));
 
-// API health check
+// =========================================
+// DATABASE AND SERVER HEALTH CHECK
+// =========================================
+
 app.get('/api/health', async (req, res) => {
     try {
         await checkDatabaseConnection();
@@ -63,12 +72,33 @@ app.get('/api/health', async (req, res) => {
     }
 });
 
-// Additional API routes will be mounted here.
+// =========================================
+// API ROUTES
+// =========================================
+
+// Authentication: registration and login
 app.use('/api/auth', authRoutes);
+
+// User accounts and protected profiles
 app.use('/api/users', userRoutes);
 
-// Handle unknown endpoints and application errors
+// Public fare settings and administrator updates
+app.use('/api/settings', settingsRoutes);
+
+// Administrator dashboard
+app.use('/api/admin', adminRoutes);
+
+// Additional fare and route APIs will be
+// integrated by Member 2.
+
+// =========================================
+// ERROR HANDLING
+// =========================================
+
+// Handle unknown endpoints
 app.use(notFound);
+
+// Handle application errors
 app.use(errorHandler);
 
 export default app;
