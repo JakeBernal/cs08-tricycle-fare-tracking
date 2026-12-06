@@ -9,6 +9,9 @@ import { randomUUID } from 'node:crypto';
 
 import { checkDatabaseConnection } from './db/healthCheck.js';
 
+import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+
 import {
     notFound,
     errorHandler
@@ -61,6 +64,8 @@ app.get('/api/health', async (req, res) => {
 });
 
 // Additional API routes will be mounted here.
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
 // Handle unknown endpoints and application errors
 app.use(notFound);

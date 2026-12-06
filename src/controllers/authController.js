@@ -1,0 +1,173 @@
+
+// CS08 - Tricycle Fare Tracking System
+// Course: ELEC 3 - Node.js
+// Contributor: JesseZero2
+// Date: December 5, 2026
+// Description: User registration and login
+
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import pool from '../db/pool.js';
+
+const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
+
+if (!JWT_SECRET || JWT_SECRET.length < 32 ||
+    JWT_SECRET === 'replace_with_a_long_random_secret_string') {
+    throw new Error('A secure JWT secret is required.');
+}
+
+// Return consistent API errors
+function sendError(res, statusCode, message) {
+    return res.status(statusCode).json({
+        error: 'Request Error',
+        message,
+        statusCode
+    });
+}
+
+// Register a new passenger
+export async function register(req, res, next) {
+    try {
+        const { name, email, password } = req.body || {};
+
+        if (
+            typeof name !== 'string' ||
+            typeof email !== 'string' ||
+            typeof password !== 'string'
+        ) {
+            return sendError(res, 400, 'All fields are required.');
+        }
+
+        const cleanName = name.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!cleanName || cleanName.length > 100) {
+            return sendError(res, 400, 'Invalid name.');
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (
+            !emailPattern.test(cleanEmail) ||
+            cleanEmail.length > 150
+        ) {
+            return sendError(res, 400, 'Invalid email address.');
+        }
+
+        if (
+            password.length < 8 ||
+            Buffer.byteLength(password, 'utf8') > 72
+        ) {
+            return sendError(
+                res, 400,
+                'Password must have at least 8 characters and at most 72 bytes.'
+            );
+        }
+
+        // Check for an existing email
+        const [existing] = await pool.execute(
+            'SELECT id FROM users WHERE email = ?',
+            [cleanEmail]
+        );
+
+        if (existing.length > 0) {
+            return sendError(res, 409, 'Email already registered.');
+        }
+
+        // Hash password before storing it
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        // Public registration always creates a passenger
+        const [result] = await pool.execute(
+            `INSERT INTO users
+             (name, email, password_hash, role)
+             VALUES (?, ?, ?, ?)`,
+            [cleanName, cleanEmail, passwordHash, 'passenger']
+        );
+
+        return res.status(201).json({
+            message: 'Registration successful.',
+            user: {
+                id: result.insertId,
+                name: cleanName,
+                email: cleanEmail,
+                role: 'passenger'
+            }
+        });
+
+    } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return sendError(res, 409, 'Email already registered.');
+        }
+
+        next(error);
+    }
+}
+
+// Authenticate an existing account
+export async function login(req, res, next) {
+    try {
+        const { email, password } = req.body || {};
+
+        if (
+            typeof email !== 'string' ||
+            typeof password !== 'string' ||
+            !email.trim() ||
+            !password ||
+            Buffer.byteLength(password, 'utf8') > 72
+        ) {
+            return sendError(res, 400, 'Email and password are required.');
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+
+        const [rows] = await pool.execute(
+            `SELECT id, name, email, password_hash, role
+             FROM users WHERE email = ?`,
+            [cleanEmail]
+        );
+
+        if (rows.length === 0) {
+            return sendError(res, 401, 'Invalid email or password.');
+        }
+
+        const user = rows[0];
+
+        const passwordMatches = await bcrypt.compare(
+            password,
+            user.password_hash
+        );
+
+        if (!passwordMatches) {
+            return sendError(res, 401, 'Invalid email or password.');
+        }
+
+        // Generate signed authentication token
+        const token = jwt.sign(
+            {
+                id: user.id,
+                role: user.role
+            },
+            JWT_SECRET,
+            {
+                algorithm: 'HS256',
+                expiresIn: JWT_EXPIRES_IN
+            }
+        );
+
+        return res.status(200).json({
+            message: 'Login successful.',
+            token,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
