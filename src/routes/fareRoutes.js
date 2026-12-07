@@ -11,7 +11,8 @@ import { Router } from 'express';
 
 import {
     listFares,
-    getFare
+    getFare,
+    createFare
 } from '../controllers/fareController.js';
 
 import {
@@ -20,7 +21,7 @@ import {
 
 const router = Router();
 
-// All fare history endpoints require authentication.
+// All fare endpoints require authentication.
 router.use(authenticate);
 
 // Retrieve fare history.
@@ -28,5 +29,8 @@ router.get('/', listFares);
 
 // Retrieve a specific fare record.
 router.get('/:id', getFare);
+
+// Calculate and save a fare.
+router.post('/', createFare);
 
 export default router;
