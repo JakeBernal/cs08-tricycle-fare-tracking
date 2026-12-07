@@ -17,6 +17,7 @@ import userRoutes from './routes/userRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import routeRoutes from './routes/routeRoutes.js';
+import fareRoutes from './routes/fareRoutes.js';
 
 // Error handling middleware
 import {
@@ -90,9 +91,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.use('/api/routes', routeRoutes);
-
-// Additional fare and route APIs will be
-// integrated by Member 2.
+app.use('/api/fares', fareRoutes);
 
 // =========================================
 // ERROR HANDLING
