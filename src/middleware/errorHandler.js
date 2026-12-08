@@ -1,8 +1,38 @@
+
 // CS08 - Tricycle Fare Tracking System
 // Course: ELEC 3 - Node.js
 // Contributor: JesseZero2
 // Date: December 5, 2026
 // Description: Centralized API error handling
+// Updated by: John Nicole Adolfo (adolfojohn29-blip)
+// Section: IV - BSIT - A
+// Updated: December 8, 2026
+// Improvement: Safe external API error responses
+
+const errorLabels = {
+    502: 'Bad Gateway',
+    503: 'Service Unavailable',
+    504: 'Gateway Timeout'
+};
+
+// Only approved messages may be exposed for server errors.
+const safeMessages = {
+    502: [
+        'Invalid location provider response.',
+        'Unable to contact the location provider.',
+        'Routing provider returned an error.',
+        'Invalid routing provider response.',
+        'Unable to contact the routing provider.'
+    ],
+    503: [
+        'Location service is currently busy.',
+        'Active fare settings are unavailable.'
+    ],
+    504: [
+        'Location search timed out.',
+        'Route calculation timed out.'
+    ]
+};
 
 export function notFound(req, res) {
     res.status(404).json({
@@ -17,23 +47,49 @@ export function errorHandler(error, req, res, next) {
         return next(error);
     }
 
-    const statusCode = error.statusCode || error.status || 500;
+    const requestedStatus =
+        error.statusCode || error.status || 500;
+
+    const statusCode =
+        Number.isInteger(requestedStatus) &&
+        requestedStatus >= 400 &&
+        requestedStatus <= 599
+            ? requestedStatus
+            : 500;
+
+    let message = error.message;
 
     if (statusCode >= 500) {
         console.error(
             `[${req.requestId}]`,
             error.message
         );
+
+        // Hide unexpected internal error details.
+        message = 'An internal server error occurred.';
+
+        // Allow known and safe service messages.
+        if (safeMessages[statusCode]?.includes(error.message)) {
+            message = error.message;
+        }
+
+        // Handle known Nominatim HTTP failures.
+        if (
+            statusCode === 502 &&
+            /^Location provider returned HTTP [1-5]\d{2}\.$/
+                .test(error.message)
+        ) {
+            message = 'Location provider returned an error.';
+        }
     }
 
     res.status(statusCode).json({
-        error: statusCode >= 500
-            ? 'Server Error'
-            : 'Request Error',
+        error: errorLabels[statusCode] ||
+            (statusCode >= 500
+                ? 'Server Error'
+                : 'Request Error'),
 
-        message: statusCode >= 500
-            ? 'An internal server error occurred.'
-            : error.message,
+        message,
 
         statusCode
     });
