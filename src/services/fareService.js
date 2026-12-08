@@ -1,8 +1,8 @@
 // CS08 - Tricycle Fare Tracking System
 // Course: ELEC 3 - Node.js
 // Contributor: adolfojohn29-blip
-// Full Name: Enter your full name
-// Section: Enter your section
+// Full Name: John Nicole Adolfo
+// Section: IV - BSIT - A
 // Responsibility: Member 2 - Fare Calculation Service
 // Date: December 7, 2026
 
