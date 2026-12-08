@@ -324,7 +324,10 @@ async function showRecordCounts(connection) {
 async function seedDatabase() {
     if (
         process.env.NODE_ENV !== 'development' ||
-        dbConfig.database !== 'cs08_fare_tracking'
+        ![
+            'cs08_fare_tracking',
+            'cs08_fare_tracking_member2'
+        ].includes(dbConfig.database)
     ) {
         throw new Error(
             'Demo seeding is allowed only in the CS08 development database.'

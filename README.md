@@ -175,8 +175,8 @@ External requests are executed from the Express backend using Node.js built-in `
 ### Steps
 ```bash
 # 1. Clone the repository
-git clone https://github.com/JakeBernal/s08-tricycle-fare-tracking.git
-cd s08-tricycle-fare-tracking
+git clone https://github.com/JakeBernal/cs08-tricycle-fare-tracking.git
+cd cs08-tricycle-fare-tracking
 
 # 2. Install dependencies
 npm install
@@ -277,10 +277,17 @@ AI assistance was used during this project for repository scaffolding, architect
 
 ---
 
+
 ## 17. Contributors
 
 | Role | Responsibility | GitHub |
 | :--- | :--- | :--- |
 | **Member 1** | Backend Core, MySQL Database, Authentication & Admin API | *TBD* |
-| **Member 2** | Fare Calculation Service, Nominatim/OSRM Integration & Automated Tests | *TBD* |
+| **Member 2** | Fare Calculation, External API Integration, Fare History APIs & Automated Testing | [@adolfojohn29-blip](https://github.com/adolfojohn29-blip) |
 | **Member 3** | Repository Setup, Frontend UI, Leaflet Map, Architecture Page & Documentation | [@JakeBernal](https://github.com/JakeBernal) |
+
+### Member 2 Development Documentation
+
+- [Backend Development Documentation](docs/member2-development.md)
+- [Backend Testing Evidence](docs/screenshots/member2/)
+- Final verified automated test results: **54/54 passed**.

@@ -5,7 +5,7 @@
 -- Date: December 5, 2026
 -- Description: MySQL database schema
 
-USE cs08_fare_tracking;
+-- Database is selected through the application configuration.
 
 -- =========================================
 -- 1. USERS TABLE
