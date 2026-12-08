@@ -12,7 +12,8 @@ import { Router } from 'express';
 import {
     listFares,
     getFare,
-    createFare
+    createFare,
+    deleteFare
 } from '../controllers/fareController.js';
 
 import {
@@ -32,5 +33,8 @@ router.get('/:id', getFare);
 
 // Calculate and save a fare.
 router.post('/', createFare);
+
+// Delete an authorized fare record.
+router.delete('/:id', deleteFare);
 
 export default router;

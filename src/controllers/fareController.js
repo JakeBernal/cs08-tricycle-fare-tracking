@@ -361,3 +361,122 @@ export async function createFare(req, res, next) {
         }
     }
 }
+
+// DELETE /api/fares/:id
+// Delete an authorized fare record.
+export async function deleteFare(req, res, next) {
+    let connection;
+    let committed = false;
+
+    try {
+        const { id } = req.params;
+
+        // Validate the fare ID.
+        if (!validFareId(id)) {
+            throw requestError(
+                'Invalid fare record ID.',
+                400
+            );
+        }
+
+        const fareId = Number(id);
+        const userId = req.user.id;
+
+        connection = await pool.getConnection();
+
+        await connection.beginTransaction();
+
+        let sql = `
+            SELECT id, user_id, route_id
+            FROM fare_calculations
+            WHERE id = ?
+        `;
+
+        const parameters = [fareId];
+
+        // Passengers can only delete their own fares.
+        if (req.user.role !== 'admin') {
+            sql += ' AND user_id = ?';
+            parameters.push(userId);
+        }
+
+        // Lock the record during the transaction.
+        sql += ' FOR UPDATE';
+
+        const [rows] = await connection.execute(
+            sql,
+            parameters
+        );
+
+        if (rows.length === 0) {
+            throw requestError(
+                'Fare record not found.',
+                404
+            );
+        }
+
+        // Delete only the fare calculation.
+        await connection.execute(
+            'DELETE FROM fare_calculations WHERE id = ?',
+            [fareId]
+        );
+
+        const action = 'FARE_DELETED';
+
+        const description =
+            `Deleted fare calculation #${fareId}.`;
+
+        // Record deletion activity.
+        await connection.execute(
+            `INSERT INTO activity_logs (
+                user_id,
+                action,
+                description
+            ) VALUES (?, ?, ?)`,
+            [userId, action, description]
+        );
+
+        // Save database changes together.
+        await connection.commit();
+
+        committed = true;
+
+        // Publish activity after successful commit.
+        try {
+            publishActivity(
+                userId,
+                action,
+                description
+            );
+        } catch (loggingError) {
+            console.error(
+                'Activity event failed:',
+                loggingError.message
+            );
+        }
+
+        res.status(200).json({
+            message: 'Fare deleted successfully.',
+            fare_id: fareId
+        });
+
+    } catch (error) {
+        if (connection && !committed) {
+            try {
+                await connection.rollback();
+            } catch (rollbackError) {
+                console.error(
+                    'Transaction rollback failed:',
+                    rollbackError.message
+                );
+            }
+        }
+
+        next(error);
+
+    } finally {
+        if (connection) {
+            connection.release();
+        }
+    }
+}
