@@ -37,7 +37,7 @@ function render(data, saved = false) {
     const values = displayValues(data);
     for (const [key, value] of Object.entries(values)) document.getElementById('fare-' + key).textContent = value;
     context.textContent = (saved ? 'Saved fare' : 'Preview') + ' - ' + form.elements.discount_type.selectedOptions[0].textContent;
-    routeDescription.textContent = 'A: ' + data.route.origin.name + ' ? B: ' + data.route.destination.name;
+    routeDescription.textContent = 'A: ' + data.route.origin.name + ' \u2192 B: ' + data.route.destination.name;
     routeDescription.hidden = false; routeMap.show(data.route);
 }
 function invalidate() {
@@ -78,10 +78,10 @@ saveButton.addEventListener('click', async () => {
         const changes = changedValues(before, data);
         differences.replaceChildren(); differences.hidden = false;
         const summary = document.createElement('p');
-        summary.textContent = changes.length ? 'The server refreshed these values when saving (preview ? saved):' : 'The saved fare amounts match your preview.';
+        summary.textContent = changes.length ? 'The server refreshed these values when saving (preview \u2192 saved):' : 'The saved fare amounts match your preview.';
         differences.append(summary);
         for (const change of changes) {
-            const line = document.createElement('p'); line.textContent = change.key.replaceAll('_',' ') + ': ' + change.before + ' ? ' + change.after; differences.append(line);
+            const line = document.createElement('p'); line.textContent = change.key.replaceAll('_',' ') + ': ' + change.before + ' \u2192 ' + change.after; differences.append(line);
         }
         if (before.fare_setting_id !== data.fare_setting_id) {
             const line = document.createElement('p'); line.textContent = 'The active fare settings changed during saving.'; differences.append(line);

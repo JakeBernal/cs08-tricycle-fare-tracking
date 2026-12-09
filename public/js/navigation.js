@@ -13,14 +13,18 @@ function updateNavigation() {
     const session = readSession();
     const container = document.querySelector('.nav-auth');
     nav.querySelector('[data-passenger-history]')?.remove();
-    const about = nav.querySelector('a[href="/index.html#about"]');
-    if (about) about.hidden = session?.user.role === 'passenger';
+    const about = nav.querySelector('a[href="/about.html"]');
+
     if (session?.user.role === 'passenger') {
         const history = document.createElement('a');
         history.href = '/history.html'; history.textContent = 'History';
         history.dataset.page = 'history'; history.dataset.passengerHistory = '';
         nav.insertBefore(history, about || container);
     }
+    document.querySelectorAll('[data-history-shortcut]').forEach(link => {
+        link.href = session ? (session.user.role === 'admin' ? '/admin.html' : '/history.html') : '/login.html';
+        link.textContent = session ? (session.user.role === 'admin' ? 'View system records' : 'View history') : 'Log in to view history';
+    });
     if (session) {
         const link = document.createElement('a'); link.href = landingPage(session.user.role); link.className = 'button button-outline'; link.textContent = session.user.role === 'admin' ? 'Admin dashboard' : 'My account';
         if (['dashboard', 'admin'].includes(document.body.dataset.page)) link.setAttribute('aria-current', 'page');
