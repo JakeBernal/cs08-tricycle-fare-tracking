@@ -50,7 +50,7 @@ export function initializeSettings({ onUpdated, onDenied }) {
         try{
             const latest=await read();
             if(latest.id!==request.id||settingChanges(active,latest).length)throw new Error('The active settings changed during review. Cancel, reload settings, and review again.');
-            const data=await apiRequest('/api/settings/fares',{method:'PUT',body:request.body,authenticated:true});
+            const data=await apiRequest('/api/settings/fares',{method:'PUT',body:request.body,authenticated:true,expectedSettingsVersion:request.id});
             fill(normalizeSettings(data.settings));saving=false;dialog.close();
             setStatus(status,'Fare settings saved as active version #'+active.id+'. Historical fare values and earlier settings versions are preserved.','success');
             try{await onUpdated();}catch{setStatus(status,'Settings were saved, but dashboard data could not refresh. Use Refresh dashboard.','success');}

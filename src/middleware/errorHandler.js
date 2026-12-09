@@ -59,6 +59,8 @@ export function errorHandler(error, req, res, next) {
             : 500;
 
     let message = error.message;
+    if (error.type === 'entity.parse.failed') message = 'Invalid JSON request body.';
+    if (error.type === 'entity.too.large') message = 'Request body is too large.';
 
     if (statusCode >= 500) {
         console.error(

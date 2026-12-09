@@ -7,6 +7,7 @@
 // Date: December 7, 2026
 
 import { setTimeout as delay } from 'node:timers/promises';
+import { retryDelay } from '../utils/providerBackoff.js';
 
 // Create errors compatible with the Express error handler.
 function serviceError(message, statusCode) {
@@ -32,6 +33,7 @@ export function createNominatimService({
     let requestQueue = Promise.resolve();
     let lastRequestTime = 0;
     let pendingRequests = 0;
+    let blockedUntil = 0;
 
     // Format and validate returned location coordinates.
     function formatLocation(place) {
@@ -75,6 +77,7 @@ export function createNominatimService({
         }
 
         cache.delete(cacheKey);
+        if (Date.now() < blockedUntil) throw serviceError('Location service is currently busy.', 503);
 
         if (
             !baseUrl ||
@@ -117,6 +120,7 @@ export function createNominatimService({
             });
 
             if (!response.ok) {
+                if ([429, 503].includes(response.status)) blockedUntil = Date.now() + retryDelay(response);
                 throw serviceError(
                     `Location provider returned HTTP ${response.status}.`,
                     502

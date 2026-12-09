@@ -22,6 +22,9 @@ export function writeActivityLog(activity) {
         ...activity
     }) + '\n';
 
+    // Cloud filesystems are ephemeral; production defaults to platform-collected stdout.
+    if (process.env.NODE_ENV === 'production') { process.stdout.write(entry); return; }
+
     mkdir(logDirectory, { recursive: true }, (error) => {
         if (error) {
             console.error('Log directory error:', error.code);

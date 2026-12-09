@@ -36,6 +36,7 @@ export async function getFareSettings(req, res, next) {
             });
         }
 
+        res.setHeader('ETag', '"' + rows[0].id + '"');
         res.status(200).json({
             disclaimer: 'DEMO fares for academic purposes only.',
             settings: formatSettings(rows[0])
@@ -49,11 +50,21 @@ export async function getFareSettings(req, res, next) {
 // Administrator endpoint: update fare rules
 export async function updateFareSettings(req, res, next) {
     let connection;
+    let committed = false;
 
     try {
+        const expected = req.get('If-Match');
+        if (expected && !/^"[1-9]\d*"$/.test(expected)) {
+            const error = new Error('If-Match must contain a quoted settings version.');
+            error.statusCode = 400; throw error;
+        }
         connection = await pool.getConnection();
 
         await connection.beginTransaction();
+
+        // Every updater locks the same immutable historical row before reading active state.
+        // This serializes version changes even when the previous active row is replaced.
+        await connection.query('SELECT id FROM fare_settings ORDER BY id ASC LIMIT 1 FOR UPDATE');
 
         const [activeSettings] = await connection.query(`
             SELECT id FROM fare_settings
@@ -68,6 +79,11 @@ export async function updateFareSettings(req, res, next) {
 
             error.statusCode = 409;
             throw error;
+        }
+
+        if (activeSettings.length !== 1 || (expected && expected !== '"' + activeSettings[0].id + '"')) {
+            const error = new Error('Active fare settings changed. Reload and review your changes again.');
+            error.statusCode = 409; throw error;
         }
 
         // Preserve previous settings for historical records
@@ -112,21 +128,24 @@ export async function updateFareSettings(req, res, next) {
         );
 
         await connection.commit();
+        committed = true;
 
-        publishActivity(
+        try { publishActivity(
             req.user.id,
             'FARE_SETTINGS_UPDATED',
             description
-        );
+        ); } catch { console.error('Settings activity notification failed.'); }
 
+        res.setHeader('ETag', '"' + rows[0].id + '"');
         res.status(200).json({
             message: 'DEMO fare settings updated successfully.',
             settings: formatSettings(rows[0])
         });
 
     } catch (error) {
-        if (connection) {
-            await connection.rollback();
+        if (connection && !committed) {
+            try { await connection.rollback(); }
+            catch { console.error('Settings rollback failed. Discarding connection.'); connection.destroy(); connection = null; }
         }
 
         next(error);

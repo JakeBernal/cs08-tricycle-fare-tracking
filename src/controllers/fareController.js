@@ -349,6 +349,7 @@ export async function createFare(req, res, next) {
                     'Transaction rollback failed:',
                     rollbackError.message
                 );
+                connection.destroy(); connection = null;
             }
         }
 
@@ -469,6 +470,7 @@ export async function deleteFare(req, res, next) {
                     'Transaction rollback failed:',
                     rollbackError.message
                 );
+                connection.destroy(); connection = null;
             }
         }
 

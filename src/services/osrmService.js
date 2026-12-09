@@ -8,6 +8,7 @@
 
 // Phase 2 provider guard: JesseZero2, December 9, 2026.
 import { createProviderQueue } from '../utils/providerQueue.js';
+import { retryDelay } from '../utils/providerBackoff.js';
 
 // Create errors compatible with Express middleware.
 function serviceError(message, statusCode) {
@@ -113,6 +114,10 @@ export function createOSRMService({
                 signal: AbortSignal.timeout(timeoutMs)
             });
 
+            if ([429, 503].includes(response.status)) {
+                const error = serviceError('Routing provider returned an error.', 502);
+                error.cooldownMs = retryDelay(response); throw error;
+            }
             const data = await response.json();
 
             // Handle locations without an available route.

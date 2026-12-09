@@ -3,9 +3,11 @@ export const SESSION_KEY = 'trifare.session';
 export class ApiError extends Error {
     constructor(message, status = 0) { super(message); this.name = 'ApiError'; this.status = status; }
 }
-export async function apiRequest(path, { method = 'GET', body, authenticated = false, timeoutMs = 15000 } = {}) {
+export async function apiRequest(path, { method = 'GET', body, authenticated = false, timeoutMs = 15000, expectedSettingsVersion, idempotencyKey } = {}) {
     if (!path.startsWith('/api/')) throw new Error('An API path is required.');
     const headers = { Accept: 'application/json' };
+    if (Number.isSafeInteger(expectedSettingsVersion) && expectedSettingsVersion > 0) headers['If-Match'] = '"' + expectedSettingsVersion + '"';
+    if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (authenticated) {
         try { const session = JSON.parse(sessionStorage.getItem(SESSION_KEY));

@@ -9,6 +9,7 @@ export function createProviderQueue({ intervalMs = 1100, maxPending = 10,
     const pending = new Map();
     let tail = Promise.resolve();
     let lastStart = -Infinity;
+    let blockedUntil = 0;
     return async function schedule(key, request) {
         const hit = cache.get(key);
         if (hit && now() - hit.time < cacheMs) return structuredClone(hit.value);
@@ -20,10 +21,15 @@ export function createProviderQueue({ intervalMs = 1100, maxPending = 10,
             throw error;
         }
         const task = tail.then(async () => {
+            if (now() < blockedUntil) {
+                const error = new Error('Routing service is currently busy.'); error.statusCode = 503; throw error;
+            }
             const remaining = intervalMs - (now() - lastStart);
             if (remaining > 0) await wait(remaining);
             lastStart = now();
-            const value = await request();
+            let value;
+            try { value = await request(); }
+            catch (error) { if (error.cooldownMs) blockedUntil = now() + error.cooldownMs; throw error; }
             if (cache.size >= maxCache) cache.delete(cache.keys().next().value);
             cache.set(key, { time: now(), value: structuredClone(value) });
             return value;

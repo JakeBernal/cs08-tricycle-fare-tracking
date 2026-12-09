@@ -71,7 +71,7 @@ saveButton.addEventListener('click', async () => {
     const before = preview;
     setStatus(saveStatus, 'Recalculating and saving your fare...', 'loading');
     try {
-        const data = await apiRequest('/api/fares', { method: 'POST', body: submitted, authenticated: true, timeoutMs: 60000 });
+        const data = await apiRequest('/api/fares', { method: 'POST', body: submitted, authenticated: true, timeoutMs: 60000, idempotencyKey: crypto.randomUUID() });
         // A successful write must never be retried because rendering failed.
         attempts.set(key, 'saved'); validateCalculation(data, true);
         render(data, true); preview = data;

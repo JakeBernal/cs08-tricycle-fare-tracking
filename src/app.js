@@ -9,6 +9,7 @@ import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { publicMapConfig } from './config/mapConfig.js';
+import { runtimeConfig } from './config/security.js';
 
 // Database health check
 import { checkDatabaseConnection } from './db/healthCheck.js';
@@ -28,9 +29,20 @@ import {
 } from './middleware/errorHandler.js';
 
 const app = express();
+app.set('trust proxy', runtimeConfig().trustProxy);
 
 // Disable unnecessary framework information
 app.disable('x-powered-by');
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    if (process.env.NODE_ENV === 'production' && req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    if (req.path.startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
+    next();
+});
 
 // Assign a unique ID to every HTTP request
 app.use((req, res, next) => {
