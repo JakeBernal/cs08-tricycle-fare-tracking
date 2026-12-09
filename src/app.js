@@ -7,6 +7,7 @@
 
 import express from 'express';
 import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 // Database health check
 import { checkDatabaseConnection } from './db/healthCheck.js';
@@ -92,6 +93,10 @@ app.use('/api/admin', adminRoutes);
 
 app.use('/api/routes', routeRoutes);
 app.use('/api/fares', fareRoutes);
+
+// Serve only browser-facing files; resolve independently of the launch directory.
+const publicDirectory = fileURLToPath(new URL('../public/', import.meta.url));
+app.use(express.static(publicDirectory, { dotfiles: 'deny' }));
 
 // =========================================
 // ERROR HANDLING
