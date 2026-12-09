@@ -1,6 +1,6 @@
 # Phase 2: calculator and route map
 
-CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js  
+CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js
 Contributor: JesseZero2 | December 9, 2026
 
 The public calculator uses `POST /api/routes/calculate` with only `origin`,

@@ -12,8 +12,17 @@ window.matchMedia('(min-width: 801px)').addEventListener('change', closeMenu);
 function updateNavigation() {
     const session = readSession();
     const container = document.querySelector('.nav-auth');
+    nav.querySelector('[data-passenger-history]')?.remove();
+    const about = nav.querySelector('a[href="/index.html#about"]');
+    if (about) about.hidden = session?.user.role === 'passenger';
+    if (session?.user.role === 'passenger') {
+        const history = document.createElement('a');
+        history.href = '/history.html'; history.textContent = 'History';
+        history.dataset.page = 'history'; history.dataset.passengerHistory = '';
+        nav.insertBefore(history, about || container);
+    }
     if (session) {
-        const link = document.createElement('a'); link.href = landingPage(session.user.role); link.className = 'button button-outline'; link.textContent = 'My account';
+        const link = document.createElement('a'); link.href = landingPage(session.user.role); link.className = 'button button-outline'; link.textContent = session.user.role === 'admin' ? 'Admin dashboard' : 'My account';
         if (['dashboard', 'admin'].includes(document.body.dataset.page)) link.setAttribute('aria-current', 'page');
         const button = document.createElement('button'); button.type = 'button'; button.className = 'button'; button.textContent = 'Log out'; button.addEventListener('click', logout);
         container.replaceChildren(link, button);

@@ -3,6 +3,7 @@
 import { apiRequest } from './api.js';
 import { readSession, setStatus } from './auth.js';
 import { createRouteMap } from './map.js';
+import { notifyRecordsChanged } from './passenger-ui.js';
 import { validateCalculation, displayValues, changedValues, inputSnapshot, validateInput, calculationError } from './fare-view.js';
 const form = document.getElementById('calculator-form');
 const status = document.getElementById('calculation-status');
@@ -89,6 +90,12 @@ saveButton.addEventListener('click', async () => {
             const line = document.createElement('p'); line.textContent = 'The saved route has been refreshed. The map and matched locations now show the saved response.'; differences.append(line);
         }
         setStatus(saveStatus, 'Fare #' + data.fare_id + ' saved successfully. The breakdown shows the actual saved result.', 'success');
+        notifyRecordsChanged();
+        if (readSession()?.user.role === 'passenger') {
+            const historyLink = document.createElement('a'); historyLink.className = 'button button-light saved-history-link';
+            historyLink.href = '/history.html?fare=' + encodeURIComponent(data.fare_id); historyLink.textContent = 'View History';
+            saveStatus.append(document.createElement('br'), historyLink);
+        }
     } catch (error) {
         if (attempts.get(key) === 'saved') {
             setStatus(saveStatus, 'The server saved this fare, but its details could not be displayed. Do not save it again.');

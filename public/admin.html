@@ -1,9 +1,7 @@
-<!doctype html><html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1B3264"><meta name="description" content="TRIKE - CS-08 Tricycle Fare Tracking System, an academic transport project."><title>Administrator | TRIKE</title><link rel="icon" href="/assets/trike-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/styles.css"><script type="module" src="/js/navigation.js"></script><script type="module" src="/js/admin.js"></script>
-</head>
-<body data-page="admin">
-<a class="skip-link" href="#main">Skip to content</a>
+<!doctype html>
+<!-- CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js | JesseZero2 | December 9, 2026 -->
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1B3264"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Administrator dashboard | TRIKE</title><link rel="icon" href="/assets/trike-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"><link rel="stylesheet" href="/css/styles.css"><script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script type="module" src="/js/navigation.js"></script><script type="module" src="/js/admin.js"></script></head>
+<body data-page="admin" class="passenger-page admin-page"><a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="nav-wrap">
 <a class="brand" href="/index.html" aria-label="TRIKE - Tricycle Fare Tracker home"><img class="brand-logo" src="/assets/trike-logo.svg" alt="TRIKE - Tricycle Fare Tracker" width="700" height="210"><small>CS-08 Tricycle Fare Tracking System</small></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -12,50 +10,25 @@
 </nav>
 </div>
 </header>
-<main id="main" class="account-layout">
-<div class="section-heading">
-<div>
-<p class="eyebrow">ADMINISTRATOR WORKSPACE</p><h1 id="welcome">Your account</h1><p>CS-08 Tricycle Fare Tracking System</p>
-</div>
-<span class="badge">Phase 1 &middot; Account access</span>
-</div>
-<div id="account-status" class="notice" role="status" aria-live="polite">
-Verifying your session...
-</div>
-<section id="account-content" hidden>
-<div class="account-grid">
-<article class="account-card">
-<div class="card-heading">
-<span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></span><h2>Account details</h2>
-</div>
-<dl>
-<div>
-<dt>Name</dt><dd id="account-name"></dd>
-</div>
-<div>
-<dt>Email</dt><dd id="account-email"></dd>
-</div>
-<div>
-<dt>Account role</dt><dd id="account-role"></dd>
-</div>
-</dl>
-</article>
-<article class="account-card next-card">
-<p class="eyebrow">YOU'RE CONNECTED</p><h2>A foundation for administration.</h2><p>Administrator sign-in and profile verification are available. Account management and fare settings interfaces are planned for a later phase.</p><a class="text-link" href="/index.html#about">About the project <span aria-hidden="true">&#8594;</span></a>
-</article>
-</div>
-<div class="section-heading upcoming">
-<h2>Coming in future phases</h2>
-</div>
-<article class="module-card">
-<span class="badge">Planned</span><h3>Administration tools</h3><p>User management and fare settings interfaces will be added in a future phase.</p>
-</article>
-</section>
-<noscript>
-<p>JavaScript is required to verify your session. <a href="/login.html">Return to login</a>.</p>
-</noscript>
-</main>
-<footer class="site-footer">
+
+<main id="main" class="passenger-layout"><div class="section-heading"><div><p class="eyebrow">ADMINISTRATION</p><h1 id="welcome">Administrator dashboard</h1><p>Manage academic fare settings and review registered accounts and saved estimates.</p></div><button class="button button-light" id="refresh-admin" type="button" disabled>Refresh dashboard</button></div>
+<div id="account-status" class="notice" role="status" aria-live="polite">Verifying administrator access...</div>
+<div id="admin-content" hidden><div class="admin-section-nav history-switch" role="group" aria-label="Administration sections"><button class="button button-light" type="button" data-admin-section="overview" aria-controls="admin-overview" aria-pressed="true">Overview</button><button class="button button-light" type="button" data-admin-section="users" aria-controls="admin-users" aria-pressed="false">Registered users</button><button class="button button-light" type="button" data-admin-section="fares" aria-controls="admin-fares" aria-pressed="false">Saved fares</button><button class="button button-light" type="button" data-admin-section="routes" aria-controls="admin-routes" aria-pressed="false">Route history</button><button class="button button-light" type="button" data-admin-section="settings" aria-controls="admin-settings" aria-pressed="false">Fare settings</button><button class="button button-light" type="button" data-admin-section="activity" aria-controls="admin-activity" aria-pressed="false">Activity logs</button></div>
+<section id="admin-overview" class="admin-section" aria-labelledby="overview-title"><h2 id="overview-title" class="sr-only">Administrator overview</h2><div class="stats-grid admin-stats"><article class="stat-card"><h2>Registered users</h2><strong data-admin-stat="totalUsers">&mdash;</strong></article><article class="stat-card"><h2>Passengers</h2><strong data-admin-stat="passengers">&mdash;</strong></article><article class="stat-card"><h2>Administrators</h2><strong data-admin-stat="administrators">&mdash;</strong></article><article class="stat-card"><h2>Saved estimates</h2><strong data-admin-stat="totalCalculations">&mdash;</strong></article><article class="stat-card"><h2>Estimated fare total</h2><strong data-admin-stat="totalEstimatedFare">&mdash;</strong></article></div><p class="loaded-note">Global counts and estimated fare sum from the dashboard API. Saved estimates are not payments or completed trips.</p><div class="passenger-card"><div class="card-toolbar"><h2>Recent saved fares</h2><button class="button button-light" type="button" data-open-section="fares">View saved fares</button></div><div id="admin-recent-fares"></div><p class="loaded-note">Showing up to 5 of the latest 50 estimates returned by the dashboard API.</p></div></section>
+<section id="admin-users" class="admin-section passenger-card" aria-labelledby="users-title" hidden><h2 id="users-title">Registered users</h2><p class="loaded-note">Registered account details are read-only.</p><div class="history-filters admin-user-filters"><div class="field"><label for="user-search">Search name, email, or account ID</label><input type="search" id="user-search" maxlength="200"></div><div class="field"><label for="user-role">Role</label><select id="user-role"><option value="">All roles</option><option value="passenger">Passenger</option><option value="admin">Administrator</option></select></div></div><div id="users-status" class="notice" role="status" aria-live="polite"></div><div id="users-list"></div><p id="users-count" class="loaded-note" role="status"></p></section>
+<section id="admin-fares" class="admin-section passenger-card" aria-labelledby="fares-title" hidden><h2 id="fares-title">All saved fares</h2><div class="history-filters"><div class="field"><label for="admin-fare-search">Search origin or destination</label><input id="admin-fare-search" type="search" maxlength="200"></div><div class="field"><label for="admin-discount">Discount category</label><select id="admin-discount"><option value="">All discount types</option><option value="none">Regular</option><option value="student">Student</option><option value="senior">Senior Citizen</option><option value="pwd">PWD</option></select></div><div class="field"><label for="admin-fare-sort">Sort by date</label><select id="admin-fare-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div></div><div id="fares-status" class="notice" role="status" aria-live="polite"></div><div id="admin-fares-list"></div><p id="admin-fares-count" class="loaded-note" role="status"></p><p class="loaded-note">All accounts, limited to the newest 100 saved records returned by the API. Filters apply to loaded records only.</p></section>
+<section id="admin-routes" class="admin-section passenger-card" aria-labelledby="routes-title" hidden><h2 id="routes-title">Route history</h2><div class="history-filters admin-user-filters"><div class="field"><label for="admin-route-search">Search origin or destination</label><input id="admin-route-search" type="search" maxlength="200"></div><div class="field"><label for="admin-route-sort">Sort by date</label><select id="admin-route-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div></div><div id="routes-status" class="notice" role="status" aria-live="polite"></div><div id="admin-routes-list"></div><p id="admin-routes-count" class="loaded-note" role="status"></p><p class="loaded-note">Newest 100 route records across all accounts. Associated routes remain when saved fares are deleted.</p></section>
+<section id="admin-settings" class="admin-section passenger-card" aria-labelledby="settings-title" hidden><div class="card-toolbar"><h2 id="settings-title">Active fare settings</h2><button id="reload-settings" class="button button-light" type="button">Reload settings</button></div><p id="active-version" class="loaded-note">Loading active version...</p><div id="settings-status" class="notice" role="status" aria-live="polite" tabindex="-1"></div><form id="settings-form"><fieldset id="settings-fields" disabled><legend class="sr-only">Academic DEMO fare rules</legend><div class="settings-grid"><div class="field"><label for="setting-base_fare">Base fare (PHP)</label><input id="setting-base_fare" name="base_fare" type="number" min="0" max="99999999.99" step="0.01" required inputmode="decimal"></div>
+<div class="field"><label for="setting-included_km">Included distance (km)</label><input id="setting-included_km" name="included_km" type="number" min="0" max="99999.999" step="0.001" required inputmode="decimal"></div>
+<div class="field"><label for="setting-rate_per_km">Additional rate per km (PHP)</label><input id="setting-rate_per_km" name="rate_per_km" type="number" min="0" max="99999999.99" step="0.01" required inputmode="decimal"></div>
+<div class="field"><label for="setting-minimum_fare">Minimum fare (PHP)</label><input id="setting-minimum_fare" name="minimum_fare" type="number" min="0" max="99999999.99" step="0.01" required inputmode="decimal"></div>
+<div class="field"><label for="setting-student_discount">Student discount (%)</label><input id="setting-student_discount" name="student_discount" type="number" min="0" max="100" step="0.01" required inputmode="decimal"></div>
+<div class="field"><label for="setting-senior_discount">Senior Citizen discount (%)</label><input id="setting-senior_discount" name="senior_discount" type="number" min="0" max="100" step="0.01" required inputmode="decimal"></div>
+<div class="field"><label for="setting-pwd_discount">PWD discount (%)</label><input id="setting-pwd_discount" name="pwd_discount" type="number" min="0" max="100" step="0.01" required inputmode="decimal"></div></div><p class="loaded-note">These are DEMO fare rules for academic purposes only. Updating creates a new active settings version. Previous settings and saved historical fare values are preserved.</p><button id="review-settings" class="button" type="submit">Review changes</button></fieldset></form></section>
+<section id="admin-activity" class="admin-section passenger-card" aria-labelledby="activity-title" hidden><h2 id="activity-title">Recent activity logs</h2><p class="loaded-note">Latest 50 activity log entries provided by the dashboard API. Times use Philippine time (PHT).</p><div id="activity-list"></div></section>
+<section id="admin-record-details" class="passenger-card record-details" aria-labelledby="admin-detail-title" tabindex="-1" hidden><div class="card-toolbar"><h2 id="admin-detail-title">Historical record</h2><button id="admin-close-details" class="button button-light" type="button">Close details</button></div><div id="admin-detail-status" class="notice" role="status" aria-live="polite" hidden></div><div id="admin-detail-values"></div><div id="admin-map-panel" hidden><h3>Stored route geometry</h3><div id="route-map" role="region" aria-label="Historical stored route map. Arrow keys pan; plus and minus zoom." tabindex="0"></div><p id="admin-map-status" class="field-help" role="status" aria-live="polite"></p><p class="field-help">Stored GeoJSON only; no geocoding or routing requests. Road-driving estimate, not a certified tricycle route. Data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></div></section>
+<p class="academic-note">CS-08 Tricycle Fare Tracking System. Academic DEMO estimates only, not actual payments. </p></div>
+<dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-confirm-title" aria-describedby="settings-confirm-description"><h2 id="settings-confirm-title">Confirm fare settings update</h2><p id="settings-confirm-description">Review each change (active value &rarr; new value). Confirming creates a new active version; previously saved fares keep their historical values.</p><div id="settings-review"></div><div id="settings-dialog-status" class="notice" role="status" aria-live="polite" hidden></div><div class="record-actions"><button id="cancel-settings" type="button" class="button button-light" autofocus>Cancel</button><button id="confirm-settings" type="button" class="button">Confirm update</button></div></dialog><noscript><p>Enable JavaScript to verify administrator access and load the dashboard.</p></noscript></main><footer class="site-footer">
 <div>
 <a class="footer-brand" href="/index.html">TRIKE</a><span>CS-08 Tricycle Fare Tracking System</span>
 </div>
