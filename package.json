@@ -24,7 +24,7 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.13.0 || >=24"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
