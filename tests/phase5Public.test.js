@@ -34,7 +34,10 @@ test('All public local asset and navigation targets exist, including fragments',
         assert.match(source, /href="\/about.html"/);
         assert.match(source, /href="\/fare-rates.html"/);
         assert.match(source, /href="\/architecture.html"/);
-        assert.doesNotMatch(source, /Phase [1-5]|>Planned<|Coming soon/i);
+        assert.doesNotMatch(source, /Phase [1-5]|Coming soon/i);
+        // The course-required architecture legend describes planned deployment, not a dead feature control.
+        if (file === 'architecture.html') assert.match(source, /Status and color legend/);
+        else assert.doesNotMatch(source, />Planned</i);
     }
 });
 test('Rates UI handles loading, success, failure, retry and suppresses duplicate requests offline', async () => {
