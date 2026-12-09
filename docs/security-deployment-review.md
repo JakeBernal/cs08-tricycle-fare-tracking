@@ -229,3 +229,71 @@ no provider migration or paid service was provisioned.
 
 No database schema, actual environment file, package dependency, HTML/CSS layout,
 existing screenshot, or historical record was modified.
+
+## December 10, 2026: trusted local MySQL RSA authentication fix
+
+The operator reported PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED after a laptop/MySQL
+restart and a successful diagnostic using an independently obtained trusted
+server public key. These are operator-provided observations, not a new live
+connection test. MySQL's caching_sha2_password cache can mask the full RSA
+authentication path until restart. mysql2 3.26.1 disables unverified public-key
+retrieval by default; see the [official advisory](https://github.com/sidorares/node-mysql2/security/advisories/GHSA-cc6q-ch5m-cffx).
+
+Implemented changes:
+
+- Optional DB_SERVER_PUBLIC_KEY_PATH is an absolute filesystem path. The new
+  databaseAuthenticationOptions startup helper uses node:fs, node:path and
+  node:crypto to read and validate a PEM RSA public key of at least 2048 bits.
+  Private keys and other algorithms are rejected. mysql2 receives the normalized
+  public PEM in serverPublicKey through the existing dbConfig/pool spread.
+- The option is allowed only for NODE_ENV=development and explicit loopback
+  hosts 127.0.0.1 or ::1. Hostnames, remote hosts and production/test modes cannot
+  use it, including when TLS is also requested. It never enables
+  allowPublicKeyRetrieval, which is now explicitly false in every configuration.
+- Missing, unreadable or invalid configured files stop startup with a sanitized
+  message without filesystem paths, PEM contents or underlying crypto errors.
+  No silent fallback or network key discovery is introduced.
+- Existing TLS configuration is unchanged: rejectUnauthorized and verifyIdentity
+  remain true, and optional DB_SSL_CA escaped newlines are preserved. This fix
+  does not add a new global TLS enforcement gate for configurations without a
+  pinned key; deployment operators must still require DB_SSL=true remotely.
+
+Operator actions and limitations:
+
+1. In the private .env, manually add DB_SERVER_PUBLIC_KEY_PATH with the absolute
+   path to the already trusted public key. Expand the Windows LOCALAPPDATA
+   directory yourself; percent-variable expansion is not provided by Node's
+   environment-file loader. Keep NODE_ENV=development and DB_HOST=127.0.0.1 for
+   the confirmed local setup. Neither .env nor the operator's key was inspected.
+2. Keep the file outside the repository/public directory with appropriate local
+   filesystem permissions. A structurally valid key is not proof of trust: the
+   operator must obtain it from the actual server, not an unauthenticated peer.
+   A mismatched key fails authentication; no unverified replacement is fetched.
+3. Restart only the designated Node application after the manual change and
+   inspect http://localhost:3003/api/health (read-only). Repeat after the next
+   normal computer/database restart. Do not seed or change MySQL accounts.
+   Persistence against an actual restart remains an operator verification task.
+4. RSA pinning protects authentication, not subsequent SQL traffic. Remote and
+   production MySQL require verified TLS and omission of the local key option.
+   No certificate verification is disabled. If the server rotates its RSA key,
+   obtain the new trusted key out of band and restart the app after review.
+
+Targeted verification (actual results):
+
+- node --test tests/databaseAuthentication.test.js: **12 passed, 0 failed**.
+  Temporary generated public keys cover valid SPKI input, IPv4/IPv6 loopback,
+  missing/directory/unreadable files, malformed/oversized/private/non-RSA/weak
+  keys, mode/host restrictions, startup options and unchanged verified TLS/CA.
+- node --check passed for the new helper, src/config/env.js and the new test.
+- Safe npm test ran once: **136 total, 134 passed, 0 failed, 2 intentionally
+  skipped**. RUN_FARE_API_INTEGRATION=0 and DB_SERVER_PUBLIC_KEY_PATH was cleared
+  for the test subprocess; no actual operator key, database or provider was used.
+  Actual full output is [test-results.txt](test-results.txt). Existing skipped
+  write-based suites remain opt-in and disabled.
+- git diff --check passed. Earlier verification sections above are historical.
+
+Task files: src/config/databaseAuthentication.js (new), src/config/env.js,
+.env.example, tests/databaseAuthentication.test.js (new), README.md, this report,
+and docs/test-results.txt. src/db/pool.js already spreads dbConfig and did not
+need changes. Pending academic changes, dependencies, screenshots, database,
+schema, accounts, authentication plugins and actual environment files are preserved.

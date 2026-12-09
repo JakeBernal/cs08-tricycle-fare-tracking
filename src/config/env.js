@@ -4,6 +4,8 @@
 // Date: December 5, 2026
 // Description: Database environment configuration
 
+import { databaseAuthenticationOptions } from './databaseAuthentication.js';
+
 const requiredVariables = [
     'DB_HOST',
     'DB_PORT',
@@ -33,5 +35,6 @@ export const dbConfig = {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+    ...databaseAuthenticationOptions(process.env),
     ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: true, verifyIdentity: true, ...(process.env.DB_SSL_CA ? { ca: process.env.DB_SSL_CA.replace(/\\n/g, '\n') } : {}) } } : {})
 };
