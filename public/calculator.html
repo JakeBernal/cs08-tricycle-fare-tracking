@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js | JesseZero2 | December 9, 2026 -->
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1B3264"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Fare calculator | TRIKE</title><link rel="icon" href="/assets/trike-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"><link rel="stylesheet" href="/css/styles.css"><script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script type="module" src="/js/navigation.js"></script><script type="module" src="/js/calculator.js"></script></head>
+<body data-page="calculator"><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="nav-wrap">
+<a class="brand" href="/index.html" aria-label="TRIKE - Tricycle Fare Tracker home"><img class="brand-logo" src="/assets/trike-logo.svg" alt="TRIKE - Tricycle Fare Tracker" width="700" height="210"><small>CS-08 Tricycle Fare Tracking System</small></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav id="main-nav" aria-label="Main navigation">
+<a data-page="home" href="/index.html">Home</a><a data-page="calculator" href="/calculator.html">Calculator</a><a href="/index.html#about">About the project</a><span class="nav-auth"><a class="button button-outline" data-page="login" href="/login.html">Log in</a><a class="button" data-page="register" href="/register.html">Create account <span aria-hidden="true">&#8594;</span></a></span>
+</nav>
+</div>
+</header>
+
+<main id="main" class="calculator-layout">
+<h1 class="sr-only">Tricycle fare calculator</h1>
+<section class="calculator-card calculator-inputs" aria-labelledby="calculator-title"><div class="panel-title"><h2 id="calculator-title">Fare Calculator</h2></div><div class="panel-body">
+<form id="calculator-form"><div class="field"><label for="origin">Origin</label><input id="origin" name="origin" type="text" minlength="2" maxlength="200" required autocomplete="off" placeholder="Enter starting location" aria-describedby="location-help"></div><div class="field"><label for="destination">Destination</label><input id="destination" name="destination" type="text" minlength="2" maxlength="200" required autocomplete="off" placeholder="Enter destination" aria-describedby="location-help"></div><p id="location-help" class="field-help">Include a town or province for clearer matches. Search happens only when you calculate.</p><div class="field"><label for="discount_type">Discount type</label><select id="discount_type" name="discount_type"><option value="none">Regular passenger</option><option value="student">Student</option><option value="senior">Senior Citizen</option><option value="pwd">PWD</option></select></div><div class="calculator-actions"><button id="calculate" class="button" type="submit">Calculate Fare</button><button id="reset" class="button button-light" type="reset">Reset</button></div></form>
+<div id="calculation-status" class="notice" role="status" aria-live="polite" tabindex="-1" hidden></div><p id="settings-status" class="field-help" role="status">Loading active DEMO fare settings...</p>
+</div></section>
+<section class="calculator-card map-panel" aria-labelledby="map-title"><div class="panel-title"><h2 id="map-title">Route Map</h2><span>Lingayen, Pangasinan &middot; initial view</span></div><div id="route-map" role="region" aria-label="Interactive street map. Use arrow keys to pan and plus or minus to zoom." tabindex="0"></div><div class="map-caption"><p id="map-status" role="status" aria-live="polite">Loading map...</p><p id="route-description" hidden></p><p>Geocoding: Nominatim. Routing: OSRM (road-driving estimate; not a certified tricycle route). Data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue</a>.</p></div></section>
+<section class="calculator-card fare-panel" aria-labelledby="fare-title"><div class="panel-body"><h2 id="fare-title">Fare Breakdown</h2><p id="fare-context" class="field-help">Enter two locations to preview a fare.</p><dl class="fare-breakdown"><div><dt>Distance</dt><dd id="fare-distance">&mdash;</dd></div>
+<div><dt>Estimated duration</dt><dd id="fare-duration">&mdash;</dd></div>
+<div><dt>Base fare</dt><dd id="fare-base_fare">&mdash;</dd></div>
+<div><dt>Additional charge</dt><dd id="fare-additional_charge">&mdash;</dd></div>
+<div><dt>Subtotal</dt><dd id="fare-subtotal">&mdash;</dd></div>
+<div><dt>Discount</dt><dd id="fare-discount_amount">&mdash;</dd></div>
+<div><dt>Minimum fare adjustment</dt><dd id="fare-minimum_adjustment">&mdash;</dd></div><div class="fare-total"><dt>Estimated total</dt><dd id="fare-total_fare">&mdash;</dd></div></dl><button id="save-fare" class="button" type="button" disabled>Save Fare</button><p id="save-help" class="field-help">Calculate a route first. Log in to save it.</p><div id="save-status" class="notice" role="status" aria-live="polite" tabindex="-1" hidden></div><div id="saved-differences" hidden></div></div></section>
+<aside class="calculator-disclaimer"><strong>DEMO fares for academic purposes only.</strong> These are estimates, not official or regulated fares. Confirm the fare and route with your driver. Location searches are shared with the configured geocoding and routing providers; do not enter private or confidential information.</aside>
+<noscript><p>Enable JavaScript to calculate a fare and view the interactive map.</p></noscript>
+</main><footer class="site-footer">
+<div>
+<a class="footer-brand" href="/index.html">TRIKE</a><span>CS-08 Tricycle Fare Tracking System</span>
+</div>
+<p>ELEC 3 &middot; Node.js <span aria-hidden="true">/</span> Academic case study</p>
+</footer>
+</body>
+</html>

@@ -3,7 +3,7 @@ export const SESSION_KEY = 'trifare.session';
 export class ApiError extends Error {
     constructor(message, status = 0) { super(message); this.name = 'ApiError'; this.status = status; }
 }
-export async function apiRequest(path, { method = 'GET', body, authenticated = false } = {}) {
+export async function apiRequest(path, { method = 'GET', body, authenticated = false, timeoutMs = 15000 } = {}) {
     if (!path.startsWith('/api/')) throw new Error('An API path is required.');
     const headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -14,7 +14,7 @@ export async function apiRequest(path, { method = 'GET', body, authenticated = f
     }
     let response;
     try {
-        response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15000), cache: 'no-store', credentials: 'same-origin' });
+        response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs), cache: 'no-store', credentials: 'same-origin' });
     } catch { throw new ApiError('Unable to reach the server. Check your connection and try again.'); }
     let data;
     try { data = await response.json(); }

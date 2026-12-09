@@ -6,6 +6,9 @@
 // Responsibility: Member 2 - OSRM Routing Service
 // Date: December 7, 2026
 
+// Phase 2 provider guard: JesseZero2, December 9, 2026.
+import { createProviderQueue } from '../utils/providerQueue.js';
+
 // Create errors compatible with Express middleware.
 function serviceError(message, statusCode) {
     const error = new Error(message);
@@ -54,10 +57,13 @@ function validGeometry(geometry) {
 export function createOSRMService({
     baseUrl,
     timeoutMs = 8000,
-    fetchFn = globalThis.fetch
+    fetchFn = globalThis.fetch,
+    userAgent = 'CS08-Tricycle-Fare-Tracking/1.0'
 } = {}) {
 
-    async function getRoute(origin, destination) {
+    const schedule = createProviderQueue();
+
+    async function performRoute(origin, destination) {
         // Validate both locations.
         validateLocation(origin, 'origin');
         validateLocation(destination, 'destination');
@@ -101,7 +107,8 @@ export function createOSRMService({
         try {
             const response = await fetchFn(url, {
                 headers: {
-                    Accept: 'application/json'
+                    Accept: 'application/json',
+                    'User-Agent': userAgent
                 },
                 signal: AbortSignal.timeout(timeoutMs)
             });
@@ -181,12 +188,23 @@ export function createOSRMService({
         }
     }
 
+    async function getRoute(origin, destination) {
+        validateLocation(origin, 'origin');
+        validateLocation(destination, 'destination');
+        const key = `${origin.lon},${origin.lat};${destination.lon},${destination.lat}`;
+        const result = await schedule(key, () => performRoute(origin, destination));
+        // Names belong to this caller, even when coordinates hit the route cache.
+        return { ...result, origin: { ...origin }, destination: { ...destination } };
+    }
+
     return { getRoute };
 }
 
 // Shared routing service for the application.
 const osrmService = createOSRMService({
     baseUrl: process.env.OSRM_BASE_URL,
+    userAgent: process.env.OSRM_USER_AGENT || process.env.NOMINATIM_USER_AGENT ||
+        'CS08-Tricycle-Fare-Tracking/1.0',
     timeoutMs: Number(
         process.env.EXTERNAL_API_TIMEOUT_MS || 8000
     )

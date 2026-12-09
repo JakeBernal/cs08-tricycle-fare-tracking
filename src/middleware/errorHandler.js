@@ -26,6 +26,7 @@ const safeMessages = {
     ],
     503: [
         'Location service is currently busy.',
+        'Routing service is currently busy.',
         'Active fare settings are unavailable.'
     ],
     504: [

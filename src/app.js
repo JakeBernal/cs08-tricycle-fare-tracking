@@ -8,6 +8,7 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { publicMapConfig } from './config/mapConfig.js';
 
 // Database health check
 import { checkDatabaseConnection } from './db/healthCheck.js';
@@ -78,6 +79,9 @@ app.get('/api/health', async (req, res) => {
 // =========================================
 // API ROUTES
 // =========================================
+
+// Public, explicitly allowlisted tile configuration (never server secrets).
+app.get('/api/map/config', (req, res) => res.json(publicMapConfig()));
 
 // Authentication: registration and login
 app.use('/api/auth', authRoutes);

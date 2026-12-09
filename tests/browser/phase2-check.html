@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js | JesseZero2 | December 9, 2026 | Offline browser checks only --><html><body><pre id="result">RUNNING</pre><script type="module">
+const results=[];const pause=(ms=80)=>new Promise(resolve=>setTimeout(resolve,ms));
+const assert=(condition,label)=>{results.push({check:label,pass:!!condition});if(!condition)throw new Error(label);};
+const html=await(await fetch('/calculator.html')).text();
+async function open(width=1440,session=false,noMap=false){
+ sessionStorage.clear();if(session)sessionStorage.setItem('trifare.session',JSON.stringify({token:'offline-test-only',user:{id:1,name:'Offline test',email:'offline@example.invalid',role:'passenger'}}));
+ const parsed=new DOMParser().parseFromString(html,'text/html');
+ for(const script of parsed.querySelectorAll('script[src*="unpkg"]')){if(noMap)script.remove();else{script.src='/_phase2-leaflet.js';script.removeAttribute('integrity');script.removeAttribute('crossorigin');}}
+ const css=parsed.querySelector('link[href*="unpkg"]');css.href='/_phase2-leaflet.css';css.removeAttribute('integrity');css.removeAttribute('crossorigin');
+ const mock=parsed.createElement('script');mock.defer=true;mock.src='/_phase2-mocks.js';parsed.head.insertBefore(mock,parsed.querySelector('script[type="module"]'));
+ const frame=document.createElement('iframe');frame.style.cssText='border:0;width:'+width+'px;height:1200px';document.body.append(frame);
+ await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=parsed.documentElement.outerHTML;});await pause();
+ return{frame,w:frame.contentWindow,d:frame.contentDocument};
+}
+function fill(d){d.getElementById('origin').value='Offline origin';d.getElementById('destination').value='Offline destination';d.getElementById('discount_type').value='student';}
+function submit(d){d.getElementById('calculator-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}
+try{
+for(const width of [360,390,768,1440]){
+ const{frame,w,d}=await open(width);assert(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'no overflow '+width);assert(w.mockCalls.filter(x=>x.path.includes('/calculate')).length===0,'no background location search '+width);
+ const a=d.querySelector('.calculator-inputs').getBoundingClientRect(),m=d.querySelector('.map-panel').getBoundingClientRect(),f=d.querySelector('.fare-panel').getBoundingClientRect();
+ assert(width<=768?a.top<m.top&&m.top<f.top:a.left<m.left&&f.left===a.left,'responsive panel order '+width);
+ fill(d);submit(d);submit(d);await pause(100);assert(w.mockCalls.filter(x=>x.path.includes('/calculate')).length===1,'duplicate calculate blocked '+width);assert(d.querySelectorAll('.route-pin').length===2&&d.querySelectorAll('.leaflet-overlay-pane path').length===1,'real Leaflet renders markers and GeoJSON '+width);assert(d.getElementById('fare-total_fare').textContent.includes('22.00'),'server fare displayed '+width);const path=d.querySelector('.leaflet-overlay-pane path');assert(path.getBoundingClientRect().width>0&&path.closest('svg').getBoundingClientRect().width>0&&path.getAttribute('stroke')==='#B63770','pink GeoJSON route visibly rendered '+width);assert(d.querySelector('.leaflet-attribution-flag').getBoundingClientRect().width<20,'attribution icon stays compact '+width);
+ if(width===1440){w.mockTiles.fire('tileerror');assert(d.getElementById('map-status').textContent.includes('unavailable'),'tile errors visible without fake success');}
+ d.getElementById('origin').value='Changed';d.getElementById('origin').dispatchEvent(new Event('input',{bubbles:true}));assert(d.getElementById('save-fare').disabled&&d.querySelectorAll('.route-pin').length===0&&d.getElementById('fare-total_fare').textContent==='\u2014','input edit clears stale fare and map '+width);
+ d.getElementById('reset').click();assert(!d.getElementById('origin').value,'reset clears inputs '+width);frame.remove();
+}
+{
+ const{frame,w,d}=await open();fill(d);w.mockDelay=250;submit(d);d.getElementById('origin').dispatchEvent(new Event('input',{bubbles:true}));await pause(350);assert(d.getElementById('save-fare').disabled&&d.querySelectorAll('.route-pin').length===0,'late response cannot restore invalidated calculation');
+ w.mockDelay=5;for(const status of [400,404,429,502,503,504,'network']){w.mockError=status;submit(d);await pause();assert(d.getElementById('calculation-status').dataset.state==='error'&&d.getElementById('save-fare').disabled&&d.querySelectorAll('.route-pin').length===0,'safe calculation failure '+status);}frame.remove();
+}
+{
+ const{frame,w,d}=await open(1440,true);fill(d);submit(d);await pause();d.getElementById('save-fare').click();d.getElementById('save-fare').click();await pause(120);const calls=w.mockCalls.filter(x=>x.path==='/api/fares');
+ assert(calls.length===1,'duplicate save blocked');assert(Object.keys(calls[0].body).sort().join(',')==='destination,discount_type,origin','save submits only authoritative input');assert(calls[0].headers.Authorization==='Bearer offline-test-only','protected save includes session bearer header');assert(d.getElementById('fare-total_fare').textContent.includes('24.00')&&d.getElementById('saved-differences').textContent.includes('22.00'),'saved response replaces preview and differences are visible');submit(d);await pause();assert(d.getElementById('save-fare').disabled,'same trip cannot be saved repeatedly after recalculation');frame.remove();
+}
+{
+ const{frame,w,d}=await open(390,true);fill(d);submit(d);await pause();w.mockSaveError='network';d.getElementById('save-fare').click();await pause();assert(d.getElementById('save-fare').disabled&&d.getElementById('save-status').textContent.includes('could not be confirmed'),'uncertain write outcome blocks repeat saves');frame.remove();
+}
+{
+ const{frame,w,d}=await open(390,false,true);fill(d);submit(d);await pause();assert(d.getElementById('fare-total_fare').textContent.includes('22.00')&&d.getElementById('map-status').textContent.includes('could not load'),'CDN failure leaves fare calculator usable');d.getElementById('save-fare').click();await pause(120);assert(frame.contentWindow.location.pathname==='/login.html','guest save redirects to login');frame.remove();
+}
+{
+ const{frame,w,d}=await open(390,true);fill(d);submit(d);await pause();w.mockSaveError=401;d.getElementById('save-fare').click();await pause(150);assert(frame.contentWindow.location.pathname==='/login.html'&&sessionStorage.getItem('trifare.session')===null,'expired session save clears storage and redirects to login');frame.remove();
+}
+sessionStorage.clear();document.getElementById('result').textContent=JSON.stringify(results,null,2);
+}catch(error){document.getElementById('result').textContent=JSON.stringify({results,error:error.stack},null,2);}
+</script></body></html>

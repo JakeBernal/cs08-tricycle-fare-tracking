@@ -8,7 +8,8 @@ button{cursor:pointer}
 a,button,input{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--pink);outline-offset:4px}
 [hidden]{display:none!important}
-svg{display:block;width:100%;height:100%}
+svg{display:block}
+.vehicle svg{width:100%;height:100%}
 .skip-link{position:absolute;top:-100px;left:16px;z-index:20;padding:12px;background:white}
 .skip-link:focus{top:10px}
 .site-header{background:var(--navy);color:white}
@@ -267,3 +268,56 @@ h1{font-size:45px;letter-spacing:-1.8px}
  .auth-page .auth-card{padding:26px 22px}
  .auth-page .auth-card h2{font-size:27px}
 }
+/* CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js
+   Contributor: JesseZero2 | Date: December 9, 2026 - Calculator and map only */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body[data-page="calculator"] .nav-wrap{min-height:84px;padding-top:10px;padding-bottom:10px}
+body[data-page="calculator"] .brand-logo{width:160px}
+body[data-page="calculator"] .brand small{font-size:9px}
+body[data-page="calculator"] .site-header{position:relative;z-index:1100}
+.calculator-layout{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);grid-template-areas:"inputs map" "fare map" "disclaimer disclaimer";align-items:start;gap:24px;padding-top:32px;padding-bottom:36px}
+.calculator-card{min-width:0;border:1px solid var(--border);border-radius:15px;background:white;box-shadow:var(--shadow);overflow:hidden}
+.calculator-inputs{grid-area:inputs}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--purple);color:white;padding:18px 22px}
+.panel-title h2{font-size:20px;letter-spacing:-.4px;color:inherit;margin:0}
+.panel-title>span{font-size:11px;line-height:1.5;text-align:right}
+.panel-body{padding:22px}
+.calculator-inputs .field:first-child{margin-top:0}
+.calculator-inputs select{width:100%;min-width:0;min-height:50px;padding:12px;border:1px solid #d7ccdf;border-radius:9px;background:#fdfbfe;color:var(--ink);font:inherit;font-size:16px}
+.calculator-inputs .field input{height:50px}
+.calculator-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.calculator-actions .button:first-child{flex:1}
+.button-light{color:var(--purple);background:#fbf6fa;border-color:#cfa7c5}
+.button-light:hover{background:#f1e5f0}
+.button:disabled{cursor:not-allowed}
+.calculator-inputs .notice{margin-bottom:0}
+.map-panel{grid-area:map;align-self:stretch;display:flex;flex-direction:column}
+#route-map{height:620px;min-height:430px;flex:1;background:#eee8f0;isolation:isolate;font-family:inherit}
+.map-caption{padding:12px 18px;border-top:1px solid var(--border)}
+.map-caption p{font-size:11px;line-height:1.6;margin:0 0 7px;overflow-wrap:anywhere}
+.map-caption p:last-child{margin-bottom:0}
+#route-description{font-weight:600;color:var(--navy)}
+.map-unavailable{display:flex;align-items:center;justify-content:center;color:var(--purple);padding:24px;text-align:center}
+.route-pin{background:transparent;border:0}
+.route-pin span{display:flex;width:32px;height:32px;align-items:center;justify-content:center;border:3px solid white;border-radius:50%;color:white;font-weight:750;box-shadow:0 2px 7px #1b326433}
+#route-map .leaflet-control-attribution{font-size:11px;max-width:100%;overflow-wrap:anywhere}
+#route-map .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;color:var(--purple)}
+#route-map :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.fare-panel{grid-area:fare}
+.fare-panel h2{font-size:22px;color:var(--purple);margin-bottom:6px}
+.fare-breakdown{margin-top:16px}
+.fare-breakdown>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:9px 0;font-size:12px;gap:10px}
+.fare-breakdown dd{text-align:right}
+.fare-breakdown .fare-total{background:#f7dfed;border:0;border-radius:8px;padding:13px 10px;margin-top:9px;color:var(--plum);align-items:center}
+.fare-total dt{font-weight:700;color:var(--plum)}
+.fare-total dd{font-size:22px;letter-spacing:-.5px;color:var(--plum)}
+#save-fare{margin-top:16px;width:100%}
+#saved-differences p{font-size:12px;line-height:1.6;margin:8px 0}
+.calculator-disclaimer{grid-area:disclaimer;background:#f0e7f2;border:1px solid var(--border);border-radius:12px;padding:18px 22px;font-size:12px;line-height:1.7;color:var(--purple)}
+@media(max-width:1000px){.calculator-layout{gap:18px;grid-template-columns:minmax(280px,320px) minmax(0,1fr)}.panel-title{padding:16px 18px}.panel-title>span{font-size:10px}.panel-body{padding:18px}}
+@media(max-width:800px){.calculator-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"inputs" "map" "fare" "disclaimer";padding-top:24px;gap:20px}#route-map{height:420px;min-height:360px}.map-panel{align-self:auto}.calculator-inputs .field input{height:52px}}
+@media(max-width:400px){.panel-title{flex-wrap:wrap;gap:6px}.panel-title>span{text-align:left}.fare-total dd{font-size:20px}#route-map{height:360px}.panel-body{padding:18px}}
+/* Keep the additional Calculator navigation item comfortable on narrow desktops. */
+@media(min-width:801px) and (max-width:950px){.nav-wrap{gap:16px}nav{gap:14px}.nav-auth{gap:8px}.nav-auth .button{padding-left:16px;padding-right:16px}}
+
+#route-map .leaflet-attribution-flag{display:inline-block;width:1em;height:.6667em}
