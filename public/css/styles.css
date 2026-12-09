@@ -435,3 +435,10 @@ body[data-page="calculator"] .site-header{position:relative;z-index:1100}
 .architecture-figure figcaption{margin-top:22px;font-size:13px;line-height:1.8;color:var(--muted)}
 @media(max-width:800px){.info-grid{grid-template-columns:minmax(0,1fr)}.site-footer{flex-wrap:wrap;gap:16px}.footer-links{flex-direction:row;position:static;width:auto;background:transparent;padding:0}.footer-links>a{display:inline-block}}
 @media(max-width:800px){nav.footer-links{display:flex;left:auto;right:auto;top:auto;border:0;box-shadow:none}}
+/* CS-08 | ELEC 3 - Node.js | JesseZero2 | December 9, 2026 - Local directory */
+.calculator-inputs .location-suggestions{list-style:none;margin:8px 0 0;padding:4px;max-height:260px;overflow-y:auto;border:1px solid #d7ccdf;border-radius:9px;background:var(--card);min-width:0}
+.location-suggestions [role="option"]{padding:12px;min-height:48px;border-radius:6px;cursor:pointer;overflow-wrap:anywhere;line-height:1.5}
+.location-suggestions [role="option"]:hover,.location-suggestions [aria-selected="true"]{background:#f0e7f2;box-shadow:inset 3px 0 var(--pink)}
+.location-suggestions strong,.location-suggestions span{display:block}
+.location-suggestions strong{color:var(--navy);font-size:14px}
+.location-suggestions span{color:var(--muted);font-size:12px}

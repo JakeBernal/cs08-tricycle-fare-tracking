@@ -4,6 +4,7 @@ import { apiRequest } from './api.js';
 import { readSession, setStatus } from './auth.js';
 import { createRouteMap } from './map.js';
 import { notifyRecordsChanged } from './passenger-ui.js';
+import { initializeLocationAutocomplete } from './location-autocomplete.js';
 import { validateCalculation, displayValues, changedValues, inputSnapshot, validateInput, calculationError } from './fare-view.js';
 const form = document.getElementById('calculator-form');
 const status = document.getElementById('calculation-status');
@@ -118,3 +119,4 @@ async function loadSettings() {
     } catch (error) { element.textContent = error.message + ' Calculate Fare will check the current settings again.'; }
 }
 loadSettings(); syncControls();
+initializeLocationAutocomplete(form);
