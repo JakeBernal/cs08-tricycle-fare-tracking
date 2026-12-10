@@ -1,5 +1,20 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 9, 2026
 export const isProduction = () => process.env.NODE_ENV === 'production';
+// Operator-controlled origins only; never derive trust from request Host headers.
+export function corsAllowedOrigins(env = process.env) {
+    const value = env.CORS_ALLOWED_ORIGINS;
+    if (value === undefined || value === '') return [];
+    if (typeof value !== 'string') throw new Error('CORS_ALLOWED_ORIGINS must contain exact HTTP(S) origins.');
+    const origins = value.split(',').map(origin => origin.trim());
+    for (const origin of origins) {
+        let url;
+        try { url = new URL(origin); } catch { /* Reject invalid configuration below. */ }
+        if (!url || !['http:', 'https:'].includes(url.protocol) || url.origin !== origin || origin.includes('*')) {
+            throw new Error('CORS_ALLOWED_ORIGINS must contain exact HTTP(S) origins without paths, credentials or wildcards.');
+        }
+    }
+    return [...new Set(origins)];
+}
 export function blockedDemoIdentity(email, production = isProduction()) {
     return production && typeof email === 'string' && email.trim().toLowerCase().endsWith('@example.invalid');
 }

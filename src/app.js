@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { publicMapConfig } from './config/mapConfig.js';
 import { runtimeConfig } from './config/security.js';
+import { createBrowserOriginPolicy } from './middleware/browserOrigin.js';
 
 // Database health check
 import { checkDatabaseConnection } from './db/healthCheck.js';
@@ -56,6 +57,10 @@ app.use((req, res, next) => {
 
     next();
 });
+
+// API-only CORS grants are explicit and empty by default. Security headers and
+// request IDs also apply to preflight; actual requests retain all route controls.
+app.use('/api', createBrowserOriginPolicy());
 
 // Parse incoming JSON request bodies
 app.use(express.json({ limit: '100kb' }));
