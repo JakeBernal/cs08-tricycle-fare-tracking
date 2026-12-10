@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js | JesseZero2 | December 9, 2026 -->
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1B3264"><title>Passenger dashboard | TRIKE</title><link rel="icon" href="/assets/trike-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/styles.css"><script type="module" src="/js/navigation.js"></script><script type="module" src="/js/dashboard.js"></script></head><body data-page="dashboard" class="passenger-page"><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="nav-wrap">
+<a class="brand" href="/index.html" aria-label="TRIKE - Tricycle Fare Tracker home"><img class="brand-logo" src="/assets/trike-logo.svg" alt="TRIKE - Tricycle Fare Tracker" width="700" height="210"><small>CS-08 Tricycle Fare Tracking System</small></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav id="main-nav" aria-label="Main navigation">
+<a data-page="home" href="/index.html">Home</a><a data-page="calculator" href="/calculator.html">Calculator</a><a data-page="about" href="/about.html">About</a><span class="nav-auth"><a class="button button-outline" data-page="login" href="/login.html">Log in</a><a class="button" data-page="register" href="/register.html">Create account <span aria-hidden="true">&#8594;</span></a></span>
+</nav>
+</div>
+</header>
+
+<main id="main" class="passenger-layout"><div class="section-heading"><div><p class="eyebrow">PASSENGER DASHBOARD</p><h1 id="welcome">Your dashboard</h1><p>Plan your next journey and manage your saved fare estimates.</p></div><a class="button" href="/calculator.html">+ Calculate Fare</a></div>
+<div id="account-status" class="notice" role="status" aria-live="polite">Verifying your passenger session...</div>
+<div id="account-content" hidden><section aria-label="Summary of loaded saved fares"><div class="stats-grid"><article class="stat-card"><h2>Saved fares</h2><strong data-stat="count">&mdash;</strong><p>Loaded fare records</p></article><article class="stat-card"><h2>Estimated fare total</h2><strong data-stat="amount">&mdash;</strong><p>Saved estimates, not payments</p></article><article class="stat-card"><h2>Total saved distance</h2><strong data-stat="distance">&mdash;</strong><p>Distance represented by saved fares</p></article></div><p id="summary-scope" class="loaded-note">Summary based on loaded records only.</p></section>
+<div class="dashboard-columns"><section class="passenger-card" aria-labelledby="recent-title"><div class="card-toolbar"><h2 id="recent-title">Recent fare history</h2><a href="/history.html" class="text-link">View History</a></div><div id="records-status" class="notice" role="status" aria-live="polite"></div><div id="recent-fares"></div><button id="refresh-records" class="button button-light" type="button">Refresh records</button></section>
+<section class="passenger-card account-profile" aria-labelledby="profile-title"><h2 id="profile-title">My account</h2><span class="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M3 23v-3a9 9 0 0 1 18 0v3"/></svg></span><strong id="profile-name"></strong><p>Passenger</p><details id="profile"><summary>View account details</summary><div id="profile-details"></div><p class="field-help">Account information is read-only.</p></details></section></div>
+<p class="academic-note">DEMO fares for academic purposes only. Saved estimates are not actual payments or completed trips. All timestamps use Philippine time (PHT).</p></div><noscript><p>Enable JavaScript to verify your session and load your records.</p></noscript></main><footer class="site-footer">
+<div>
+<a class="footer-brand" href="/index.html">TRIKE</a><span>CS-08 Tricycle Fare Tracking System</span>
+</div>
+<nav class="footer-links" aria-label="Project information"><a href="/about.html">About</a><a href="/fare-rates.html">Fare rates</a><a href="/architecture.html">Architecture</a></nav><p>ELEC 3 &middot; Node.js <span aria-hidden="true">/</span> Academic case study</p>
+</footer>
+</body>
+</html>

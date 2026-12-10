@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js | JesseZero2 | December 9, 2026 | Focused offline checks --><html><body><pre id="result">RUNNING</pre><script type="module">
+const results=[];const pause=(ms=160)=>new Promise(resolve=>setTimeout(resolve,ms));const assert=(condition,check)=>{results.push({check,pass:!!condition});if(!condition)throw new Error(check);};
+const html=await(await fetch('/admin.html')).text();
+async function open(width=1440,scenario='normal'){
+ sessionStorage.clear();sessionStorage.setItem('trifare.session',JSON.stringify({token:'offline-only',user:{id:9,name:'Offline Administrator',email:'admin@example.invalid',role:'admin'}}));
+ const parsed=new DOMParser().parseFromString(html,'text/html');parsed.documentElement.dataset.scenario=scenario;
+ for(const script of parsed.querySelectorAll('script[src*="unpkg"]')){script.src='/_phase4-leaflet.js';script.removeAttribute('integrity');script.removeAttribute('crossorigin');}
+ const css=parsed.querySelector('link[href*="unpkg"]');css.href='/_phase4-leaflet.css';css.removeAttribute('integrity');css.removeAttribute('crossorigin');
+ const mock=parsed.createElement('script');mock.defer=true;mock.src='/_phase4-admin-mocks.js';parsed.head.insertBefore(mock,parsed.querySelector('script[type="module"]'));
+ const frame=document.createElement('iframe');frame.style.cssText='border:0;width:'+width+'px;height:1000px';document.body.append(frame);await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=parsed.documentElement.outerHTML;});await pause(250);
+ return{frame,w:frame.contentWindow,d:frame.contentDocument};
+}
+const section=(d,name)=>d.querySelector('[data-admin-section="'+name+'"]').click();
+const submit=d=>d.getElementById('settings-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+try{
+for(const width of [360,390,768,1440]){
+ const{frame,w,d}=await open(width);assert(!d.getElementById('admin-content').hidden,'administrator content loaded '+width);
+ assert(w.mockCalls[0].path==='/api/users/9'&&w.mockCalls[1].path==='/api/admin/dashboard','verified profile and authorized dashboard gate precede global APIs '+width);
+ assert(d.querySelector('[data-admin-stat="totalCalculations"]').textContent==='140'&&d.querySelector('[data-admin-stat="totalEstimatedFare"]').textContent.includes('2,840.50'),'global stats independent of loaded rows '+width);
+ for(const name of ['overview','users','fares','routes','settings','activity']){section(d,name);assert(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'no horizontal overflow '+name+' '+width);}
+ section(d,'users');assert(d.getElementById('users-count').textContent.includes('3 of 3')&&!d.getElementById('users-list').querySelector('img'),'registered users across roles rendered safely '+width);
+ d.getElementById('user-role').value='passenger';d.getElementById('user-role').dispatchEvent(new Event('change',{bubbles:true}));assert(d.getElementById('users-count').textContent.includes('2 of 3'),'role filtering '+width);
+ d.getElementById('user-search').value='north@';d.getElementById('user-search').dispatchEvent(new Event('input',{bubbles:true}));assert(d.getElementById('users-count').textContent.includes('1 of 3'),'email search '+width);
+ section(d,'fares');assert(d.getElementById('admin-fares-list').textContent.includes('#7')&&d.getElementById('admin-fares-list').textContent.includes('#8'),'administrator sees fare owners across accounts '+width);
+ const before=w.mockCalls.length;const view=d.querySelector('#admin-fares-list button');view.focus();view.click();await pause(300);
+ assert(d.getElementById('admin-detail-values').textContent.includes('20.00')&&d.getElementById('admin-detail-values').textContent.includes('Current rates are never applied'),'historical amounts read without current rates '+width);
+ assert(w.mockCalls.slice(before).every(c=>c.path.includes('/api/fares/')||c.path==='/api/map/config'),'historical view makes no provider or settings requests '+width);
+ assert(d.querySelector('.leaflet-overlay-pane path')?.getBoundingClientRect().width>0&&d.querySelectorAll('.route-pin').length===2,'stored admin route map rendered '+width);
+ assert(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'historical details responsive '+width);
+ d.getElementById('admin-close-details').click();assert(d.activeElement===view,'administrator details restore View focus '+width);
+ section(d,'routes');d.querySelector('#admin-routes-list button').click();await pause();assert(!d.getElementById('admin-record-details').hidden,'route history details '+width);
+ section(d,'activity');assert(d.getElementById('activity-list').textContent.includes('USER_LOGIN')&&!d.getElementById('activity-list').querySelector('script'),'actual activity logs rendered as safe text '+width);
+ section(d,'settings');assert(d.getElementById('settings-fields').querySelectorAll('input').length===7&&!d.getElementById('settings-fields').disabled,'seven editable active settings fields '+width);
+ d.getElementById('setting-base_fare').value='13';submit(d);await pause();assert(d.getElementById('settings-dialog').open&&d.getElementById('settings-review').textContent.includes('12 -> 13'),'explicit settings review '+width);
+ assert(d.getElementById('settings-dialog').getBoundingClientRect().width<=d.documentElement.clientWidth,'settings confirmation fits viewport '+width);
+ d.getElementById('cancel-settings').click();assert(w.mockCalls.every(c=>c.method!=='PUT'),'review Cancel performs no write '+width);frame.remove();
+}
+{
+ const{frame,w,d}=await open();section(d,'settings');d.getElementById('setting-base_fare').value='-1';submit(d);assert(d.getElementById('settings-status').dataset.state==='error'&&!d.getElementById('settings-dialog').open,'invalid settings cannot enter confirmation');
+ d.getElementById('setting-base_fare').value='13';submit(d);await pause();d.getElementById('confirm-settings').click();d.getElementById('confirm-settings').click();await pause(300);
+ const puts=w.mockCalls.filter(c=>c.method==='PUT');assert(puts.length===1,'duplicate settings submission blocked');assert(Object.values(puts[0].body).every(v=>typeof v==='number')&&Object.keys(puts[0].body).length===7&&puts[0].headers.Authorization==='Bearer offline-only','settings payload uses seven numeric values and Bearer header');
+ assert(d.getElementById('active-version').textContent.includes('#4')&&d.getElementById('settings-status').textContent.includes('Historical fare values'),'new actual settings version displayed and history preservation explained');
+ section(d,'activity');assert(d.getElementById('activity-list').textContent.includes('version #4'),'recent activity refreshed after settings update');section(d,'fares');assert(d.getElementById('admin-fares-list').textContent.includes('12.30'),'historical estimates unchanged after new settings');frame.remove();
+}
+{
+ const{frame,w,d}=await open();section(d,'settings');d.getElementById('setting-base_fare').value='13';w.mockSettings.id=4;submit(d);await pause();assert(!d.getElementById('settings-dialog').open&&d.getElementById('review-settings').disabled&&d.getElementById('settings-status').textContent.includes('changed since'),'stale active version blocked before review');
+ d.getElementById('reload-settings').click();await pause();d.getElementById('setting-base_fare').value='14';submit(d);await pause();w.mockSettings.id=5;d.getElementById('confirm-settings').click();await pause();assert(w.mockCalls.every(c=>c.method!=='PUT')&&d.getElementById('settings-dialog-status').textContent.includes('changed during review'),'active version checked again before write');frame.remove();
+}
+{
+ const{frame,w,d}=await open(390);section(d,'settings');d.getElementById('setting-base_fare').value='13';submit(d);await pause();w.mockPutError='network';d.getElementById('confirm-settings').click();await pause();assert(d.getElementById('confirm-settings').disabled&&d.getElementById('settings-dialog-status').textContent.includes('may already have completed'),'uncertain settings outcome blocks repeat writes');d.getElementById('cancel-settings').click();assert(d.getElementById('review-settings').disabled,'reload required after uncertain write');frame.remove();
+}
+{
+ const{frame,w,d}=await open(390,'denied');assert(d.getElementById('admin-content').hidden&&d.getElementById('account-status').dataset.state==='error','backend administrator denial hides all global data');assert(w.mockCalls.every(c=>['/api/users/9','/api/admin/dashboard'].includes(c.path)),'403 authorization gate prevents global list and settings requests');frame.remove();
+}
+{
+ const{frame,w,d}=await open(390,'empty');assert(d.querySelector('[data-admin-stat="totalUsers"]').textContent==='0','actual zero dashboard counts');section(d,'users');assert(d.getElementById('users-list').textContent.includes('No registered users'),'empty user state');section(d,'fares');assert(d.getElementById('admin-fares-list').textContent.includes('No saved fares'),'empty fare state');section(d,'activity');assert(d.getElementById('activity-list').textContent.includes('No activity'),'empty activity state');frame.remove();
+}
+{
+ const{frame,w,d}=await open(768,'user-error');section(d,'users');assert(d.getElementById('users-status').dataset.state==='error','registered users API failure visible');section(d,'fares');assert(d.getElementById('admin-fares-list').textContent.includes('Account #7'),'partial failure leaves permitted historical records usable');frame.remove();
+}
+{
+ const{frame,w,d}=await open(390);section(d,'settings');d.getElementById('setting-base_fare').value='13';submit(d);await pause();w.mockPutError=403;d.getElementById('confirm-settings').click();await pause();assert(d.getElementById('admin-content').hidden&&d.getElementById('account-status').dataset.state==='error'&&!d.getElementById('settings-dialog').open,'settings backend 403 hides administrator data and closes review');frame.remove();
+}
+{
+ const{frame,w,d}=await open(390,'no-settings');section(d,'settings');assert(d.getElementById('settings-fields').disabled&&d.getElementById('settings-status').textContent.includes('No active fare settings'),'missing active settings cannot be edited or initialized');section(d,'fares');assert(d.getElementById('admin-fares-list').textContent.includes('12.30'),'settings failure leaves historical records available');frame.remove();
+}
+{
+ const{frame,w,d}=await open();section(d,'settings');d.getElementById('setting-base_fare').value='13';d.getElementById('refresh-admin').click();await pause(300);assert(d.getElementById('setting-base_fare').value==='13'&&d.getElementById('settings-status').textContent.includes('unsaved edits'),'dashboard refresh preserves unsaved settings edits');frame.remove();
+}
+sessionStorage.clear();document.getElementById('result').textContent=JSON.stringify(results,null,2);
+}catch(error){document.getElementById('result').textContent=JSON.stringify({results,error:error.stack,diagnostic:[...document.querySelectorAll("iframe")].map(f=>({version:f.contentDocument.getElementById("active-version")?.textContent,status:f.contentDocument.getElementById("settings-status")?.textContent,dialog:f.contentDocument.getElementById("settings-dialog-status")?.textContent,calls:f.contentWindow.mockCalls?.slice(-5)}))});}
+</script></body></html>

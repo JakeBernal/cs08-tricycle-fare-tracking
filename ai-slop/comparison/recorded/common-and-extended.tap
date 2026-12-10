@@ -1,0 +1,1918 @@
+TAP version 13
+# Subtest: Common fare comparison: independent final-rounding reference
+    # Subtest: baseline: regular: below first km
+    ok 1 - baseline: regular: below first km
+      ---
+      duration_ms: 1.2084
+      type: 'test'
+      ...
+    # Subtest: engineered: regular: below first km
+    ok 2 - engineered: regular: below first km
+      ---
+      duration_ms: 0.1814
+      type: 'test'
+      ...
+    # Subtest: baseline: regular: first km
+    ok 3 - baseline: regular: first km
+      ---
+      duration_ms: 0.1621
+      type: 'test'
+      ...
+    # Subtest: engineered: regular: first km
+    ok 4 - engineered: regular: first km
+      ---
+      duration_ms: 0.1437
+      type: 'test'
+      ...
+    # Subtest: baseline: regular: 3 km
+    ok 5 - baseline: regular: 3 km
+      ---
+      duration_ms: 0.1636
+      type: 'test'
+      ...
+    # Subtest: engineered: regular: 3 km
+    ok 6 - engineered: regular: 3 km
+      ---
+      duration_ms: 0.167
+      type: 'test'
+      ...
+    # Subtest: baseline: regular: 5 km
+    ok 7 - baseline: regular: 5 km
+      ---
+      duration_ms: 0.1969
+      type: 'test'
+      ...
+    # Subtest: engineered: regular: 5 km
+    ok 8 - engineered: regular: 5 km
+      ---
+      duration_ms: 0.2998
+      type: 'test'
+      ...
+    # Subtest: baseline: regular: fractional 2.5 km
+    ok 9 - baseline: regular: fractional 2.5 km
+      ---
+      duration_ms: 0.4724
+      type: 'test'
+      ...
+    # Subtest: engineered: regular: fractional 2.5 km
+    ok 10 - engineered: regular: fractional 2.5 km
+      ---
+      duration_ms: 0.3198
+      type: 'test'
+      ...
+    # Subtest: baseline: regular: zero-distance contract
+    not ok 11 - baseline: regular: zero-distance contract
+      ---
+      duration_ms: 1.7835
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        reference accepts this input
+        + actual - expected
+        
+        + 'rejected'
+        - 'returned'
+             ^
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'returned'
+      actual: 'rejected'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:52:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: engineered: regular: zero-distance contract
+    ok 12 - engineered: regular: zero-distance contract
+      ---
+      duration_ms: 0.1675
+      type: 'test'
+      ...
+    # Subtest: baseline: student: below first km
+    ok 13 - baseline: student: below first km
+      ---
+      duration_ms: 1.2567
+      type: 'test'
+      ...
+    # Subtest: engineered: student: below first km
+    ok 14 - engineered: student: below first km
+      ---
+      duration_ms: 0.1247
+      type: 'test'
+      ...
+    # Subtest: baseline: student: first km
+    ok 15 - baseline: student: first km
+      ---
+      duration_ms: 0.0899
+      type: 'test'
+      ...
+    # Subtest: engineered: student: first km
+    ok 16 - engineered: student: first km
+      ---
+      duration_ms: 0.0872
+      type: 'test'
+      ...
+    # Subtest: baseline: student: 3 km
+    ok 17 - baseline: student: 3 km
+      ---
+      duration_ms: 0.0849
+      type: 'test'
+      ...
+    # Subtest: engineered: student: 3 km
+    ok 18 - engineered: student: 3 km
+      ---
+      duration_ms: 0.0841
+      type: 'test'
+      ...
+    # Subtest: baseline: student: 5 km
+    ok 19 - baseline: student: 5 km
+      ---
+      duration_ms: 0.0864
+      type: 'test'
+      ...
+    # Subtest: engineered: student: 5 km
+    ok 20 - engineered: student: 5 km
+      ---
+      duration_ms: 0.0858
+      type: 'test'
+      ...
+    # Subtest: baseline: student: fractional 2.5 km
+    ok 21 - baseline: student: fractional 2.5 km
+      ---
+      duration_ms: 0.0862
+      type: 'test'
+      ...
+    # Subtest: engineered: student: fractional 2.5 km
+    ok 22 - engineered: student: fractional 2.5 km
+      ---
+      duration_ms: 0.0912
+      type: 'test'
+      ...
+    # Subtest: baseline: student: zero-distance contract
+    not ok 23 - baseline: student: zero-distance contract
+      ---
+      duration_ms: 0.4254
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        reference accepts this input
+        + actual - expected
+        
+        + 'rejected'
+        - 'returned'
+             ^
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'returned'
+      actual: 'rejected'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:52:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: engineered: student: zero-distance contract
+    ok 24 - engineered: student: zero-distance contract
+      ---
+      duration_ms: 0.0919
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: below first km
+    ok 25 - baseline: senior: below first km
+      ---
+      duration_ms: 0.0857
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: below first km
+    ok 26 - engineered: senior: below first km
+      ---
+      duration_ms: 0.0816
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: first km
+    ok 27 - baseline: senior: first km
+      ---
+      duration_ms: 0.0828
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: first km
+    ok 28 - engineered: senior: first km
+      ---
+      duration_ms: 0.0791
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: 3 km
+    ok 29 - baseline: senior: 3 km
+      ---
+      duration_ms: 0.0812
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: 3 km
+    ok 30 - engineered: senior: 3 km
+      ---
+      duration_ms: 0.1003
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: 5 km
+    ok 31 - baseline: senior: 5 km
+      ---
+      duration_ms: 0.0904
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: 5 km
+    ok 32 - engineered: senior: 5 km
+      ---
+      duration_ms: 0.0798
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: fractional 2.5 km
+    ok 33 - baseline: senior: fractional 2.5 km
+      ---
+      duration_ms: 0.0777
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: fractional 2.5 km
+    ok 34 - engineered: senior: fractional 2.5 km
+      ---
+      duration_ms: 0.0801
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: zero-distance contract
+    not ok 35 - baseline: senior: zero-distance contract
+      ---
+      duration_ms: 0.2233
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        reference accepts this input
+        + actual - expected
+        
+        + 'rejected'
+        - 'returned'
+             ^
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'returned'
+      actual: 'rejected'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:52:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: engineered: senior: zero-distance contract
+    ok 36 - engineered: senior: zero-distance contract
+      ---
+      duration_ms: 0.086
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: below first km
+    ok 37 - baseline: pwd: below first km
+      ---
+      duration_ms: 0.1053
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: below first km
+    ok 38 - engineered: pwd: below first km
+      ---
+      duration_ms: 0.0796
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: first km
+    ok 39 - baseline: pwd: first km
+      ---
+      duration_ms: 0.0789
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: first km
+    ok 40 - engineered: pwd: first km
+      ---
+      duration_ms: 0.0811
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: 3 km
+    ok 41 - baseline: pwd: 3 km
+      ---
+      duration_ms: 0.078
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: 3 km
+    ok 42 - engineered: pwd: 3 km
+      ---
+      duration_ms: 0.0784
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: 5 km
+    ok 43 - baseline: pwd: 5 km
+      ---
+      duration_ms: 0.0835
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: 5 km
+    ok 44 - engineered: pwd: 5 km
+      ---
+      duration_ms: 1.5119
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: fractional 2.5 km
+    ok 45 - baseline: pwd: fractional 2.5 km
+      ---
+      duration_ms: 0.1111
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: fractional 2.5 km
+    ok 46 - engineered: pwd: fractional 2.5 km
+      ---
+      duration_ms: 0.0996
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: zero-distance contract
+    not ok 47 - baseline: pwd: zero-distance contract
+      ---
+      duration_ms: 0.2544
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        reference accepts this input
+        + actual - expected
+        
+        + 'rejected'
+        - 'returned'
+             ^
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'returned'
+      actual: 'rejected'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:52:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: engineered: pwd: zero-distance contract
+    ok 48 - engineered: pwd: zero-distance contract
+      ---
+      duration_ms: 0.1176
+      type: 'test'
+      ...
+    # Subtest: baseline: default passenger
+    ok 49 - baseline: default passenger
+      ---
+      duration_ms: 0.0881
+      type: 'test'
+      ...
+    # Subtest: engineered: default passenger
+    ok 50 - engineered: default passenger
+      ---
+      duration_ms: 0.0812
+      type: 'test'
+      ...
+    # Subtest: baseline: none/regular mapping
+    ok 51 - baseline: none/regular mapping
+      ---
+      duration_ms: 0.0894
+      type: 'test'
+      ...
+    # Subtest: engineered: none/regular mapping
+    ok 52 - engineered: none/regular mapping
+      ---
+      duration_ms: 0.0842
+      type: 'test'
+      ...
+    # Subtest: baseline: just below included boundary
+    ok 53 - baseline: just below included boundary
+      ---
+      duration_ms: 0.083
+      type: 'test'
+      ...
+    # Subtest: engineered: just below included boundary
+    ok 54 - engineered: just below included boundary
+      ---
+      duration_ms: 0.4174
+      type: 'test'
+      ...
+    # Subtest: baseline: just above included boundary
+    ok 55 - baseline: just above included boundary
+      ---
+      duration_ms: 0.1366
+      type: 'test'
+      ...
+    # Subtest: engineered: just above included boundary
+    ok 56 - engineered: just above included boundary
+      ---
+      duration_ms: 0.1274
+      type: 'test'
+      ...
+    # Subtest: baseline: student: below minimum crossover
+    ok 57 - baseline: student: below minimum crossover
+      ---
+      duration_ms: 0.1335
+      type: 'test'
+      ...
+    # Subtest: engineered: student: below minimum crossover
+    ok 58 - engineered: student: below minimum crossover
+      ---
+      duration_ms: 0.126
+      type: 'test'
+      ...
+    # Subtest: baseline: student: exact minimum crossover
+    ok 59 - baseline: student: exact minimum crossover
+      ---
+      duration_ms: 0.1069
+      type: 'test'
+      ...
+    # Subtest: engineered: student: exact minimum crossover
+    ok 60 - engineered: student: exact minimum crossover
+      ---
+      duration_ms: 0.0847
+      type: 'test'
+      ...
+    # Subtest: baseline: student: above minimum crossover
+    ok 61 - baseline: student: above minimum crossover
+      ---
+      duration_ms: 0.0806
+      type: 'test'
+      ...
+    # Subtest: engineered: student: above minimum crossover
+    not ok 62 - engineered: student: above minimum crossover
+      ---
+      duration_ms: 0.4488
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        15.01 !== 15
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 15
+      actual: 15.01
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: student: above crossover rounding tie
+    ok 63 - baseline: student: above crossover rounding tie
+      ---
+      duration_ms: 0.0929
+      type: 'test'
+      ...
+    # Subtest: engineered: student: above crossover rounding tie
+    ok 64 - engineered: student: above crossover rounding tie
+      ---
+      duration_ms: 0.082
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: below minimum crossover
+    ok 65 - baseline: senior: below minimum crossover
+      ---
+      duration_ms: 0.0802
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: below minimum crossover
+    ok 66 - engineered: senior: below minimum crossover
+      ---
+      duration_ms: 0.0805
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: exact minimum crossover
+    ok 67 - baseline: senior: exact minimum crossover
+      ---
+      duration_ms: 0.0798
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: exact minimum crossover
+    ok 68 - engineered: senior: exact minimum crossover
+      ---
+      duration_ms: 0.0834
+      type: 'test'
+      ...
+    # Subtest: baseline: senior: above minimum crossover
+    ok 69 - baseline: senior: above minimum crossover
+      ---
+      duration_ms: 0.0963
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: above minimum crossover
+    not ok 70 - engineered: senior: above minimum crossover
+      ---
+      duration_ms: 0.2114
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        15.01 !== 15
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 15
+      actual: 15.01
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: senior: above crossover rounding tie
+    ok 71 - baseline: senior: above crossover rounding tie
+      ---
+      duration_ms: 0.1051
+      type: 'test'
+      ...
+    # Subtest: engineered: senior: above crossover rounding tie
+    ok 72 - engineered: senior: above crossover rounding tie
+      ---
+      duration_ms: 0.0818
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: below minimum crossover
+    ok 73 - baseline: pwd: below minimum crossover
+      ---
+      duration_ms: 0.0784
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: below minimum crossover
+    ok 74 - engineered: pwd: below minimum crossover
+      ---
+      duration_ms: 0.0851
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: exact minimum crossover
+    ok 75 - baseline: pwd: exact minimum crossover
+      ---
+      duration_ms: 0.1569
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: exact minimum crossover
+    ok 76 - engineered: pwd: exact minimum crossover
+      ---
+      duration_ms: 0.1267
+      type: 'test'
+      ...
+    # Subtest: baseline: pwd: above minimum crossover
+    ok 77 - baseline: pwd: above minimum crossover
+      ---
+      duration_ms: 0.1176
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: above minimum crossover
+    not ok 78 - engineered: pwd: above minimum crossover
+      ---
+      duration_ms: 0.327
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        15.01 !== 15
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 15
+      actual: 15.01
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: pwd: above crossover rounding tie
+    ok 79 - baseline: pwd: above crossover rounding tie
+      ---
+      duration_ms: 0.1123
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd: above crossover rounding tie
+    ok 80 - engineered: pwd: above crossover rounding tie
+      ---
+      duration_ms: 0.1072
+      type: 'test'
+      ...
+    # Subtest: baseline: regular rounding 1.001
+    ok 81 - baseline: regular rounding 1.001
+      ---
+      duration_ms: 0.0846
+      type: 'test'
+      ...
+    # Subtest: engineered: regular rounding 1.001
+    not ok 82 - engineered: regular rounding 1.001
+      ---
+      duration_ms: 0.3296
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        15 !== 15.01
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 15.01
+      actual: 15
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: regular rounding 1.003
+    not ok 83 - baseline: regular rounding 1.003
+      ---
+      duration_ms: 0.6889
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        15.01 !== 15.02
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 15.02
+      actual: 15.01
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: engineered: regular rounding 1.003
+    not ok 84 - engineered: regular rounding 1.003
+      ---
+      duration_ms: 0.3439
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        15.01 !== 15.02
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 15.02
+      actual: 15.01
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: regular rounding 1.007
+    ok 85 - baseline: regular rounding 1.007
+      ---
+      duration_ms: 0.1912
+      type: 'test'
+      ...
+    # Subtest: engineered: regular rounding 1.007
+    not ok 86 - engineered: regular rounding 1.007
+      ---
+      duration_ms: 0.3731
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        15.03 !== 15.04
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 15.04
+      actual: 15.03
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: regular rounding 2.001
+    ok 87 - baseline: regular rounding 2.001
+      ---
+      duration_ms: 0.1427
+      type: 'test'
+      ...
+    # Subtest: engineered: regular rounding 2.001
+    not ok 88 - engineered: regular rounding 2.001
+      ---
+      duration_ms: 0.4631
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        20 !== 20.01
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 20.01
+      actual: 20
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: regular rounding 2.003
+    ok 89 - baseline: regular rounding 2.003
+      ---
+      duration_ms: 0.1259
+      type: 'test'
+      ...
+    # Subtest: engineered: regular rounding 2.003
+    ok 90 - engineered: regular rounding 2.003
+      ---
+      duration_ms: 0.0964
+      type: 'test'
+      ...
+    # Subtest: baseline: regular rounding 2.005
+    not ok 91 - baseline: regular rounding 2.005
+      ---
+      duration_ms: 0.2128
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        20.02 !== 20.03
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 20.03
+      actual: 20.02
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: engineered: regular rounding 2.005
+    not ok 92 - engineered: regular rounding 2.005
+      ---
+      duration_ms: 0.2002
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        20.02 !== 20.03
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 20.03
+      actual: 20.02
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: regular rounding 3.333
+    ok 93 - baseline: regular rounding 3.333
+      ---
+      duration_ms: 0.0998
+      type: 'test'
+      ...
+    # Subtest: engineered: regular rounding 3.333
+    ok 94 - engineered: regular rounding 3.333
+      ---
+      duration_ms: 0.0857
+      type: 'test'
+      ...
+    # Subtest: baseline: regular rounding 3.335
+    ok 95 - baseline: regular rounding 3.335
+      ---
+      duration_ms: 0.0849
+      type: 'test'
+      ...
+    # Subtest: engineered: regular rounding 3.335
+    ok 96 - engineered: regular rounding 3.335
+      ---
+      duration_ms: 0.0961
+      type: 'test'
+      ...
+    # Subtest: baseline: student rounding 2.003
+    ok 97 - baseline: student rounding 2.003
+      ---
+      duration_ms: 0.1799
+      type: 'test'
+      ...
+    # Subtest: engineered: student rounding 2.003
+    not ok 98 - engineered: student rounding 2.003
+      ---
+      duration_ms: 0.1788
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        16.02 !== 16.01
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 16.01
+      actual: 16.02
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: student rounding 3.333
+    ok 99 - baseline: student rounding 3.333
+      ---
+      duration_ms: 0.0887
+      type: 'test'
+      ...
+    # Subtest: engineered: student rounding 3.333
+    not ok 100 - engineered: student rounding 3.333
+      ---
+      duration_ms: 0.1576
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        21.34 !== 21.33
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 21.33
+      actual: 21.34
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: senior rounding 3.333
+    ok 101 - baseline: senior rounding 3.333
+      ---
+      duration_ms: 0.09
+      type: 'test'
+      ...
+    # Subtest: engineered: senior rounding 3.333
+    not ok 102 - engineered: senior rounding 3.333
+      ---
+      duration_ms: 0.1848
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        21.34 !== 21.33
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 21.33
+      actual: 21.34
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: pwd rounding 3.333
+    ok 103 - baseline: pwd rounding 3.333
+      ---
+      duration_ms: 0.0901
+      type: 'test'
+      ...
+    # Subtest: engineered: pwd rounding 3.333
+    not ok 104 - engineered: pwd rounding 3.333
+      ---
+      duration_ms: 0.1623
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        independent final-rounding expected total
+        
+        21.34 !== 21.33
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 21.33
+      actual: 21.34
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:54:18)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: baseline: large distance regular
+    ok 105 - baseline: large distance regular
+      ---
+      duration_ms: 1.7164
+      type: 'test'
+      ...
+    # Subtest: engineered: large distance regular
+    ok 106 - engineered: large distance regular
+      ---
+      duration_ms: 0.1202
+      type: 'test'
+      ...
+    # Subtest: baseline: large distance student
+    ok 107 - baseline: large distance student
+      ---
+      duration_ms: 0.1484
+      type: 'test'
+      ...
+    # Subtest: engineered: large distance student
+    ok 108 - engineered: large distance student
+      ---
+      duration_ms: 0.0904
+      type: 'test'
+      ...
+    # Subtest: baseline: rounding multiplication overflow
+    not ok 109 - baseline: rounding multiplication overflow
+      ---
+      duration_ms: 0.3792
+      type: 'test'
+      location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:49:15'
+      failureType: 'testCodeFailure'
+      error: |-
+        unsafe or invalid input must be rejected
+        + actual - expected
+        
+        + 'returned'
+        - 'rejected'
+             ^
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'rejected'
+      actual: 'returned'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:50:41)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (C:\trike-ai-slop-baseline\comparison\comparison.test.cjs:49:15)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: engineered: rounding multiplication overflow
+    ok 110 - engineered: rounding multiplication overflow
+      ---
+      duration_ms: 0.1434
+      type: 'test'
+      ...
+    # Subtest: baseline: subtotal multiplication overflow
+    ok 111 - baseline: subtotal multiplication overflow
+      ---
+      duration_ms: 0.1339
+      type: 'test'
+      ...
+    # Subtest: engineered: subtotal multiplication overflow
+    ok 112 - engineered: subtotal multiplication overflow
+      ---
+      duration_ms: 0.1217
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: negative
+    ok 113 - baseline: invalid distance: negative
+      ---
+      duration_ms: 0.1596
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: negative
+    ok 114 - engineered: invalid distance: negative
+      ---
+      duration_ms: 0.1227
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: negative fraction
+    ok 115 - baseline: invalid distance: negative fraction
+      ---
+      duration_ms: 0.126
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: negative fraction
+    ok 116 - engineered: invalid distance: negative fraction
+      ---
+      duration_ms: 0.1195
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: NaN
+    ok 117 - baseline: invalid distance: NaN
+      ---
+      duration_ms: 0.1384
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: NaN
+    ok 118 - engineered: invalid distance: NaN
+      ---
+      duration_ms: 0.1231
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: Infinity
+    ok 119 - baseline: invalid distance: Infinity
+      ---
+      duration_ms: 0.1358
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: Infinity
+    ok 120 - engineered: invalid distance: Infinity
+      ---
+      duration_ms: 0.1461
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: negative Infinity
+    ok 121 - baseline: invalid distance: negative Infinity
+      ---
+      duration_ms: 0.15
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: negative Infinity
+    ok 122 - engineered: invalid distance: negative Infinity
+      ---
+      duration_ms: 0.2624
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: numeric string
+    ok 123 - baseline: invalid distance: numeric string
+      ---
+      duration_ms: 0.143
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: numeric string
+    ok 124 - engineered: invalid distance: numeric string
+      ---
+      duration_ms: 0.1254
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: text
+    ok 125 - baseline: invalid distance: text
+      ---
+      duration_ms: 0.4005
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: text
+    ok 126 - engineered: invalid distance: text
+      ---
+      duration_ms: 0.1508
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: empty string
+    ok 127 - baseline: invalid distance: empty string
+      ---
+      duration_ms: 0.0901
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: empty string
+    ok 128 - engineered: invalid distance: empty string
+      ---
+      duration_ms: 0.088
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: null
+    ok 129 - baseline: invalid distance: null
+      ---
+      duration_ms: 0.0831
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: null
+    ok 130 - engineered: invalid distance: null
+      ---
+      duration_ms: 0.095
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: undefined
+    ok 131 - baseline: invalid distance: undefined
+      ---
+      duration_ms: 0.0787
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: undefined
+    ok 132 - engineered: invalid distance: undefined
+      ---
+      duration_ms: 0.0746
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: boolean true
+    ok 133 - baseline: invalid distance: boolean true
+      ---
+      duration_ms: 0.0761
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: boolean true
+    ok 134 - engineered: invalid distance: boolean true
+      ---
+      duration_ms: 0.0807
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: boolean false
+    ok 135 - baseline: invalid distance: boolean false
+      ---
+      duration_ms: 0.0969
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: boolean false
+    ok 136 - engineered: invalid distance: boolean false
+      ---
+      duration_ms: 0.0776
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: array
+    ok 137 - baseline: invalid distance: array
+      ---
+      duration_ms: 0.0761
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: array
+    ok 138 - engineered: invalid distance: array
+      ---
+      duration_ms: 0.1085
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: object
+    ok 139 - baseline: invalid distance: object
+      ---
+      duration_ms: 0.0887
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: object
+    ok 140 - engineered: invalid distance: object
+      ---
+      duration_ms: 0.0845
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: boxed number
+    ok 141 - baseline: invalid distance: boxed number
+      ---
+      duration_ms: 0.0743
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: boxed number
+    ok 142 - engineered: invalid distance: boxed number
+      ---
+      duration_ms: 0.0784
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid distance: bigint
+    ok 143 - baseline: invalid distance: bigint
+      ---
+      duration_ms: 0.084
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid distance: bigint
+    ok 144 - engineered: invalid distance: bigint
+      ---
+      duration_ms: 0.3321
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid passenger: unknown
+    ok 145 - baseline: invalid passenger: unknown
+      ---
+      duration_ms: 0.1096
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid passenger: unknown
+    ok 146 - engineered: invalid passenger: unknown
+      ---
+      duration_ms: 0.0868
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid passenger: uppercase
+    ok 147 - baseline: invalid passenger: uppercase
+      ---
+      duration_ms: 0.0837
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid passenger: uppercase
+    ok 148 - engineered: invalid passenger: uppercase
+      ---
+      duration_ms: 0.0784
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid passenger: empty
+    ok 149 - baseline: invalid passenger: empty
+      ---
+      duration_ms: 0.0811
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid passenger: empty
+    ok 150 - engineered: invalid passenger: empty
+      ---
+      duration_ms: 0.0701
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid passenger: null
+    ok 151 - baseline: invalid passenger: null
+      ---
+      duration_ms: 0.0804
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid passenger: null
+    ok 152 - engineered: invalid passenger: null
+      ---
+      duration_ms: 0.0829
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid passenger: number
+    ok 153 - baseline: invalid passenger: number
+      ---
+      duration_ms: 0.1508
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid passenger: number
+    ok 154 - engineered: invalid passenger: number
+      ---
+      duration_ms: 0.0815
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid passenger: boolean
+    ok 155 - baseline: invalid passenger: boolean
+      ---
+      duration_ms: 0.0757
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid passenger: boolean
+    ok 156 - engineered: invalid passenger: boolean
+      ---
+      duration_ms: 0.075
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid passenger: array
+    ok 157 - baseline: invalid passenger: array
+      ---
+      duration_ms: 1.5585
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid passenger: array
+    ok 158 - engineered: invalid passenger: array
+      ---
+      duration_ms: 0.1132
+      type: 'test'
+      ...
+    # Subtest: baseline: invalid passenger: object
+    ok 159 - baseline: invalid passenger: object
+      ---
+      duration_ms: 0.0975
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid passenger: object
+    ok 160 - engineered: invalid passenger: object
+      ---
+      duration_ms: 0.0802
+      type: 'test'
+      ...
+    1..160
+not ok 1 - Common fare comparison: independent final-rounding reference
+  ---
+  duration_ms: 65.6502
+  type: 'test'
+  location: 'C:\\trike-ai-slop-baseline\\comparison\\comparison.test.cjs:38:1'
+  failureType: 'subtestsFailed'
+  error: '19 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: Extended settings capabilities: separate from common arithmetic
+    # Subtest: engineered: configured additional rate
+    ok 1 - engineered: configured additional rate
+      ---
+      duration_ms: 0.4569
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: configured additional rate
+    ok 2 - baseline unsupported: configured additional rate # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1692
+      type: 'test'
+      ...
+    # Subtest: engineered: configured base fare
+    ok 3 - engineered: configured base fare
+      ---
+      duration_ms: 0.1531
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: configured base fare
+    ok 4 - baseline unsupported: configured base fare # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1341
+      type: 'test'
+      ...
+    # Subtest: engineered: configured included distance
+    ok 5 - engineered: configured included distance
+      ---
+      duration_ms: 0.1368
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: configured included distance
+    ok 6 - baseline unsupported: configured included distance # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1223
+      type: 'test'
+      ...
+    # Subtest: engineered: configured minimum
+    ok 7 - engineered: configured minimum
+      ---
+      duration_ms: 0.1165
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: configured minimum
+    ok 8 - baseline unsupported: configured minimum # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1325
+      type: 'test'
+      ...
+    # Subtest: engineered: configured student discount
+    ok 9 - engineered: configured student discount
+      ---
+      duration_ms: 0.1244
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: configured student discount
+    ok 10 - baseline unsupported: configured student discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1113
+      type: 'test'
+      ...
+    # Subtest: engineered: configured senior discount
+    ok 11 - engineered: configured senior discount
+      ---
+      duration_ms: 0.1785
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: configured senior discount
+    ok 12 - baseline unsupported: configured senior discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1142
+      type: 'test'
+      ...
+    # Subtest: engineered: configured PWD discount
+    ok 13 - engineered: configured PWD discount
+      ---
+      duration_ms: 0.1318
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: configured PWD discount
+    ok 14 - baseline unsupported: configured PWD discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1038
+      type: 'test'
+      ...
+    # Subtest: engineered: zero-valued settings
+    ok 15 - engineered: zero-valued settings
+      ---
+      duration_ms: 0.0842
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: zero-valued settings
+    ok 16 - baseline unsupported: zero-valued settings # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0992
+      type: 'test'
+      ...
+    # Subtest: engineered: 100 percent discount with minimum
+    ok 17 - engineered: 100 percent discount with minimum
+      ---
+      duration_ms: 0.0828
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: 100 percent discount with minimum
+    ok 18 - baseline unsupported: 100 percent discount with minimum # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0749
+      type: 'test'
+      ...
+    # Subtest: engineered: MySQL decimal strings: regular
+    ok 19 - engineered: MySQL decimal strings: regular
+      ---
+      duration_ms: 0.0903
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: MySQL decimal strings: regular
+    ok 20 - baseline unsupported: MySQL decimal strings: regular # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0747
+      type: 'test'
+      ...
+    # Subtest: engineered: MySQL decimal strings: student
+    ok 21 - engineered: MySQL decimal strings: student
+      ---
+      duration_ms: 0.0774
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: MySQL decimal strings: student
+    ok 22 - baseline unsupported: MySQL decimal strings: student # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1438
+      type: 'test'
+      ...
+    # Subtest: engineered: MySQL decimal strings: senior
+    ok 23 - engineered: MySQL decimal strings: senior
+      ---
+      duration_ms: 0.1149
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: MySQL decimal strings: senior
+    ok 24 - baseline unsupported: MySQL decimal strings: senior # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1064
+      type: 'test'
+      ...
+    # Subtest: engineered: MySQL decimal strings: pwd
+    ok 25 - engineered: MySQL decimal strings: pwd
+      ---
+      duration_ms: 0.1041
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: MySQL decimal strings: pwd
+    ok 26 - baseline unsupported: MySQL decimal strings: pwd # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1756
+      type: 'test'
+      ...
+    # Subtest: engineered: missing or non-object settings: undefined
+    ok 27 - engineered: missing or non-object settings: undefined
+      ---
+      duration_ms: 0.7755
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing or non-object settings: undefined
+    ok 28 - baseline unsupported: missing or non-object settings: undefined # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1301
+      type: 'test'
+      ...
+    # Subtest: engineered: missing or non-object settings: null
+    ok 29 - engineered: missing or non-object settings: null
+      ---
+      duration_ms: 0.1261
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing or non-object settings: null
+    ok 30 - baseline unsupported: missing or non-object settings: null # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1437
+      type: 'test'
+      ...
+    # Subtest: engineered: missing or non-object settings: string
+    ok 31 - engineered: missing or non-object settings: string
+      ---
+      duration_ms: 0.1823
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing or non-object settings: string
+    ok 32 - baseline unsupported: missing or non-object settings: string # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1097
+      type: 'test'
+      ...
+    # Subtest: engineered: missing or non-object settings: number
+    ok 33 - engineered: missing or non-object settings: number
+      ---
+      duration_ms: 0.1255
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing or non-object settings: number
+    ok 34 - baseline unsupported: missing or non-object settings: number # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1086
+      type: 'test'
+      ...
+    # Subtest: engineered: empty settings object
+    ok 35 - engineered: empty settings object
+      ---
+      duration_ms: 0.1355
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: empty settings object
+    ok 36 - baseline unsupported: empty settings object # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1211
+      type: 'test'
+      ...
+    # Subtest: engineered: missing setting: base_fare
+    ok 37 - engineered: missing setting: base_fare
+      ---
+      duration_ms: 0.1243
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing setting: base_fare
+    ok 38 - baseline unsupported: missing setting: base_fare # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1096
+      type: 'test'
+      ...
+    # Subtest: engineered: missing setting: included_km
+    ok 39 - engineered: missing setting: included_km
+      ---
+      duration_ms: 0.244
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing setting: included_km
+    ok 40 - baseline unsupported: missing setting: included_km # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1318
+      type: 'test'
+      ...
+    # Subtest: engineered: missing setting: rate_per_km
+    ok 41 - engineered: missing setting: rate_per_km
+      ---
+      duration_ms: 0.1327
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing setting: rate_per_km
+    ok 42 - baseline unsupported: missing setting: rate_per_km # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.2066
+      type: 'test'
+      ...
+    # Subtest: engineered: missing setting: minimum_fare
+    ok 43 - engineered: missing setting: minimum_fare
+      ---
+      duration_ms: 0.2691
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing setting: minimum_fare
+    ok 44 - baseline unsupported: missing setting: minimum_fare # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1593
+      type: 'test'
+      ...
+    # Subtest: engineered: missing setting: student_discount
+    ok 45 - engineered: missing setting: student_discount
+      ---
+      duration_ms: 0.2095
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing setting: student_discount
+    ok 46 - baseline unsupported: missing setting: student_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1663
+      type: 'test'
+      ...
+    # Subtest: engineered: missing setting: senior_discount
+    ok 47 - engineered: missing setting: senior_discount
+      ---
+      duration_ms: 0.2007
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing setting: senior_discount
+    ok 48 - baseline unsupported: missing setting: senior_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.4493
+      type: 'test'
+      ...
+    # Subtest: engineered: missing setting: pwd_discount
+    ok 49 - engineered: missing setting: pwd_discount
+      ---
+      duration_ms: 0.7109
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: missing setting: pwd_discount
+    ok 50 - baseline unsupported: missing setting: pwd_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.1659
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: negative
+    ok 51 - engineered: invalid base setting: negative
+      ---
+      duration_ms: 0.1405
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: negative
+    ok 52 - baseline unsupported: invalid base setting: negative # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.4301
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: NaN
+    ok 53 - engineered: invalid base setting: NaN
+      ---
+      duration_ms: 0.1122
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: NaN
+    ok 54 - baseline unsupported: invalid base setting: NaN # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0899
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: Infinity
+    ok 55 - engineered: invalid base setting: Infinity
+      ---
+      duration_ms: 0.1029
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: Infinity
+    ok 56 - baseline unsupported: invalid base setting: Infinity # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0909
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: blank
+    ok 57 - engineered: invalid base setting: blank
+      ---
+      duration_ms: 0.0733
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: blank
+    ok 58 - baseline unsupported: invalid base setting: blank # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0636
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: text
+    ok 59 - engineered: invalid base setting: text
+      ---
+      duration_ms: 0.1401
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: text
+    ok 60 - baseline unsupported: invalid base setting: text # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0677
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: null
+    ok 61 - engineered: invalid base setting: null
+      ---
+      duration_ms: 0.069
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: null
+    ok 62 - baseline unsupported: invalid base setting: null # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.068
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: boolean
+    ok 63 - engineered: invalid base setting: boolean
+      ---
+      duration_ms: 0.0666
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: boolean
+    ok 64 - baseline unsupported: invalid base setting: boolean # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0619
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: object
+    ok 65 - engineered: invalid base setting: object
+      ---
+      duration_ms: 0.065
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: object
+    ok 66 - baseline unsupported: invalid base setting: object # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0597
+      type: 'test'
+      ...
+    # Subtest: engineered: invalid base setting: array
+    ok 67 - engineered: invalid base setting: array
+      ---
+      duration_ms: 0.073
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: invalid base setting: array
+    ok 68 - baseline unsupported: invalid base setting: array # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0627
+      type: 'test'
+      ...
+    # Subtest: engineered: negative setting: included_km
+    ok 69 - engineered: negative setting: included_km
+      ---
+      duration_ms: 0.0649
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: negative setting: included_km
+    ok 70 - baseline unsupported: negative setting: included_km # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0614
+      type: 'test'
+      ...
+    # Subtest: engineered: negative setting: rate_per_km
+    ok 71 - engineered: negative setting: rate_per_km
+      ---
+      duration_ms: 0.066
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: negative setting: rate_per_km
+    ok 72 - baseline unsupported: negative setting: rate_per_km # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0629
+      type: 'test'
+      ...
+    # Subtest: engineered: negative setting: minimum_fare
+    ok 73 - engineered: negative setting: minimum_fare
+      ---
+      duration_ms: 0.0638
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: negative setting: minimum_fare
+    ok 74 - baseline unsupported: negative setting: minimum_fare # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0609
+      type: 'test'
+      ...
+    # Subtest: engineered: negative setting: student_discount
+    ok 75 - engineered: negative setting: student_discount
+      ---
+      duration_ms: 0.0712
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: negative setting: student_discount
+    ok 76 - baseline unsupported: negative setting: student_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.061
+      type: 'test'
+      ...
+    # Subtest: engineered: negative setting: senior_discount
+    ok 77 - engineered: negative setting: senior_discount
+      ---
+      duration_ms: 0.0666
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: negative setting: senior_discount
+    ok 78 - baseline unsupported: negative setting: senior_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0618
+      type: 'test'
+      ...
+    # Subtest: engineered: negative setting: pwd_discount
+    ok 79 - engineered: negative setting: pwd_discount
+      ---
+      duration_ms: 0.0658
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: negative setting: pwd_discount
+    ok 80 - baseline unsupported: negative setting: pwd_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.063
+      type: 'test'
+      ...
+    # Subtest: engineered: discount above 100: student_discount
+    ok 81 - engineered: discount above 100: student_discount
+      ---
+      duration_ms: 0.0708
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: discount above 100: student_discount
+    ok 82 - baseline unsupported: discount above 100: student_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0804
+      type: 'test'
+      ...
+    # Subtest: engineered: discount above 100: senior_discount
+    ok 83 - engineered: discount above 100: senior_discount
+      ---
+      duration_ms: 0.077
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: discount above 100: senior_discount
+    ok 84 - baseline unsupported: discount above 100: senior_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.0645
+      type: 'test'
+      ...
+    # Subtest: engineered: discount above 100: pwd_discount
+    ok 85 - engineered: discount above 100: pwd_discount
+      ---
+      duration_ms: 0.0702
+      type: 'test'
+      ...
+    # Subtest: baseline unsupported: discount above 100: pwd_discount
+    ok 86 - baseline unsupported: discount above 100: pwd_discount # SKIP No settings parameter: hardcoded rates; not an arithmetic failure.
+      ---
+      duration_ms: 0.061
+      type: 'test'
+      ...
+    1..86
+ok 2 - Extended settings capabilities: separate from common arithmetic
+  ---
+  duration_ms: 23.8421
+  type: 'test'
+  ...
+1..2
+# tests 248
+# suites 0
+# pass 185
+# fail 20
+# cancelled 0
+# skipped 43
+# todo 0
+# duration_ms 391.1718

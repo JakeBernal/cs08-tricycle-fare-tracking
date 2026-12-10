@@ -6,12 +6,16 @@
 // Description: User registration and login
 
 import bcrypt from 'bcrypt';
+import { randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import pool from '../db/pool.js';
 import { recordAccountActivity } from '../utils/eventBus.js';
+import { blockedDemoIdentity, runtimeConfig } from '../config/security.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
+const JWT_EXPIRES_IN = runtimeConfig().jwtTtl;
+// A process-local random dummy hash equalizes bcrypt work for unknown accounts.
+const dummyHash = bcrypt.hashSync('unavailable-account-' + randomUUID(), 10);
 
 if (!JWT_SECRET || JWT_SECRET.length < 32 ||
     JWT_SECRET === 'replace_with_a_long_random_secret_string') {
@@ -42,6 +46,8 @@ export async function register(req, res, next) {
 
         const cleanName = name.trim();
         const cleanEmail = email.trim().toLowerCase();
+
+        if (blockedDemoIdentity(cleanEmail)) return sendError(res, 400, 'This email domain is reserved for demonstration accounts.');
 
         if (!cleanName || cleanName.length > 100) {
             return sendError(res, 400, 'Invalid name.');
@@ -121,6 +127,7 @@ export async function login(req, res, next) {
             typeof password !== 'string' ||
             !email.trim() ||
             !password ||
+            email.trim().length > 150 ||
             Buffer.byteLength(password, 'utf8') > 72
         ) {
             return sendError(res, 400, 'Email and password are required.');
@@ -134,18 +141,14 @@ export async function login(req, res, next) {
             [cleanEmail]
         );
 
-        if (rows.length === 0) {
-            return sendError(res, 401, 'Invalid email or password.');
-        }
-
         const user = rows[0];
 
         const passwordMatches = await bcrypt.compare(
             password,
-            user.password_hash
+            user?.password_hash || dummyHash
         );
 
-        if (!passwordMatches) {
+        if (!user || !passwordMatches || blockedDemoIdentity(user.email)) {
             return sendError(res, 401, 'Invalid email or password.');
         }
 

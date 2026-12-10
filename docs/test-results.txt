@@ -1,0 +1,847 @@
+
+> cs08-tricycle-fare-tracking@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: Absent optional key leaves TLS authentication available and retrieval disabled
+ok 1 - Absent optional key leaves TLS authentication available and retrieval disabled
+  ---
+  duration_ms: 5.0091
+  type: 'test'
+  ...
+# Subtest: Trusted public PEM loads from an absolute path and pins the RSA key
+ok 2 - Trusted public PEM loads from an absolute path and pins the RSA key
+  ---
+  duration_ms: 9.6672
+  type: 'test'
+  ...
+# Subtest: Explicit IPv6 loopback is accepted in development
+ok 3 - Explicit IPv6 loopback is accepted in development
+  ---
+  duration_ms: 4.6448
+  type: 'test'
+  ...
+# Subtest: Remote, ambiguous and lookalike hosts are rejected before reading a key
+ok 4 - Remote, ambiguous and lookalike hosts are rejected before reading a key
+  ---
+  duration_ms: 1.5272
+  type: 'test'
+  ...
+# Subtest: Production, test and unspecified modes cannot enable the local RSA option
+ok 5 - Production, test and unspecified modes cannot enable the local RSA option
+  ---
+  duration_ms: 1.0528
+  type: 'test'
+  ...
+# Subtest: Relative and whitespace-only key paths are rejected
+ok 6 - Relative and whitespace-only key paths are rejected
+  ---
+  duration_ms: 0.9409
+  type: 'test'
+  ...
+# Subtest: Missing, unreadable and directory key paths fail with sanitized errors
+ok 7 - Missing, unreadable and directory key paths fail with sanitized errors
+  ---
+  duration_ms: 4.4191
+  type: 'test'
+  ...
+# Subtest: Malformed and oversized public key input fails without exposing its contents
+ok 8 - Malformed and oversized public key input fails without exposing its contents
+  ---
+  duration_ms: 2.8115
+  type: 'test'
+  ...
+# Subtest: Private keys, non-RSA keys and undersized RSA keys cannot be configured
+ok 9 - Private keys, non-RSA keys and undersized RSA keys cannot be configured
+  ---
+  duration_ms: 31.194
+  type: 'test'
+  ...
+# Subtest: Startup exports the pinned key to the existing pool configuration without enabling TLS implicitly
+ok 10 - Startup exports the pinned key to the existing pool configuration without enabling TLS implicitly
+  ---
+  duration_ms: 188.384
+  type: 'test'
+  ...
+# Subtest: Remote production TLS retains certificate, hostname and custom CA verification
+ok 11 - Remote production TLS retains certificate, hostname and custom CA verification
+  ---
+  duration_ms: 138.7954
+  type: 'test'
+  ...
+# Subtest: TLS stays enabled with local pinning and remote TLS cannot bypass pinning restrictions
+ok 12 - TLS stays enabled with local pinning and remote TLS cannot bypass pinning restrictions
+  ---
+  duration_ms: 121.6023
+  type: 'test'
+  ...
+# [test-request] Location search timed out.
+# [test-request] Route calculation timed out.
+# [test-request] Location provider returned HTTP 429.
+# [test-request] Routing provider returned an error.
+# [test-request] Location service is currently busy.
+# [test-request] Internal database connection details
+# [test-request] Private internal timeout details
+# Subtest: Nominatim timeout message is preserved
+ok 13 - Nominatim timeout message is preserved
+  ---
+  duration_ms: 9.1001
+  type: 'test'
+  ...
+# Subtest: OSRM timeout message is preserved
+ok 14 - OSRM timeout message is preserved
+  ---
+  duration_ms: 1.0456
+  type: 'test'
+  ...
+# Subtest: Nominatim HTTP failure is handled
+ok 15 - Nominatim HTTP failure is handled
+  ---
+  duration_ms: 0.7645
+  type: 'test'
+  ...
+# Subtest: Routing provider failure is handled
+ok 16 - Routing provider failure is handled
+  ---
+  duration_ms: 0.9706
+  type: 'test'
+  ...
+# Subtest: Service busy message is preserved
+ok 17 - Service busy message is preserved
+  ---
+  duration_ms: 0.8709
+  type: 'test'
+  ...
+# Subtest: Internal database error is hidden
+ok 18 - Internal database error is hidden
+  ---
+  duration_ms: 0.6701
+  type: 'test'
+  ...
+# Subtest: Unknown timeout details are hidden
+ok 19 - Unknown timeout details are hidden
+  ---
+  duration_ms: 0.7969
+  type: 'test'
+  ...
+# Subtest: Client validation message is preserved
+ok 20 - Client validation message is preserved
+  ---
+  duration_ms: 0.4351
+  type: 'test'
+  ...
+# Subtest: Fare REST API integration
+ok 21 - Fare REST API integration # SKIP
+  ---
+  duration_ms: 1.936
+  type: 'test'
+  ...
+# Subtest: Fare transaction rollback
+ok 22 - Fare transaction rollback # SKIP
+  ---
+  duration_ms: 2.1163
+  type: 'test'
+  ...
+# Subtest: Regular fare for 1 km
+ok 23 - Regular fare for 1 km
+  ---
+  duration_ms: 3.4709
+  type: 'test'
+  ...
+# Subtest: Regular fare for 3 km
+ok 24 - Regular fare for 3 km
+  ---
+  duration_ms: 0.4467
+  type: 'test'
+  ...
+# Subtest: Student discount for 3 km
+ok 25 - Student discount for 3 km
+  ---
+  duration_ms: 0.4398
+  type: 'test'
+  ...
+# Subtest: Senior citizen discount
+ok 26 - Senior citizen discount
+  ---
+  duration_ms: 0.6901
+  type: 'test'
+  ...
+# Subtest: PWD discount
+ok 27 - PWD discount
+  ---
+  duration_ms: 0.4447
+  type: 'test'
+  ...
+# Subtest: Minimum fare boundary
+ok 28 - Minimum fare boundary
+  ---
+  duration_ms: 0.7576
+  type: 'test'
+  ...
+# Subtest: Zero distance
+ok 29 - Zero distance
+  ---
+  duration_ms: 0.5295
+  type: 'test'
+  ...
+# Subtest: Fractional distance
+ok 30 - Fractional distance
+  ---
+  duration_ms: 0.6547
+  type: 'test'
+  ...
+# Subtest: Negative distance is rejected
+ok 31 - Negative distance is rejected
+  ---
+  duration_ms: 2.4555
+  type: 'test'
+  ...
+# Subtest: Invalid distances are rejected
+ok 32 - Invalid distances are rejected
+  ---
+  duration_ms: 1.6813
+  type: 'test'
+  ...
+# Subtest: Invalid discount type is rejected
+ok 33 - Invalid discount type is rejected
+  ---
+  duration_ms: 1.0633
+  type: 'test'
+  ...
+# Subtest: Discount above 100 percent is rejected
+ok 34 - Discount above 100 percent is rejected
+  ---
+  duration_ms: 0.5901
+  type: 'test'
+  ...
+# Subtest: Updated fare settings are respected
+ok 35 - Updated fare settings are respected
+  ---
+  duration_ms: 0.5971
+  type: 'test'
+  ...
+# Subtest: MySQL decimal strings are supported
+ok 36 - MySQL decimal strings are supported
+  ---
+  duration_ms: 0.6214
+  type: 'test'
+  ...
+# Subtest: Missing settings are rejected
+ok 37 - Missing settings are rejected
+  ---
+  duration_ms: 0.6117
+  type: 'test'
+  ...
+# Subtest: Supplied local directory has 42 valid unique entries and no coordinate data
+ok 38 - Supplied local directory has 42 valid unique entries and no coordinate data
+  ---
+  duration_ms: 14.016
+  type: 'test'
+  ...
+# Subtest: Required fields, bounded strings, source metadata and malformed JSON are rejected
+ok 39 - Required fields, bounded strings, source metadata and malformed JSON are rejected
+  ---
+  duration_ms: 13.2175
+  type: 'test'
+  ...
+# Subtest: Duplicate IDs and normalized search queries fail closed
+ok 40 - Duplicate IDs and normalized search queries fail closed
+  ---
+  duration_ms: 2.9672
+  type: 'test'
+  ...
+# Subtest: Matching prioritizes exact names/aliases, then prefixes and substrings, with at most six results
+ok 41 - Matching prioritizes exact names/aliases, then prefixes and substrings, with at most six results
+  ---
+  duration_ms: 19.6735
+  type: 'test'
+  ...
+# Subtest: Typos are bounded to longer queries and rank below exact matches
+ok 42 - Typos are bounded to longer queries and rank below exact matches
+  ---
+  duration_ms: 5.93
+  type: 'test'
+  ...
+# Subtest: Empty, unlisted and outside-area text stays unmatched without changing the data
+ok 43 - Empty, unlisted and outside-area text stays unmatched without changing the data
+  ---
+  duration_ms: 5.1256
+  type: 'test'
+  ...
+# Subtest: One same-origin fetch is shared across calls, including after failure
+ok 44 - One same-origin fetch is shared across calls, including after failure
+  ---
+  duration_ms: 71.9973
+  type: 'test'
+  ...
+# Subtest: Selection state provides the complete searchQuery and clears on invalidation
+ok 45 - Selection state provides the complete searchQuery and clears on invalidation
+  ---
+  duration_ms: 0.677
+  type: 'test'
+  ...
+# Subtest: Combobox supports arrows, Enter, Escape, manual Enter, Tab and reset without changing API parameters
+ok 46 - Combobox supports arrows, Enter, Escape, manual Enter, Tab and reset without changing API parameters
+  ---
+  duration_ms: 13.8255
+  type: 'test'
+  ...
+# Subtest: Mouse/touch click selects safely; disabled inputs, editing and outside focus invalidate/dismiss correctly
+ok 47 - Mouse/touch click selects safely; disabled inputs, editing and outside focus invalidate/dismiss correctly
+  ---
+  duration_ms: 5.2768
+  type: 'test'
+  ...
+# Subtest: Loader failure leaves both manual inputs editable and explicit submission untouched
+ok 48 - Loader failure leaves both manual inputs editable and explicit submission untouched
+  ---
+  duration_ms: 2.6803
+  type: 'test'
+  ...
+# Subtest: Suggestions use textContent and never treat directory text as HTML
+ok 49 - Suggestions use textContent and never treat directory text as HTML
+  ---
+  duration_ms: 2.0104
+  type: 'test'
+  ...
+# Subtest: Only local loader makes a request; no provider calls or automatic form submission exist
+ok 50 - Only local loader makes a request; no provider calls or automatic form submission exist
+  ---
+  duration_ms: 8.194
+  type: 'test'
+  ...
+# Subtest: Successful location search returns coordinates
+ok 51 - Successful location search returns coordinates
+  ---
+  duration_ms: 5.4832
+  type: 'test'
+  ...
+# Subtest: Search is restricted to the Philippines
+ok 52 - Search is restricted to the Philippines
+  ---
+  duration_ms: 1.379
+  type: 'test'
+  ...
+# Subtest: Repeated searches use cached results
+ok 53 - Repeated searches use cached results
+  ---
+  duration_ms: 1.3793
+  type: 'test'
+  ...
+# Subtest: Concurrent identical searches are not duplicated
+ok 54 - Concurrent identical searches are not duplicated
+  ---
+  duration_ms: 1.3437
+  type: 'test'
+  ...
+# Subtest: Empty search input is rejected
+ok 55 - Empty search input is rejected
+  ---
+  duration_ms: 2.292
+  type: 'test'
+  ...
+# Subtest: No matching location returns 404
+ok 56 - No matching location returns 404
+  ---
+  duration_ms: 0.8787
+  type: 'test'
+  ...
+# Subtest: External HTTP failure is handled
+ok 57 - External HTTP failure is handled
+  ---
+  duration_ms: 1.2597
+  type: 'test'
+  ...
+# Subtest: External timeout is handled
+ok 58 - External timeout is handled
+  ---
+  duration_ms: 0.7821
+  type: 'test'
+  ...
+# Subtest: Invalid coordinates are rejected
+ok 59 - Invalid coordinates are rejected
+  ---
+  duration_ms: 3.2797
+  type: 'test'
+  ...
+# Subtest: Failed searches do not block later requests
+ok 60 - Failed searches do not block later requests
+  ---
+  duration_ms: 2.8273
+  type: 'test'
+  ...
+# Subtest: Successful route returns distance and duration
+ok 61 - Successful route returns distance and duration
+  ---
+  duration_ms: 8.7718
+  type: 'test'
+  ...
+# Subtest: OSRM URL uses longitude before latitude
+ok 62 - OSRM URL uses longitude before latitude
+  ---
+  duration_ms: 1.8172
+  type: 'test'
+  ...
+# Subtest: GeoJSON route geometry is preserved
+ok 63 - GeoJSON route geometry is preserved
+  ---
+  duration_ms: 3.2153
+  type: 'test'
+  ...
+# Subtest: Invalid origin coordinates are rejected
+ok 64 - Invalid origin coordinates are rejected
+  ---
+  duration_ms: 1.883
+  type: 'test'
+  ...
+# Subtest: Invalid destination is rejected
+ok 65 - Invalid destination is rejected
+  ---
+  duration_ms: 0.7295
+  type: 'test'
+  ...
+# Subtest: Identical locations are rejected
+ok 66 - Identical locations are rejected
+  ---
+  duration_ms: 1.0373
+  type: 'test'
+  ...
+# Subtest: Unavailable route returns 404
+ok 67 - Unavailable route returns 404
+  ---
+  duration_ms: 1.1517
+  type: 'test'
+  ...
+# Subtest: External HTTP failure is handled
+ok 68 - External HTTP failure is handled
+  ---
+  duration_ms: 1.3157
+  type: 'test'
+  ...
+# Subtest: External timeout is handled
+ok 69 - External timeout is handled
+  ---
+  duration_ms: 2.5229
+  type: 'test'
+  ...
+# Subtest: Invalid route distance is rejected
+ok 70 - Invalid route distance is rejected
+  ---
+  duration_ms: 2.0533
+  type: 'test'
+  ...
+# Subtest: Invalid route geometry is rejected
+ok 71 - Invalid route geometry is rejected
+  ---
+  duration_ms: 1.4485
+  type: 'test'
+  ...
+# Subtest: OSRM distance integrates with fare calculation
+ok 72 - OSRM distance integrates with fare calculation
+  ---
+  duration_ms: 1.9593
+  type: 'test'
+  ...
+# Subtest: Fare display uses server amounts and reports the server minimum adjustment
+ok 73 - Fare display uses server amounts and reports the server minimum adjustment
+  ---
+  duration_ms: 54.1294
+  type: 'test'
+  ...
+# Subtest: Missing or invalid route geometry cannot become a successful preview
+ok 74 - Missing or invalid route geometry cannot become a successful preview
+  ---
+  duration_ms: 1.5977
+  type: 'test'
+  ...
+# Subtest: Malformed amounts and saved IDs are rejected
+ok 75 - Malformed amounts and saved IDs are rejected
+  ---
+  duration_ms: 0.8869
+  type: 'test'
+  ...
+# Subtest: Saved comparison includes changed breakdown values even with unchanged total
+ok 76 - Saved comparison includes changed breakdown values even with unchanged total
+  ---
+  duration_ms: 7.0227
+  type: 'test'
+  ...
+# Subtest: Locations and discount input match the backend constraints
+ok 77 - Locations and discount input match the backend constraints
+  ---
+  duration_ms: 1.3221
+  type: 'test'
+  ...
+# Subtest: Provider and rate-limit errors get actionable messages without a simulated route
+ok 78 - Provider and rate-limit errors get actionable messages without a simulated route
+  ---
+  duration_ms: 1.2327
+  type: 'test'
+  ...
+# Subtest: Shared provider queue paces and serializes distinct requests
+ok 79 - Shared provider queue paces and serializes distinct requests
+  ---
+  duration_ms: 7.4318
+  type: 'test'
+  ...
+# Subtest: Concurrent identical routing requests coalesce and cache is isolated from mutation
+ok 80 - Concurrent identical routing requests coalesce and cache is isolated from mutation
+  ---
+  duration_ms: 1.2907
+  type: 'test'
+  ...
+# Subtest: Expired route cache refreshes through the paced queue
+ok 81 - Expired route cache refreshes through the paced queue
+  ---
+  duration_ms: 3.509
+  type: 'test'
+  ...
+# Subtest: Routing admission is bounded and failures do not poison later requests
+ok 82 - Routing admission is bounded and failures do not poison later requests
+  ---
+  duration_ms: 2.6651
+  type: 'test'
+  ...
+# Subtest: OSRM wrapper coalesces calls while preserving each caller location names
+ok 83 - OSRM wrapper coalesces calls while preserving each caller location names
+  ---
+  duration_ms: 2.7854
+  type: 'test'
+  ...
+# Subtest: Public map configuration exposes only approved values and supports switching
+ok 84 - Public map configuration exposes only approved values and supports switching
+  ---
+  duration_ms: 0.7551
+  type: 'test'
+  ...
+# Subtest: Insecure or non-template tile configuration is rejected
+ok 85 - Insecure or non-template tile configuration is rejected
+  ---
+  duration_ms: 0.5077
+  type: 'test'
+  ...
+# Subtest: Leaflet is pinned with SRI and no browser geocoding/routing provider URL
+ok 86 - Leaflet is pinned with SRI and no browser geocoding/routing provider URL
+  ---
+  duration_ms: 42.9741
+  type: 'test'
+  ...
+# Subtest: Passenger ownership is checked before any list can be displayed
+ok 87 - Passenger ownership is checked before any list can be displayed
+  ---
+  duration_ms: 4.3396
+  type: 'test'
+  ...
+# Subtest: Malformed money or distances do not silently become zero
+ok 88 - Malformed money or distances do not silently become zero
+  ---
+  duration_ms: 0.978
+  type: 'test'
+  ...
+# Subtest: Loaded estimate summaries aggregate records without inferring payments or trips
+ok 89 - Loaded estimate summaries aggregate records without inferring payments or trips
+  ---
+  duration_ms: 2.5922
+  type: 'test'
+  ...
+# Subtest: Lists outside the actual response limit are rejected
+ok 90 - Lists outside the actual response limit are rejected
+  ---
+  duration_ms: 0.7466
+  type: 'test'
+  ...
+# Subtest: Origin/destination search and discount filtering operate on a copy
+ok 91 - Origin/destination search and discount filtering operate on a copy
+  ---
+  duration_ms: 1.0537
+  type: 'test'
+  ...
+# Subtest: Newest/oldest sorting uses stored timestamps, with IDs as tie breakers
+ok 92 - Newest/oldest sorting uses stored timestamps, with IDs as tie breakers
+  ---
+  duration_ms: 2.3009
+  type: 'test'
+  ...
+# Subtest: Timestamps are formatted in Philippine time, independent of host timezone
+ok 93 - Timestamps are formatted in Philippine time, independent of host timezone
+  ---
+  duration_ms: 49.3131
+  type: 'test'
+  ...
+# Subtest: Stored GeoJSON accepts JSON/object forms and never fabricates missing geometry
+ok 94 - Stored GeoJSON accepts JSON/object forms and never fabricates missing geometry
+  ---
+  duration_ms: 1.4868
+  type: 'test'
+  ...
+# Subtest: Historical fare details preserve stored decimal amounts and missing values
+ok 95 - Historical fare details preserve stored decimal amounts and missing values
+  ---
+  duration_ms: 3.9554
+  type: 'test'
+  ...
+# Subtest: Route ownership is enforced even if the geometry is missing
+ok 96 - Route ownership is enforced even if the geometry is missing
+  ---
+  duration_ms: 1.5916
+  type: 'test'
+  ...
+# Subtest: Protected response failures have explicit 401/403/404 messages
+ok 97 - Protected response failures have explicit 401/403/404 messages
+  ---
+  duration_ms: 0.925
+  type: 'test'
+  ...
+# Subtest: History never calls preview, save, current settings, or direct providers
+ok 98 - History never calls preview, save, current settings, or direct providers
+  ---
+  duration_ms: 40.8984
+  type: 'test'
+  ...
+# Subtest: Verified administrators are redirected before passenger record requests
+ok 99 - Verified administrators are redirected before passenger record requests
+  ---
+  duration_ms: 66.6401
+  type: 'test'
+  ...
+# Subtest: Guest and mismatched verified accounts never become passenger sessions
+ok 100 - Guest and mismatched verified accounts never become passenger sessions
+  ---
+  duration_ms: 5.0237
+  type: 'test'
+  ...
+# Subtest: Protected 401 preserves existing session clearing and redirect behavior
+ok 101 - Protected 401 preserves existing session clearing and redirect behavior
+  ---
+  duration_ms: 4.4132
+  type: 'test'
+  ...
+# Subtest: Settings request contains only the seven permitted numeric fields
+ok 102 - Settings request contains only the seven permitted numeric fields
+  ---
+  duration_ms: 5.9184
+  type: 'test'
+  ...
+# Subtest: Settings reject missing, blank, negative, and non-finite values
+ok 103 - Settings reject missing, blank, negative, and non-finite values
+  ---
+  duration_ms: 2.7777
+  type: 'test'
+  ...
+# Subtest: All settings match existing backend maxima and decimal precision
+ok 104 - All settings match existing backend maxima and decimal precision
+  ---
+  duration_ms: 3.8266
+  type: 'test'
+  ...
+# Subtest: Settings versions and change review retain the original snapshot
+ok 105 - Settings versions and change review retain the original snapshot
+  ---
+  duration_ms: 4.2371
+  type: 'test'
+  ...
+# Subtest: Administrator records span accounts without weakening passenger ownership checks
+ok 106 - Administrator records span accounts without weakening passenger ownership checks
+  ---
+  duration_ms: 1.9184
+  type: 'test'
+  ...
+# Subtest: Registered users filter safely by name, email, ID and role
+ok 107 - Registered users filter safely by name, email, ID and role
+  ---
+  duration_ms: 1.1862
+  type: 'test'
+  ...
+# Subtest: Dashboard global counts are accepted independently from limited recent rows
+ok 108 - Dashboard global counts are accepted independently from limited recent rows
+  ---
+  duration_ms: 1.1609
+  type: 'test'
+  ...
+# Subtest: Malformed recent fare values cannot render as estimates
+ok 109 - Malformed recent fare values cannot render as estimates
+  ---
+  duration_ms: 0.7312
+  type: 'test'
+  ...
+# Subtest: Administrator verification uses the existing own profile endpoint
+ok 110 - Administrator verification uses the existing own profile endpoint
+  ---
+  duration_ms: 69.6731
+  type: 'test'
+  ...
+# Subtest: Guests and passengers cannot initialize administrator data
+ok 111 - Guests and passengers cannot initialize administrator data
+  ---
+  duration_ms: 3.0629
+  type: 'test'
+  ...
+# Subtest: Protected profile denial stops administrator initialization
+ok 112 - Protected profile denial stops administrator initialization
+  ---
+  duration_ms: 2.5009
+  type: 'test'
+  ...
+# Subtest: History navigation highlights selection, respects motion, and restores focus/scroll
+ok 113 - History navigation highlights selection, respects motion, and restores focus/scroll
+  ---
+  duration_ms: 1.4601
+  type: 'test'
+  ...
+# Subtest: Admin runtime introduces no user mutations, payment actions, or live routing
+ok 114 - Admin runtime introduces no user mutations, payment actions, or live routing
+  ---
+  duration_ms: 34.3962
+  type: 'test'
+  ...
+# Subtest: Active rates format every server field without calculating a fare
+ok 115 - Active rates format every server field without calculating a fare
+  ---
+  duration_ms: 47.8931
+  type: 'test'
+  ...
+# Subtest: Invalid or incomplete responses cannot display invented rates
+ok 116 - Invalid or incomplete responses cannot display invented rates
+  ---
+  duration_ms: 2.0615
+  type: 'test'
+  ...
+# Subtest: Public error messages suppress internal server details
+ok 117 - Public error messages suppress internal server details
+  ---
+  duration_ms: 1.0924
+  type: 'test'
+  ...
+# Subtest: All public local asset and navigation targets exist, including fragments
+ok 118 - All public local asset and navigation targets exist, including fragments
+  ---
+  duration_ms: 67.7826
+  type: 'test'
+  ...
+# Subtest: Rates UI handles loading, success, failure, retry and suppresses duplicate requests offline
+ok 119 - Rates UI handles loading, success, failure, retry and suppresses duplicate requests offline
+  ---
+  duration_ms: 59.4438
+  type: 'test'
+  ...
+# Subtest: Production config fails closed without operator acknowledgements; platform port/host and JWT TTL validate
+ok 120 - Production config fails closed without operator acknowledgements; platform port/host and JWT TTL validate
+  ---
+  duration_ms: 3.0472
+  type: 'test'
+  ...
+# Subtest: Rate limits count normalized keys, expire and bound memory without trusting forwarded headers
+ok 121 - Rate limits count normalized keys, expire and bound memory without trusting forwarded headers
+  ---
+  duration_ms: 0.8415
+  type: 'test'
+  ...
+# Subtest: Hash concurrency slot remains held until asynchronous controller completes
+ok 122 - Hash concurrency slot remains held until asynchronous controller completes
+  ---
+  duration_ms: 1.4962
+  type: 'test'
+  ...
+# Subtest: JWT rejects missing expiry, expired tokens, wrong algorithms and future issuance before SQL
+ok 123 - JWT rejects missing expiry, expired tokens, wrong algorithms and future issuance before SQL
+  ---
+  duration_ms: 21.9769
+  type: 'test'
+  ...
+# Subtest: Authentication ignores token role, reloads DB role and blocks demo accounts in production
+ok 124 - Authentication ignores token role, reloads DB role and blocks demo accounts in production
+  ---
+  duration_ms: 6.4723
+  type: 'test'
+  ...
+# Subtest: Login validates long email, uses bcrypt and rejects seeded identity in production
+ok 125 - Login validates long email, uses bcrypt and rejects seeded identity in production
+  ---
+  duration_ms: 223.032
+  type: 'test'
+  ...
+# Subtest: Profile ownership denial occurs before SQL; fare and route SQL constrain passenger ownership
+ok 126 - Profile ownership denial occurs before SQL; fare and route SQL constrain passenger ownership
+  ---
+  duration_ms: 2.2426
+  type: 'test'
+  ...
+# Settings rollback failed. Discarding connection.
+# Subtest: Registration ignores injected role, parameterizes hostile text and stores a bcrypt hash
+ok 127 - Registration ignores injected role, parameterizes hostile text and stores a bcrypt hash
+  ---
+  duration_ms: 195.764
+  type: 'test'
+  ...
+# Subtest: Passenger deletion locks only an owned record and rolls back on not-found
+ok 128 - Passenger deletion locks only an owned record and rolls back on not-found
+  ---
+  duration_ms: 2.5362
+  type: 'test'
+  ...
+# Subtest: Duplicate fare protection covers in-flight, completed, cross-key retries and separates owners
+ok 129 - Duplicate fare protection covers in-flight, completed, cross-key retries and separates owners
+  ---
+  duration_ms: 3.1111
+  type: 'test'
+  ...
+# Subtest: Duplicate guard releases rejected input, blocks uncertain writes and bounds capacity
+ok 130 - Duplicate guard releases rejected input, blocks uncertain writes and bounds capacity
+  ---
+  duration_ms: 1.8237
+  type: 'test'
+  ...
+# Subtest: Two simultaneous If-Match edits serialize and only one creates a settings version
+ok 131 - Two simultaneous If-Match edits serialize and only one creates a settings version
+  ---
+  duration_ms: 1.7686
+  type: 'test'
+  ...
+# Subtest: Settings transaction failure rolls back; rollback failure discards its connection
+ok 132 - Settings transaction failure rolls back; rollback failure discards its connection
+  ---
+  duration_ms: 1.1381
+  type: 'test'
+  ...
+# Subtest: Nominatim and OSRM honor upstream throttling without retries or live requests
+ok 133 - Nominatim and OSRM honor upstream throttling without retries or live requests
+  ---
+  duration_ms: 29.3362
+  type: 'test'
+  ...
+# Subtest: Provider queue caps pending work and rejects queued work during cooldown
+ok 134 - Provider queue caps pending work and rejects queued work during cooldown
+  ---
+  duration_ms: 0.6784
+  type: 'test'
+  ...
+# [eaecfd1c-7cc6-4482-9eea-2da93a55c6a8] GET /index.html
+# [775fcb4b-d6ec-4a97-b627-625f88d047ee] GET /.env
+# [a48477b3-7bc9-45df-898d-69f38b7a3e78] GET /.git/config
+# [140a3fc5-834e-46a7-b5e8-110752a77104] GET /src/config/env.js
+# [e21e0f86-cf28-4a5a-910f-a7a6889ff9fe] GET /package.json
+# [6dff1196-5994-4702-b852-98c63b5969b0] GET /logs/activity.log
+# [63070668-b8a6-4184-a8aa-b4b874222ee0] POST /api/auth/login
+# [451f308d-574a-44d2-9a85-9c47a192386c] GET /api/admin/dashboard
+# [71592aa1-8690-489e-9692-20b484e7d591] GET /api/admin/dashboard
+# Subtest: HTTP security headers, private-file denial, malformed JSON and admin authorization are safe offline
+ok 135 - HTTP security headers, private-file denial, malformed JSON and admin authorization are safe offline
+  ---
+  duration_ms: 188.4638
+  type: 'test'
+  ...
+# Subtest: Production startup is environment-only compatible; MySQL queue and TLS stay bounded and verified
+ok 136 - Production startup is environment-only compatible; MySQL queue and TLS stay bounded and verified
+  ---
+  duration_ms: 13.9413
+  type: 'test'
+  ...
+1..136
+# tests 136
+# suites 0
+# pass 134
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 2702.9301

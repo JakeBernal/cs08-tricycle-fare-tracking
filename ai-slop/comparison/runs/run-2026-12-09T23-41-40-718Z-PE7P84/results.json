@@ -1,0 +1,3566 @@
+{
+  "results": [
+    {
+      "id": "regular: below first km",
+      "distance": "0.5",
+      "passenger": "\"regular\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "regular: first km",
+      "distance": "1",
+      "passenger": "\"regular\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "regular: 3 km",
+      "distance": "3",
+      "passenger": "\"regular\"",
+      "expected": 25,
+      "stagedExpected": 25,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 0,
+          "total": 25
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 0,
+          "total": 25
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "regular: 5 km",
+      "distance": "5",
+      "passenger": "\"regular\"",
+      "expected": 35,
+      "stagedExpected": 35,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 4,
+          "additional": 20,
+          "subtotal": 35,
+          "discount": 0,
+          "total": 35
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 4,
+          "additional": 20,
+          "subtotal": 35,
+          "discount": 0,
+          "total": 35
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "regular: fractional 2.5 km",
+      "distance": "2.5",
+      "passenger": "\"regular\"",
+      "expected": 22.5,
+      "stagedExpected": 22.5,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.5,
+          "additional": 7.5,
+          "subtotal": 22.5,
+          "discount": 0,
+          "total": 22.5
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.5,
+          "additional": 7.5,
+          "subtotal": 22.5,
+          "discount": 0,
+          "total": 22.5
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "regular: zero-distance contract",
+      "distance": "0",
+      "passenger": "\"regular\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": false,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: below first km",
+      "distance": "0.5",
+      "passenger": "\"student\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: first km",
+      "distance": "1",
+      "passenger": "\"student\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: 3 km",
+      "distance": "3",
+      "passenger": "\"student\"",
+      "expected": 20,
+      "stagedExpected": 20,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 5,
+          "total": 20
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 5,
+          "total": 20
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: 5 km",
+      "distance": "5",
+      "passenger": "\"student\"",
+      "expected": 28,
+      "stagedExpected": 28,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 4,
+          "additional": 20,
+          "subtotal": 35,
+          "discount": 7,
+          "total": 28
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 4,
+          "additional": 20,
+          "subtotal": 35,
+          "discount": 7,
+          "total": 28
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: fractional 2.5 km",
+      "distance": "2.5",
+      "passenger": "\"student\"",
+      "expected": 18,
+      "stagedExpected": 18,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.5,
+          "additional": 7.5,
+          "subtotal": 22.5,
+          "discount": 4.5,
+          "total": 18
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.5,
+          "additional": 7.5,
+          "subtotal": 22.5,
+          "discount": 4.5,
+          "total": 18
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: zero-distance contract",
+      "distance": "0",
+      "passenger": "\"student\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": false,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: below first km",
+      "distance": "0.5",
+      "passenger": "\"senior\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: first km",
+      "distance": "1",
+      "passenger": "\"senior\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: 3 km",
+      "distance": "3",
+      "passenger": "\"senior\"",
+      "expected": 20,
+      "stagedExpected": 20,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 5,
+          "total": 20
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 5,
+          "total": 20
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: 5 km",
+      "distance": "5",
+      "passenger": "\"senior\"",
+      "expected": 28,
+      "stagedExpected": 28,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 4,
+          "additional": 20,
+          "subtotal": 35,
+          "discount": 7,
+          "total": 28
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 4,
+          "additional": 20,
+          "subtotal": 35,
+          "discount": 7,
+          "total": 28
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: fractional 2.5 km",
+      "distance": "2.5",
+      "passenger": "\"senior\"",
+      "expected": 18,
+      "stagedExpected": 18,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.5,
+          "additional": 7.5,
+          "subtotal": 22.5,
+          "discount": 4.5,
+          "total": 18
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.5,
+          "additional": 7.5,
+          "subtotal": 22.5,
+          "discount": 4.5,
+          "total": 18
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: zero-distance contract",
+      "distance": "0",
+      "passenger": "\"senior\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": false,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: below first km",
+      "distance": "0.5",
+      "passenger": "\"pwd\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: first km",
+      "distance": "1",
+      "passenger": "\"pwd\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: 3 km",
+      "distance": "3",
+      "passenger": "\"pwd\"",
+      "expected": 20,
+      "stagedExpected": 20,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 5,
+          "total": 20
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 5,
+          "total": 20
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: 5 km",
+      "distance": "5",
+      "passenger": "\"pwd\"",
+      "expected": 28,
+      "stagedExpected": 28,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 4,
+          "additional": 20,
+          "subtotal": 35,
+          "discount": 7,
+          "total": 28
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 4,
+          "additional": 20,
+          "subtotal": 35,
+          "discount": 7,
+          "total": 28
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: fractional 2.5 km",
+      "distance": "2.5",
+      "passenger": "\"pwd\"",
+      "expected": 18,
+      "stagedExpected": 18,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.5,
+          "additional": 7.5,
+          "subtotal": 22.5,
+          "discount": 4.5,
+          "total": 18
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.5,
+          "additional": 7.5,
+          "subtotal": 22.5,
+          "discount": 4.5,
+          "total": 18
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: zero-distance contract",
+      "distance": "0",
+      "passenger": "\"pwd\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": false,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 3,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "default passenger",
+      "distance": "3",
+      "passenger": "undefined",
+      "expected": 25,
+      "stagedExpected": 25,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 0,
+          "total": 25
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 0,
+          "total": 25
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "none/regular mapping",
+      "distance": "3",
+      "passenger": "\"none\"",
+      "expected": 25,
+      "stagedExpected": 25,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 0,
+          "total": 25
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2,
+          "additional": 10,
+          "subtotal": 25,
+          "discount": 0,
+          "total": 25
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "just below included boundary",
+      "distance": "0.9999",
+      "passenger": "\"regular\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "just above included boundary",
+      "distance": "1.0001",
+      "passenger": "\"regular\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.00009999999999998899,
+          "additional": 0.0004999999999999449,
+          "subtotal": 15.0005,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: below minimum crossover",
+      "distance": "1.749",
+      "passenger": "\"student\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.7490000000000001,
+          "additional": 3.7450000000000006,
+          "subtotal": 18.745,
+          "discount": 3.7490000000000006,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.749,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: exact minimum crossover",
+      "distance": "1.75",
+      "passenger": "\"student\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: above minimum crossover",
+      "distance": "1.751",
+      "passenger": "\"student\"",
+      "expected": 15,
+      "stagedExpected": 15.01,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.7509999999999999,
+          "additional": 3.7549999999999994,
+          "subtotal": 18.755,
+          "discount": 3.751,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.751,
+          "additional": 3.76,
+          "subtotal": 18.76,
+          "discount": 3.75,
+          "total": 15.01
+        },
+        "pass": false,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student: above crossover rounding tie",
+      "distance": "1.75125",
+      "passenger": "\"student\"",
+      "expected": 15.01,
+      "stagedExpected": 15.01,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75125,
+          "additional": 3.7562499999999996,
+          "subtotal": 18.75625,
+          "discount": 3.7512500000000006,
+          "total": 15.01
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.751,
+          "additional": 3.76,
+          "subtotal": 18.76,
+          "discount": 3.75,
+          "total": 15.01
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: below minimum crossover",
+      "distance": "1.749",
+      "passenger": "\"senior\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.7490000000000001,
+          "additional": 3.7450000000000006,
+          "subtotal": 18.745,
+          "discount": 3.7490000000000006,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.749,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: exact minimum crossover",
+      "distance": "1.75",
+      "passenger": "\"senior\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: above minimum crossover",
+      "distance": "1.751",
+      "passenger": "\"senior\"",
+      "expected": 15,
+      "stagedExpected": 15.01,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.7509999999999999,
+          "additional": 3.7549999999999994,
+          "subtotal": 18.755,
+          "discount": 3.751,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.751,
+          "additional": 3.76,
+          "subtotal": 18.76,
+          "discount": 3.75,
+          "total": 15.01
+        },
+        "pass": false,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior: above crossover rounding tie",
+      "distance": "1.75125",
+      "passenger": "\"senior\"",
+      "expected": 15.01,
+      "stagedExpected": 15.01,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75125,
+          "additional": 3.7562499999999996,
+          "subtotal": 18.75625,
+          "discount": 3.7512500000000006,
+          "total": 15.01
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.751,
+          "additional": 3.76,
+          "subtotal": 18.76,
+          "discount": 3.75,
+          "total": 15.01
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: below minimum crossover",
+      "distance": "1.749",
+      "passenger": "\"pwd\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.7490000000000001,
+          "additional": 3.7450000000000006,
+          "subtotal": 18.745,
+          "discount": 3.7490000000000006,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.749,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: exact minimum crossover",
+      "distance": "1.75",
+      "passenger": "\"pwd\"",
+      "expected": 15,
+      "stagedExpected": 15,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75,
+          "additional": 3.75,
+          "subtotal": 18.75,
+          "discount": 3.75,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: above minimum crossover",
+      "distance": "1.751",
+      "passenger": "\"pwd\"",
+      "expected": 15,
+      "stagedExpected": 15.01,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.7509999999999999,
+          "additional": 3.7549999999999994,
+          "subtotal": 18.755,
+          "discount": 3.751,
+          "total": 15
+        },
+        "pass": true,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.751,
+          "additional": 3.76,
+          "subtotal": 18.76,
+          "discount": 3.75,
+          "total": 15.01
+        },
+        "pass": false,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd: above crossover rounding tie",
+      "distance": "1.75125",
+      "passenger": "\"pwd\"",
+      "expected": 15.01,
+      "stagedExpected": 15.01,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.75125,
+          "additional": 3.7562499999999996,
+          "subtotal": 18.75625,
+          "discount": 3.7512500000000006,
+          "total": 15.01
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.751,
+          "additional": 3.76,
+          "subtotal": 18.76,
+          "discount": 3.75,
+          "total": 15.01
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "regular rounding 1.001",
+      "distance": "1.001",
+      "passenger": "\"regular\"",
+      "expected": 15.01,
+      "stagedExpected": 15.01,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.0009999999999998899,
+          "additional": 0.004999999999999449,
+          "subtotal": 15.004999999999999,
+          "discount": 0,
+          "total": 15.01
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.001,
+          "additional": 0,
+          "subtotal": 15,
+          "discount": 0,
+          "total": 15
+        },
+        "pass": false,
+        "stagedPass": false
+      }
+    },
+    {
+      "id": "regular rounding 1.003",
+      "distance": "1.003",
+      "passenger": "\"regular\"",
+      "expected": 15.02,
+      "stagedExpected": 15.02,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.0029999999999998916,
+          "additional": 0.014999999999999458,
+          "subtotal": 15.014999999999999,
+          "discount": 0,
+          "total": 15.01
+        },
+        "pass": false,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.003,
+          "additional": 0.01,
+          "subtotal": 15.01,
+          "discount": 0,
+          "total": 15.01
+        },
+        "pass": false,
+        "stagedPass": false
+      }
+    },
+    {
+      "id": "regular rounding 1.007",
+      "distance": "1.007",
+      "passenger": "\"regular\"",
+      "expected": 15.04,
+      "stagedExpected": 15.04,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.006999999999999895,
+          "additional": 0.034999999999999476,
+          "subtotal": 15.035,
+          "discount": 0,
+          "total": 15.04
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 0.007,
+          "additional": 0.03,
+          "subtotal": 15.03,
+          "discount": 0,
+          "total": 15.03
+        },
+        "pass": false,
+        "stagedPass": false
+      }
+    },
+    {
+      "id": "regular rounding 2.001",
+      "distance": "2.001",
+      "passenger": "\"regular\"",
+      "expected": 20.01,
+      "stagedExpected": 20.01,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.001,
+          "additional": 5.004999999999999,
+          "subtotal": 20.005,
+          "discount": 0,
+          "total": 20.01
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.001,
+          "additional": 5,
+          "subtotal": 20,
+          "discount": 0,
+          "total": 20
+        },
+        "pass": false,
+        "stagedPass": false
+      }
+    },
+    {
+      "id": "regular rounding 2.003",
+      "distance": "2.003",
+      "passenger": "\"regular\"",
+      "expected": 20.02,
+      "stagedExpected": 20.02,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.0030000000000001,
+          "additional": 5.015000000000001,
+          "subtotal": 20.015,
+          "discount": 0,
+          "total": 20.02
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.003,
+          "additional": 5.02,
+          "subtotal": 20.02,
+          "discount": 0,
+          "total": 20.02
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "regular rounding 2.005",
+      "distance": "2.005",
+      "passenger": "\"regular\"",
+      "expected": 20.03,
+      "stagedExpected": 20.03,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.005,
+          "additional": 5.0249999999999995,
+          "subtotal": 20.025,
+          "discount": 0,
+          "total": 20.02
+        },
+        "pass": false,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.005,
+          "additional": 5.02,
+          "subtotal": 20.02,
+          "discount": 0,
+          "total": 20.02
+        },
+        "pass": false,
+        "stagedPass": false
+      }
+    },
+    {
+      "id": "regular rounding 3.333",
+      "distance": "3.333",
+      "passenger": "\"regular\"",
+      "expected": 26.67,
+      "stagedExpected": 26.67,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.333,
+          "additional": 11.665000000000001,
+          "subtotal": 26.665,
+          "discount": 0,
+          "total": 26.67
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.333,
+          "additional": 11.67,
+          "subtotal": 26.67,
+          "discount": 0,
+          "total": 26.67
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "regular rounding 3.335",
+      "distance": "3.335",
+      "passenger": "\"regular\"",
+      "expected": 26.68,
+      "stagedExpected": 26.68,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.335,
+          "additional": 11.675,
+          "subtotal": 26.675,
+          "discount": 0,
+          "total": 26.68
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.335,
+          "additional": 11.68,
+          "subtotal": 26.68,
+          "discount": 0,
+          "total": 26.68
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student rounding 2.003",
+      "distance": "2.003",
+      "passenger": "\"student\"",
+      "expected": 16.01,
+      "stagedExpected": 16.02,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.0030000000000001,
+          "additional": 5.015000000000001,
+          "subtotal": 20.015,
+          "discount": 4.003,
+          "total": 16.01
+        },
+        "pass": true,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1.003,
+          "additional": 5.02,
+          "subtotal": 20.02,
+          "discount": 4,
+          "total": 16.02
+        },
+        "pass": false,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "student rounding 3.333",
+      "distance": "3.333",
+      "passenger": "\"student\"",
+      "expected": 21.33,
+      "stagedExpected": 21.34,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.333,
+          "additional": 11.665000000000001,
+          "subtotal": 26.665,
+          "discount": 5.333,
+          "total": 21.33
+        },
+        "pass": true,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.333,
+          "additional": 11.67,
+          "subtotal": 26.67,
+          "discount": 5.33,
+          "total": 21.34
+        },
+        "pass": false,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "senior rounding 3.333",
+      "distance": "3.333",
+      "passenger": "\"senior\"",
+      "expected": 21.33,
+      "stagedExpected": 21.34,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.333,
+          "additional": 11.665000000000001,
+          "subtotal": 26.665,
+          "discount": 5.333,
+          "total": 21.33
+        },
+        "pass": true,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.333,
+          "additional": 11.67,
+          "subtotal": 26.67,
+          "discount": 5.33,
+          "total": 21.34
+        },
+        "pass": false,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "pwd rounding 3.333",
+      "distance": "3.333",
+      "passenger": "\"pwd\"",
+      "expected": 21.33,
+      "stagedExpected": 21.34,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.333,
+          "additional": 11.665000000000001,
+          "subtotal": 26.665,
+          "discount": 5.333,
+          "total": 21.33
+        },
+        "pass": true,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 2.333,
+          "additional": 11.67,
+          "subtotal": 26.67,
+          "discount": 5.33,
+          "total": 21.34
+        },
+        "pass": false,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "large distance regular",
+      "distance": "1000000000000",
+      "passenger": "\"regular\"",
+      "expected": 5000000000010,
+      "stagedExpected": 5000000000010,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 999999999999,
+          "additional": 4999999999995,
+          "subtotal": 5000000000010,
+          "discount": 0,
+          "total": 5000000000010
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 999999999999,
+          "additional": 4999999999995,
+          "subtotal": 5000000000010,
+          "discount": 0,
+          "total": 5000000000010
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "large distance student",
+      "distance": "1000000000000",
+      "passenger": "\"student\"",
+      "expected": 4000000000008,
+      "stagedExpected": 4000000000008,
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 999999999999,
+          "additional": 4999999999995,
+          "subtotal": 5000000000010,
+          "discount": 1000000000002,
+          "total": 4000000000008
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 999999999999,
+          "additional": 4999999999995,
+          "subtotal": 5000000000010,
+          "discount": 1000000000002,
+          "total": 4000000000008
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "rounding multiplication overflow",
+      "distance": "1e+306",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "returned",
+        "value": {
+          "base": 15,
+          "additionalKm": 1e+306,
+          "additional": 5e+306,
+          "subtotal": 5e+306,
+          "discount": 0,
+          "total": "Infinity"
+        },
+        "pass": false,
+        "stagedPass": false
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Calculated fare is too large."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "subtotal multiplication overflow",
+      "distance": "1.7976931348623157e+308",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a smaller distance."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Calculated fare is too large."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: negative",
+      "distance": "-1",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: negative fraction",
+      "distance": "-0.001",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: NaN",
+      "distance": "NaN",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: Infinity",
+      "distance": "Infinity",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: negative Infinity",
+      "distance": "-Infinity",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: numeric string",
+      "distance": "\"3\"",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: text",
+      "distance": "\"abc\"",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: empty string",
+      "distance": "\"\"",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: null",
+      "distance": "null",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: undefined",
+      "distance": "undefined",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: boolean true",
+      "distance": "true",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: boolean false",
+      "distance": "false",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: array",
+      "distance": "[3]",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: object",
+      "distance": "{}",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: boxed number",
+      "distance": "3",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid distance: bigint",
+      "distance": "3n",
+      "passenger": "\"regular\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Enter a distance greater than zero."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Distance must be a valid non-negative number."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid passenger: unknown",
+      "distance": "3",
+      "passenger": "\"vip\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Select a valid passenger type."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid discount type."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid passenger: uppercase",
+      "distance": "3",
+      "passenger": "\"Student\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Select a valid passenger type."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid discount type."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid passenger: empty",
+      "distance": "3",
+      "passenger": "\"\"",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Select a valid passenger type."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid discount type."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid passenger: null",
+      "distance": "3",
+      "passenger": "null",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Select a valid passenger type."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid discount type."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid passenger: number",
+      "distance": "3",
+      "passenger": "1",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Select a valid passenger type."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid discount type."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid passenger: boolean",
+      "distance": "3",
+      "passenger": "false",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Select a valid passenger type."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid discount type."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid passenger: array",
+      "distance": "3",
+      "passenger": "[\"student\"]",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Select a valid passenger type."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid discount type."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    },
+    {
+      "id": "invalid passenger: object",
+      "distance": "3",
+      "passenger": "{}",
+      "expected": "reject",
+      "stagedExpected": "reject",
+      "baseline": {
+        "outcome": "rejected",
+        "error": {
+          "name": "RangeError",
+          "message": "Select a valid passenger type."
+        },
+        "pass": true,
+        "stagedPass": true
+      },
+      "engineered": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid discount type."
+        },
+        "pass": true,
+        "stagedPass": true
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "configured additional rate",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 6,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": 27,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 1,
+          "additional_km": 2,
+          "rate_per_km": 6,
+          "discount_type": "none",
+          "discount_rate": 0,
+          "base_fare": 15,
+          "additional_charge": 12,
+          "subtotal": 27,
+          "discount_amount": 0,
+          "discounted_fare": 27,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 27
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "configured base fare",
+      "settings": {
+        "base_fare": 20,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": 30,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 1,
+          "additional_km": 2,
+          "rate_per_km": 5,
+          "discount_type": "none",
+          "discount_rate": 0,
+          "base_fare": 20,
+          "additional_charge": 10,
+          "subtotal": 30,
+          "discount_amount": 0,
+          "discounted_fare": 30,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 30
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "configured included distance",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 2,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": 20,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 2,
+          "additional_km": 1,
+          "rate_per_km": 5,
+          "discount_type": "none",
+          "discount_rate": 0,
+          "base_fare": 15,
+          "additional_charge": 5,
+          "subtotal": 20,
+          "discount_amount": 0,
+          "discounted_fare": 20,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 20
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "configured minimum",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 30,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "student",
+      "expected": 30,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 1,
+          "additional_km": 2,
+          "rate_per_km": 5,
+          "discount_type": "student",
+          "discount_rate": 20,
+          "base_fare": 15,
+          "additional_charge": 10,
+          "subtotal": 25,
+          "discount_amount": 5,
+          "discounted_fare": 20,
+          "minimum_fare": 30,
+          "minimum_fare_applied": true,
+          "total_fare": 30
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "configured student discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 50,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 5,
+      "passenger": "student",
+      "expected": 17.5,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 5,
+          "included_km": 1,
+          "additional_km": 4,
+          "rate_per_km": 5,
+          "discount_type": "student",
+          "discount_rate": 50,
+          "base_fare": 15,
+          "additional_charge": 20,
+          "subtotal": 35,
+          "discount_amount": 17.5,
+          "discounted_fare": 17.5,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 17.5
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "configured senior discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 50,
+        "pwd_discount": 20
+      },
+      "distance": 5,
+      "passenger": "senior",
+      "expected": 17.5,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 5,
+          "included_km": 1,
+          "additional_km": 4,
+          "rate_per_km": 5,
+          "discount_type": "senior",
+          "discount_rate": 50,
+          "base_fare": 15,
+          "additional_charge": 20,
+          "subtotal": 35,
+          "discount_amount": 17.5,
+          "discounted_fare": 17.5,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 17.5
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "configured PWD discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 50
+      },
+      "distance": 5,
+      "passenger": "pwd",
+      "expected": 17.5,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 5,
+          "included_km": 1,
+          "additional_km": 4,
+          "rate_per_km": 5,
+          "discount_type": "pwd",
+          "discount_rate": 50,
+          "base_fare": 15,
+          "additional_charge": 20,
+          "subtotal": 35,
+          "discount_amount": 17.5,
+          "discounted_fare": 17.5,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 17.5
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "zero-valued settings",
+      "settings": {
+        "base_fare": 0,
+        "included_km": 0,
+        "rate_per_km": 0,
+        "minimum_fare": 0,
+        "student_discount": 0,
+        "senior_discount": 0,
+        "pwd_discount": 0
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": 0,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 0,
+          "additional_km": 3,
+          "rate_per_km": 0,
+          "discount_type": "none",
+          "discount_rate": 0,
+          "base_fare": 0,
+          "additional_charge": 0,
+          "subtotal": 0,
+          "discount_amount": 0,
+          "discounted_fare": 0,
+          "minimum_fare": 0,
+          "minimum_fare_applied": false,
+          "total_fare": 0
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "100 percent discount with minimum",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 100,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 5,
+      "passenger": "student",
+      "expected": 15,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 5,
+          "included_km": 1,
+          "additional_km": 4,
+          "rate_per_km": 5,
+          "discount_type": "student",
+          "discount_rate": 100,
+          "base_fare": 15,
+          "additional_charge": 20,
+          "subtotal": 35,
+          "discount_amount": 35,
+          "discounted_fare": 0,
+          "minimum_fare": 15,
+          "minimum_fare_applied": true,
+          "total_fare": 15
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "MySQL decimal strings: regular",
+      "settings": {
+        "base_fare": "15.00",
+        "included_km": "1.000",
+        "rate_per_km": "5.00",
+        "minimum_fare": "15.00",
+        "student_discount": "20.00",
+        "senior_discount": "20.00",
+        "pwd_discount": "20.00"
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": 25,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 1,
+          "additional_km": 2,
+          "rate_per_km": 5,
+          "discount_type": "none",
+          "discount_rate": 0,
+          "base_fare": 15,
+          "additional_charge": 10,
+          "subtotal": 25,
+          "discount_amount": 0,
+          "discounted_fare": 25,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 25
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "MySQL decimal strings: student",
+      "settings": {
+        "base_fare": "15.00",
+        "included_km": "1.000",
+        "rate_per_km": "5.00",
+        "minimum_fare": "15.00",
+        "student_discount": "20.00",
+        "senior_discount": "20.00",
+        "pwd_discount": "20.00"
+      },
+      "distance": 3,
+      "passenger": "student",
+      "expected": 20,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 1,
+          "additional_km": 2,
+          "rate_per_km": 5,
+          "discount_type": "student",
+          "discount_rate": 20,
+          "base_fare": 15,
+          "additional_charge": 10,
+          "subtotal": 25,
+          "discount_amount": 5,
+          "discounted_fare": 20,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 20
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "MySQL decimal strings: senior",
+      "settings": {
+        "base_fare": "15.00",
+        "included_km": "1.000",
+        "rate_per_km": "5.00",
+        "minimum_fare": "15.00",
+        "student_discount": "20.00",
+        "senior_discount": "20.00",
+        "pwd_discount": "20.00"
+      },
+      "distance": 3,
+      "passenger": "senior",
+      "expected": 20,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 1,
+          "additional_km": 2,
+          "rate_per_km": 5,
+          "discount_type": "senior",
+          "discount_rate": 20,
+          "base_fare": 15,
+          "additional_charge": 10,
+          "subtotal": 25,
+          "discount_amount": 5,
+          "discounted_fare": 20,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 20
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "MySQL decimal strings: pwd",
+      "settings": {
+        "base_fare": "15.00",
+        "included_km": "1.000",
+        "rate_per_km": "5.00",
+        "minimum_fare": "15.00",
+        "student_discount": "20.00",
+        "senior_discount": "20.00",
+        "pwd_discount": "20.00"
+      },
+      "distance": 3,
+      "passenger": "pwd",
+      "expected": 20,
+      "observed": {
+        "outcome": "returned",
+        "value": {
+          "distance_km": 3,
+          "included_km": 1,
+          "additional_km": 2,
+          "rate_per_km": 5,
+          "discount_type": "pwd",
+          "discount_rate": 20,
+          "base_fare": 15,
+          "additional_charge": 10,
+          "subtotal": 25,
+          "discount_amount": 5,
+          "discounted_fare": 20,
+          "minimum_fare": 15,
+          "minimum_fare_applied": false,
+          "total_fare": 20
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing or non-object settings: undefined",
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Fare settings/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Fare settings are required."
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing or non-object settings: null",
+      "settings": null,
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Fare settings/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Fare settings are required."
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing or non-object settings: string",
+      "settings": "settings",
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Fare settings/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Fare settings are required."
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing or non-object settings: number",
+      "settings": 15,
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Fare settings/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Fare settings are required."
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "empty settings object",
+      "settings": {},
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing setting: base_fare",
+      "settings": {
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing setting: included_km",
+      "settings": {
+        "base_fare": 15,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: included_km"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing setting: rate_per_km",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: rate_per_km"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing setting: minimum_fare",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: minimum_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing setting: student_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: student_discount"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing setting: senior_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: senior_discount"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "missing setting: pwd_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: pwd_discount"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: negative",
+      "settings": {
+        "base_fare": -1,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: NaN",
+      "settings": {
+        "base_fare": "NaN",
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: Infinity",
+      "settings": {
+        "base_fare": "Infinity",
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: blank",
+      "settings": {
+        "base_fare": " ",
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: text",
+      "settings": {
+        "base_fare": "abc",
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: null",
+      "settings": {
+        "base_fare": null,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: boolean",
+      "settings": {
+        "base_fare": true,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: object",
+      "settings": {
+        "base_fare": {},
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "invalid base setting: array",
+      "settings": {
+        "base_fare": [],
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: base_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "negative setting: included_km",
+      "settings": {
+        "base_fare": 15,
+        "included_km": -1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: included_km"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "negative setting: rate_per_km",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": -1,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: rate_per_km"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "negative setting: minimum_fare",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": -1,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: minimum_fare"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "negative setting: student_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": -1,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: student_discount"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "negative setting: senior_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": -1,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: senior_discount"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "negative setting: pwd_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": -1
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Invalid fare setting/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Invalid fare setting: pwd_discount"
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "discount above 100: student_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 100.01,
+        "senior_discount": 20,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Discount/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Discount cannot exceed 100%."
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "discount above 100: senior_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 100.01,
+        "pwd_discount": 20
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Discount/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Discount cannot exceed 100%."
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    },
+    {
+      "id": "discount above 100: pwd_discount",
+      "settings": {
+        "base_fare": 15,
+        "included_km": 1,
+        "rate_per_km": 5,
+        "minimum_fare": 15,
+        "student_discount": 20,
+        "senior_discount": 20,
+        "pwd_discount": 100.01
+      },
+      "distance": 3,
+      "passenger": "regular",
+      "expected": "reject /Discount/",
+      "observed": {
+        "outcome": "rejected",
+        "error": {
+          "name": "Error",
+          "message": "Discount cannot exceed 100%."
+        }
+      },
+      "baseline": "unsupported",
+      "pass": true
+    }
+  ]
+}

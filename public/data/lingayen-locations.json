@@ -1,0 +1,618 @@
+[
+  {
+    "id": "psgc-0105522001",
+    "name": "Aliwekwek",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Aliwekwek, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Aliwekwek",
+      "Brgy. Aliwekwek"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522002",
+    "name": "Baay",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Baay, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Baay",
+      "Brgy. Baay"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522003",
+    "name": "Balangobong",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Balangobong, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Balangobong",
+      "Brgy. Balangobong"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522004",
+    "name": "Balococ",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Balococ, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Balococ",
+      "Brgy. Balococ"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522006",
+    "name": "Bantayan",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Bantayan, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Bantayan",
+      "Brgy. Bantayan"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522007",
+    "name": "Basing",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Basing, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Basing",
+      "Brgy. Basing"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522008",
+    "name": "Capandanan",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Capandanan, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Capandanan",
+      "Brgy. Capandanan"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522009",
+    "name": "Domalandan Center",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Domalandan Center, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Domalandan Center",
+      "Brgy. Domalandan Center"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522010",
+    "name": "Domalandan East",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Domalandan East, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Domalandan East",
+      "Brgy. Domalandan East"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522011",
+    "name": "Domalandan West",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Domalandan West, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Domalandan West",
+      "Brgy. Domalandan West"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522013",
+    "name": "Dorongan",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Dorongan, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Dorongan",
+      "Brgy. Dorongan"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522014",
+    "name": "Dulag",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Dulag, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Dulag",
+      "Brgy. Dulag"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522015",
+    "name": "Estanza",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Estanza, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Estanza",
+      "Brgy. Estanza"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522016",
+    "name": "Lasip",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Lasip, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Lasip",
+      "Brgy. Lasip"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522017",
+    "name": "Libsong East",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Libsong East, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Libsong East",
+      "Brgy. Libsong East"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522018",
+    "name": "Libsong West",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Libsong West, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Libsong West",
+      "Brgy. Libsong West"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522019",
+    "name": "Malawa",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Malawa, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Malawa",
+      "Brgy. Malawa"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522020",
+    "name": "Malimpuec",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Malimpuec, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Malimpuec",
+      "Brgy. Malimpuec"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522021",
+    "name": "Maniboc",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Maniboc, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Maniboc",
+      "Brgy. Maniboc"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522022",
+    "name": "Matalava",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Matalava, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Matalava",
+      "Brgy. Matalava"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522023",
+    "name": "Naguelguel",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Naguelguel, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Naguelguel",
+      "Brgy. Naguelguel"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522025",
+    "name": "Namolan",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Namolan, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Namolan",
+      "Brgy. Namolan"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522026",
+    "name": "Pangapisan North",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Pangapisan North, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Pangapisan North",
+      "Brgy. Pangapisan North"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522027",
+    "name": "Pangapisan Sur",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Pangapisan Sur, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Pangapisan Sur",
+      "Brgy. Pangapisan Sur"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522028",
+    "name": "Poblacion",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Poblacion, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Poblacion",
+      "Brgy. Poblacion"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522029",
+    "name": "Quibaol",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Quibaol, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Quibaol",
+      "Brgy. Quibaol"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522030",
+    "name": "Rosario",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Rosario, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Rosario",
+      "Brgy. Rosario"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522031",
+    "name": "Sabangan",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Sabangan, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Sabangan",
+      "Brgy. Sabangan"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522032",
+    "name": "Talogtog",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Talogtog, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Talogtog",
+      "Brgy. Talogtog"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522033",
+    "name": "Tonton",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Tonton, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Tonton",
+      "Brgy. Tonton"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522034",
+    "name": "Tumbar",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Tumbar, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Tumbar",
+      "Brgy. Tumbar"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "psgc-0105522035",
+    "name": "Wawa",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Barangay",
+    "searchQuery": "Wawa, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Barangay Wawa",
+      "Brgy. Wawa"
+    ],
+    "sourceUrl": "https://psa.gov.ph/classification/psgc/barangays/0105522000",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-capitol",
+    "name": "Pangasinan Provincial Capitol Building",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Government",
+    "searchQuery": "Pangasinan Provincial Capitol Building, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Capitol",
+      "Kapitolyo",
+      "Provincial Capitol"
+    ],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-town-plaza",
+    "name": "Lingayen Town Plaza",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Landmark",
+    "searchQuery": "Lingayen Town Plaza, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Town Plaza"
+    ],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-municipal-hall",
+    "name": "Lingayen Municipal Hall",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Government",
+    "searchQuery": "Lingayen Municipal Hall, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Municipal Hall",
+      "Munisipyo"
+    ],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-sison-auditorium",
+    "name": "Sison Auditorium",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Landmark",
+    "searchQuery": "Sison Auditorium, Lingayen, Pangasinan, Philippines",
+    "aliases": [],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-casa-real",
+    "name": "Casa Real",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Landmark",
+    "searchQuery": "Casa Real, Lingayen, Pangasinan, Philippines",
+    "aliases": [],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-urduja-palace",
+    "name": "Urduja Palace",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Landmark",
+    "searchQuery": "Urduja Palace, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Urduja House"
+    ],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-sports-center",
+    "name": "Narciso Ramos Sports and Civic Center",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Sports",
+    "searchQuery": "Narciso Ramos Sports and Civic Center, Lingayen, Pangasinan, Philippines",
+    "aliases": [],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-veterans-park",
+    "name": "Veterans Memorial Park",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Landmark",
+    "searchQuery": "Veterans Memorial Park, Lingayen, Pangasinan, Philippines",
+    "aliases": [],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-epiphany-parish",
+    "name": "Epiphany of Our Lord Parish",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Church",
+    "searchQuery": "Epiphany of Our Lord Parish, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Three Kings Parish"
+    ],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  },
+  {
+    "id": "lingayen-beach-baywalk",
+    "name": "Lingayen Beach and Baywalk",
+    "municipality": "Lingayen",
+    "province": "Pangasinan",
+    "category": "Tourism",
+    "searchQuery": "Lingayen Beach and Baywalk, Lingayen, Pangasinan, Philippines",
+    "aliases": [
+      "Lingayen Beach",
+      "Lingayen Baywalk"
+    ],
+    "sourceUrl": "https://www.lingayen.gov.ph/tourism/tourist-spots/",
+    "sourceReviewedOn": "2026-12-09",
+    "geocodingVerified": false
+  }
+]

@@ -7,6 +7,7 @@
 // Date: December 7, 2026
 
 import { Router } from 'express';
+import { calculationLimit } from '../middleware/rateLimit.js';
 
 import {
     calculateRoute,
@@ -20,7 +21,7 @@ import {
 const router = Router();
 
 // Public route and fare calculation.
-router.post('/calculate', calculateRoute);
+router.post('/calculate', calculationLimit, calculateRoute);
 
 // Protected route history.
 router.get('/', authenticate, listRoutes);

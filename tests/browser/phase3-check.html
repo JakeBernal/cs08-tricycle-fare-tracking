@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- CS-08 | ELEC 3 - Node.js | JesseZero2 | December 9, 2026 | Offline checks --><html><body><pre id="result">RUNNING</pre><script type="module">
+const results=[];const pause=(ms=140)=>new Promise(resolve=>setTimeout(resolve,ms));
+const assert=(condition,label)=>{results.push({check:label,pass:!!condition});if(!condition)throw new Error(label);};
+const docs={};for(const page of ['dashboard','history'])docs[page]=await(await fetch('/'+page+'.html')).text();
+async function open(page,width=1440,scenario='normal',query=''){
+ sessionStorage.clear();sessionStorage.setItem('trifare.session',JSON.stringify({token:'offline-only',user:{id:7,name:'Offline Passenger',email:'offline@example.invalid',role:'passenger'}}));
+ const parsed=new DOMParser().parseFromString(docs[page],'text/html');parsed.documentElement.dataset.scenario=scenario;
+ for(const script of parsed.querySelectorAll('script[src*="unpkg"]')){script.src='/_phase3-leaflet.js';script.removeAttribute('integrity');script.removeAttribute('crossorigin');}
+ const css=parsed.querySelector('link[href*="unpkg"]');if(css){css.href='/_phase3-leaflet.css';css.removeAttribute('integrity');css.removeAttribute('crossorigin');}
+ const mock=parsed.createElement('script');mock.defer=true;mock.src='/_phase3-mocks.js';parsed.head.insertBefore(mock,parsed.querySelector('script[type="module"]'));
+ const frame=document.createElement('iframe');frame.style.cssText='border:0;width:'+width+'px;height:1400px';document.body.append(frame);
+ await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=parsed.documentElement.outerHTML;});await pause(220);
+ return{frame,w:frame.contentWindow,d:frame.contentDocument};
+}
+const views=d=>[...d.querySelectorAll('#records-list button')].filter(b=>b.textContent==='View');
+try{
+for(const width of [360,390,768,1440]){
+ for(const page of ['dashboard','history']){
+  const{frame,w,d}=await open(page,width);assert(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'no overflow '+page+' '+width);assert(w.mockCalls[0].path==='/api/users/7','profile verified before records '+page+' '+width);assert(w.mockCalls.every(c=>!c.path.includes('/calculate')&&!c.path.includes('/settings')),'no historical recalculation '+page+' '+width);
+  assert(d.querySelectorAll('[data-passenger-history]').length===1,'passenger History navigation '+page+' '+width);
+  if(page==='dashboard'){
+   assert(d.querySelector('[data-stat="count"]').textContent==='2'&&d.querySelector('[data-stat="amount"]').textContent.includes('32.30')&&d.querySelector('[data-stat="distance"]').textContent==='3.234 km','actual loaded record summary '+width);
+   assert(d.getElementById('welcome').textContent.includes('Offline Passenger')&&!d.body.textContent.includes('Phase 1'),'personalized dashboard without placeholders '+width);
+   assert(d.getElementById('summary-scope').textContent.includes('100')&&d.getElementById('summary-scope').textContent.includes('not lifetime'),'loaded summary scope '+width);
+   d.querySelector('summary').click();assert(d.getElementById('profile-details').textContent.includes('offline@example.invalid')&&!d.getElementById('profile-details').querySelector('input'),'read-only profile '+width);
+   assert(!d.getElementById('recent-fares').querySelector('img'),'safe user text rendering '+width);
+  }else{
+   assert(d.getElementById('record-count').textContent.includes('2 of 2'),'loaded history count '+width);
+   views(d)[0].click();await pause(200);assert(d.getElementById('detail-values').textContent.includes('20.00')&&d.getElementById('detail-values').textContent.includes('Current settings are not used'),'historical stored amounts '+width);
+   const path=d.querySelector('.leaflet-overlay-pane path');assert(path?.getBoundingClientRect().width>0&&path.getAttribute('stroke')==='#B63770'&&d.querySelectorAll('.route-pin').length===2,'stored GeoJSON map '+width);
+   assert(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'details map no overflow '+width);
+   d.getElementById('close-details').click();assert(d.getElementById('record-details').hidden,'close details keyboard target '+width);
+  }frame.remove();
+ }
+}
+{
+ const{frame,w,d}=await open('history');const search=d.getElementById('history-search');search.value='harbor';search.dispatchEvent(new Event('input',{bubbles:true}));assert(d.getElementById('record-count').textContent.includes('1 of 2'),'search destination');
+ search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));const filter=d.getElementById('history-discount');filter.value='student';filter.dispatchEvent(new Event('change',{bubbles:true}));assert(d.getElementById('record-count').textContent.includes('1 of 2'),'discount filter');
+ filter.value='';filter.dispatchEvent(new Event('change',{bubbles:true}));const sort=d.getElementById('history-sort');sort.value='oldest';sort.dispatchEvent(new Event('change',{bubbles:true}));assert(d.querySelector('#records-list tbody tr').textContent.includes('Harbor'),'oldest sorting');
+ views(d)[0].click();await pause();assert(d.getElementById('detail-values').textContent.includes('10.00')&&!d.getElementById('detail-values').querySelector('img'),'fare details XSS-safe and stored values');assert(d.getElementById('detail-values').textContent.includes('PHT'),'Philippine timestamps');
+ d.getElementById('view-routes').click();assert(d.getElementById('record-count').textContent.includes('3 of 3')&&d.getElementById('history-discount').disabled,'route history separate from fare records');
+ const missing=[...d.querySelectorAll('#records-list tbody tr')].find(r=>r.textContent.includes('Retained'));missing.querySelector('button').click();await pause();assert(d.getElementById('historical-map-panel').hidden&&d.getElementById('detail-values').textContent.includes('No route will be regenerated'),'missing stored geometry stays unavailable');frame.remove();
+}
+{
+ const{frame,w,d}=await open('history');const deletes=()=>[...d.querySelectorAll('#records-list button')].filter(b=>b.textContent==='Delete');deletes()[0].click();assert(d.getElementById('delete-dialog').open&&d.getElementById('delete-dialog').textContent.includes('route history remains'),'explicit deletion confirmation explains retained route');
+ d.getElementById('cancel-delete').click();assert(w.mockCalls.every(c=>c.method!=='DELETE'),'cancel does not delete');deletes()[0].click();d.getElementById('confirm-delete').click();d.getElementById('confirm-delete').click();await pause(240);
+ assert(w.mockCalls.filter(c=>c.method==='DELETE').length===1,'duplicate delete blocked');assert(d.getElementById('record-count').textContent.includes('1 of 1')&&d.getElementById('history-summary').textContent.includes('12.30'),'deletion refreshes summaries and fare records');
+ d.getElementById('view-routes').click();assert(d.getElementById('record-count').textContent.includes('3 of 3'),'route history retained after fare deletion');frame.remove();
+}
+for(const scenario of ['empty','list-error','unowned']){
+ const{frame,w,d}=await open('dashboard',390,scenario);
+ assert(scenario==='empty'?d.querySelector('[data-stat="count"]').textContent==='0':d.getElementById('records-status').dataset.state==='error','dashboard '+scenario+' state');
+ assert(scenario!=='unowned'||d.getElementById('recent-fares').children.length===0,'no foreign passenger records displayed '+scenario);frame.remove();
+}
+{
+ const{frame,w,d}=await open('history');for(const code of [403,404]){w.mockDetailStatus=code;views(d)[0].click();await pause();assert(d.getElementById('detail-status').dataset.state==='error'&&d.getElementById('detail-values').children.length===0,'detail '+code+' safely handled');}
+ w.mockDetailStatus=0;w.mockDeleteStatus='network';[...d.querySelectorAll('#records-list button')].find(b=>b.textContent==='Delete').click();d.getElementById('confirm-delete').click();await pause();assert(d.getElementById('delete-status').textContent.includes('may have completed')&&d.getElementById('confirm-delete').disabled,'uncertain deletion requires refresh');d.getElementById('cancel-delete').click();[...d.querySelectorAll('#records-list button')].find(b=>b.textContent==='Delete').click();assert(!d.getElementById('delete-dialog').open&&d.getElementById('action-status').textContent.includes('Refresh records'),'uncertain delete cannot be retried by reopening confirmation');d.getElementById('refresh-records').click();await pause(220);[...d.querySelectorAll('#records-list button')].find(b=>b.textContent==='Delete').click();assert(d.getElementById('delete-dialog').open&&!d.getElementById('confirm-delete').disabled,'verified refresh permits a new confirmed deletion');d.getElementById('cancel-delete').click();frame.remove();
+}
+{
+ const{frame,w,d}=await open('dashboard');w.mockFares.pop();w.dispatchEvent(new StorageEvent('storage',{key:'trike.recordsChanged',newValue:String(Date.now())}));await pause(220);assert(d.querySelector('[data-stat="count"]').textContent==='1'&&d.querySelector('[data-stat="amount"]').textContent.includes('12.30'),'dashboard refreshes after cross-tab record changes');frame.remove();
+}
+{
+ const{frame,w,d}=await open('history',390,'empty');assert(d.getElementById('record-count').textContent.includes('0 of 0')&&d.getElementById('records-list').textContent.includes('No saved fares'),'empty saved fare history');d.getElementById('view-routes').click();assert(d.getElementById('records-list').textContent.includes('No stored routes'),'empty route history');frame.remove();
+}
+{
+ const{frame,w,d}=await open('history',390,'list-error');assert(d.getElementById('records-status').dataset.state==='error','fare history API error state');d.getElementById('view-routes').click();assert(d.getElementById('record-count').textContent.includes('3 of 3'),'route history remains available after fare list failure');frame.remove();
+}
+sessionStorage.clear();document.getElementById('result').textContent=JSON.stringify(results,null,2);
+}catch(error){document.getElementById('result').textContent=JSON.stringify({results,error:error.stack},null,2);}
+</script></body></html>

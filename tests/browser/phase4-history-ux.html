@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js | JesseZero2 | December 9, 2026 | Focused offline checks --><html><body><pre id="result">RUNNING</pre><script type="module">
+const results=[];const pause=(ms=220)=>new Promise(resolve=>setTimeout(resolve,ms));const assert=(condition,check)=>{results.push({check,pass:!!condition});if(!condition)throw new Error(check);};
+const html=await(await fetch('/history.html')).text();
+try{for(const width of [390,1440])for(const reduced of [false,true]){
+ sessionStorage.clear();sessionStorage.setItem('trifare.session',JSON.stringify({token:'offline-only',user:{id:7,name:'Offline Passenger',email:'offline@example.invalid',role:'passenger'}}));
+ const parsed=new DOMParser().parseFromString(html,'text/html');parsed.documentElement.dataset.reduced=String(reduced);
+ for(const script of parsed.querySelectorAll('script[src*="unpkg"]')){script.src='/_phase4-leaflet.js';script.removeAttribute('integrity');script.removeAttribute('crossorigin');}
+ const css=parsed.querySelector('link[href*="unpkg"]');css.href='/_phase4-leaflet.css';css.removeAttribute('integrity');css.removeAttribute('crossorigin');
+ const mock=parsed.createElement('script');mock.defer=true;mock.src='/_phase4-history-mocks.js';parsed.head.insertBefore(mock,parsed.querySelector('script[type="module"]'));
+ const frame=document.createElement('iframe');frame.style.cssText='border:0;width:'+width+'px;height:500px';document.body.append(frame);await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=parsed.documentElement.outerHTML;});await pause();
+ const w=frame.contentWindow,d=frame.contentDocument;
+ for(const mode of ['fares','routes']){
+  if(mode==='routes')d.getElementById('view-routes').click();
+  const trigger=d.querySelector('#records-list button');w.scrollTo(0,100);trigger.focus({preventScroll:true});const original=w.scrollY;const resizes=w.mockResizes;
+  trigger.click();await pause(400);
+  assert(trigger.closest('tr').classList.contains('is-selected-record'),'selected '+mode+' '+width+' '+reduced);
+  assert(d.activeElement===d.getElementById('record-details')&&d.getElementById('record-details').getBoundingClientRect().top<40,'loaded details focused and scrolled '+mode+' '+width+' '+reduced);
+  assert(w.mockScrolls.at(-1)?.behavior===(reduced?'instant':'smooth'),'respects reduced motion '+mode+' '+width+' '+reduced);
+  const path=d.querySelector('.leaflet-overlay-pane path');assert(w.mockResizes>resizes&&path?.getBoundingClientRect().width>0,'visible stored map resized '+mode+' '+width+' '+reduced);
+  d.getElementById('close-details').click();await pause(60);
+  assert(d.activeElement===trigger&&Math.abs(w.scrollY-original)<2,'restores exact View focus and scroll '+mode+' '+width+' '+reduced);
+  assert(!trigger.closest('tr').classList.contains('is-selected-record')&&trigger.getAttribute('aria-expanded')==='false','selection clears '+mode+' '+width+' '+reduced);
+ }
+ assert(w.mockCalls.every(c=>!c.path.includes('/calculate')&&!c.path.includes('/settings')),'no historical provider or rate requests '+width+' '+reduced);frame.remove();
+}sessionStorage.clear();document.getElementById('result').textContent=JSON.stringify(results,null,2);}catch(error){document.getElementById('result').textContent=JSON.stringify({results,error:error.stack});}
+</script></body></html>

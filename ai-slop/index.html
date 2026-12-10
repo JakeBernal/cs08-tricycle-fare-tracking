@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trike — Fare Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="header"><a class="brand" href="./"><span class="brand-icon">↗</span> trike<span class="brand-dot">.</span></a><span class="header-note">A fair fare, every ride.</span></header>
+  <main>
+    <div class="intro"><span class="eyebrow">YOUR EVERYDAY RIDE, SIMPLIFIED</span><h1>Know your fare.<br><span>Enjoy the ride.</span></h1><p>A quick fare estimate for your next tricycle trip.<br>Just add your route and distance. We’ll do the math.</p></div>
+    <div class="calculator">
+      <section class="trip-panel" aria-labelledby="trip-title">
+        <div class="section-heading"><span class="step">01</span><h2>Your trip</h2><span class="local-tag">LOCAL TRAVEL</span></div>
+        <form id="fare-form">
+          <div class="route-fields"><div class="route-line" aria-hidden="true"><span></span><i></i><span></span></div><div class="route-inputs"><label for="starting-point">Starting point</label><input id="starting-point" name="startingPoint" placeholder="Where are you coming from?" required maxlength="120"><label for="destination">Destination</label><input id="destination" name="destination" placeholder="Where are you headed?" required maxlength="120"></div></div>
+          <label for="distance">Distance <span class="label-hint">in kilometers</span></label><div class="distance-wrap"><input id="distance" name="distance" type="number" min="0.01" step="any" placeholder="e.g. 3.5" required><span>km</span></div>
+          <fieldset><legend>Passenger type</legend><div class="passenger-options"><label class="passenger"><input type="radio" name="passenger" value="regular" checked><span><b>Regular</b><small>Standard fare</small></span><span class="radio-dot"></span></label><label class="passenger"><input type="radio" name="passenger" value="student"><span><b>Student</b><small>20% discount</small></span><span class="radio-dot"></span></label><label class="passenger"><input type="radio" name="passenger" value="senior"><span><b>Senior citizen</b><small>20% discount</small></span><span class="radio-dot"></span></label><label class="passenger"><input type="radio" name="passenger" value="pwd"><span><b>PWD</b><small>20% discount</small></span><span class="radio-dot"></span></label></div></fieldset>
+          <p id="form-error" class="error" role="alert" hidden></p><button type="submit">Calculate fare <span aria-hidden="true">↗</span></button><p class="privacy-note"><span aria-hidden="true">◇</span> No sign-up. No location tracking. Just your fare.</p>
+        </form>
+      </section>
+      <section class="result-panel" aria-labelledby="result-title" aria-live="polite" aria-atomic="true"><div class="section-heading"><span class="step">02</span><h2 id="result-title">Your estimated fare</h2></div><div id="empty-state"><div class="ride-art" aria-hidden="true"><span class="sun"></span><div class="cab"><span></span></div><div class="bike-front"></div><i class="wheel wheel-one"></i><i class="wheel wheel-two"></i><div class="road"></div></div><h3>A little planning.<br>A smoother trip.</h3><p>Your fare breakdown will appear here.<br>Let’s get you on your way.</p></div><div id="fare-result" hidden><div class="result-route" id="result-route"></div><div class="fare-amount" id="fare-total"></div><span class="total-label">TOTAL ESTIMATED FARE</span><div class="breakdown"><div><span>Base fare <small>First kilometer included</small></span><strong>₱15.00</strong></div><div><span id="additional-label">Additional distance</span><strong id="additional-fare"></strong></div><div><span id="discount-label">Passenger discount</span><strong id="discount"></strong></div><div id="minimum-row" hidden><span>Minimum fare adjustment</span><strong id="minimum-adjustment"></strong></div></div><p class="result-caption" id="result-caption"></p></div><div class="result-footer"><span aria-hidden="true">ⓘ</span><p>Good to know: the minimum fare is ₱15,<br>including after any eligible discount.</p></div></section>
+    </div>
+    <section class="fare-guide" aria-labelledby="guide-title"><div><span class="eyebrow">SIMPLE & TRANSPARENT</span><h2 id="guide-title">Here’s how it adds up.</h2></div><div class="guide-item"><span class="guide-icon">↳</span><div><strong>₱15 base fare</strong><p>Your first kilometer is covered.</p></div></div><div class="guide-item"><span class="guide-icon">＋</span><div><strong>₱5 per extra km</strong><p>Only pay for the distance beyond.</p></div></div><div class="guide-item"><span class="guide-icon">%</span><div><strong>20% off for eligible riders</strong><p>Students, seniors, and PWDs.</p></div></div></section>
+    <p class="estimate-note">An estimate for planning your trip. Confirm the fare with your driver before riding.</p>
+  </main><footer><span>trike. <span class="footer-text">Small trips. Clear fares.</span></span><span>Made for the everyday commute <span class="footer-flower">✳</span></span></footer>
+</body>
+</html>

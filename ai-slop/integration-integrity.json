@@ -1,0 +1,140 @@
+{
+  "originalsVerified": true,
+  "files": [
+    {
+      "source": "index.html",
+      "copy": "index.html",
+      "sha256": "13B8CC882023C8C31574E4094B97116336EA12189E94703689A090B3AC0ACC67"
+    },
+    {
+      "source": "styles.css",
+      "copy": "styles.css",
+      "sha256": "45DAD661F713C2F224F0892279FD7D8752AAA1BD657A55D325E0292CFBFEA8ED"
+    },
+    {
+      "source": "script.js",
+      "copy": "script.js",
+      "sha256": "D742CD8083A5354FF55E522218F9C3D782F45FF6C2FAD8DC217903006C552129"
+    },
+    {
+      "source": "README.md",
+      "copy": "README.md",
+      "sha256": "BC6062149EAA658FB6EF5286E769C655E2FCE5C1A7AB16D3A49613C638A4CD4D"
+    },
+    {
+      "source": "original-source-hashes.txt",
+      "copy": "original-source-hashes.txt",
+      "sha256": "4E275AC9D21932F5E6248144354C59C6A0AB6379FDA2AE4EF462F0457D4F2965"
+    },
+    {
+      "source": "comparison/case-results.md",
+      "copy": "comparison/recorded/case-results.md",
+      "sha256": "ABDE0F37BE39ADC0AC4010F1577BB32B772CB3C8F14832BE39EB52C08C8B7E64"
+    },
+    {
+      "source": "comparison/cases.cjs",
+      "copy": "comparison/recorded/cases.cjs",
+      "sha256": "B7985B6FB9FCE5D70372DDCD84303626185E0FF2CB8B7A0809B88001D48EFF5D"
+    },
+    {
+      "source": "comparison/commands.json",
+      "copy": "comparison/recorded/commands.json",
+      "sha256": "42DFD99C5C127D7B1F03A4C1A22FAE2CA125B78535CE16E8BE7208C9343006C5"
+    },
+    {
+      "source": "comparison/common-and-extended.tap",
+      "copy": "comparison/recorded/common-and-extended.tap",
+      "sha256": "B60F0759AC3AC3CFE683CCB863570A74CFA21B094D8C44D1423DBB0197BE9608"
+    },
+    {
+      "source": "comparison/comparison.test.cjs",
+      "copy": "comparison/recorded/comparison.test.cjs.txt",
+      "sha256": "D924B8C01EA1C09B799286AC1F172FED23373A92192BDD9CED76FF53A69CF043"
+    },
+    {
+      "source": "comparison/existing-engineered.tap",
+      "copy": "comparison/recorded/existing-engineered.tap",
+      "sha256": "5C2505509BA66CE67698DE7D756EA5987DC1940C6ECAADE54B980A2783951441"
+    },
+    {
+      "source": "comparison/findings.md",
+      "copy": "comparison/recorded/findings.md",
+      "sha256": "A8616F13E9CC98C3DDFE114C3DCE0447C9064AA2406A988AA40BCE8C7D63C182"
+    },
+    {
+      "source": "comparison/hash-verification.json",
+      "copy": "comparison/recorded/hash-verification.json",
+      "sha256": "D164B0311CF13C76A55DDCE49650BCA3AE6AA81CDC0F08FEDA3176424DD0C495"
+    },
+    {
+      "source": "comparison/results.json",
+      "copy": "comparison/recorded/results.json",
+      "sha256": "E551A238F8AFF085B4009E2A2F26BF41106CDEF1DBA51674D1B2149E7B01AF5D"
+    },
+    {
+      "source": "comparison/run.cjs",
+      "copy": "comparison/recorded/run.cjs",
+      "sha256": "43A08C760B09A042291AE4C340D6C99BAC1D41C3DA90D6B60D3A148E37531095"
+    },
+    {
+      "source": "screenshots/01_ai_baseline_desktop.png",
+      "copy": "screenshots/01_ai_baseline_desktop.png",
+      "sha256": "5E92BA3DB8849FCCF618BDD9F4604A26E1ECF27EE4FD1489DA18F8E1F914BBA1"
+    },
+    {
+      "source": "screenshots/01_ai_baseline_desktop.png",
+      "copy": "../public/assets/comparison/01_ai_baseline_desktop.png",
+      "sha256": "5E92BA3DB8849FCCF618BDD9F4604A26E1ECF27EE4FD1489DA18F8E1F914BBA1"
+    },
+    {
+      "source": "screenshots/02_ai_baseline_mobile.png",
+      "copy": "screenshots/02_ai_baseline_mobile.png",
+      "sha256": "3BD205501E3271834EFAA120092FC8B3032CEE96EE01727872AA3099EBE10578"
+    },
+    {
+      "source": "screenshots/02_ai_baseline_mobile.png",
+      "copy": "../public/assets/comparison/02_ai_baseline_mobile.png",
+      "sha256": "3BD205501E3271834EFAA120092FC8B3032CEE96EE01727872AA3099EBE10578"
+    },
+    {
+      "source": "screenshots/03_ai_baseline_calculation.png",
+      "copy": "screenshots/03_ai_baseline_calculation.png",
+      "sha256": "6EA337A570B5F98A78FFD19D8C49E941E5F2845382019922C64E671AFB23DAF5"
+    },
+    {
+      "source": "screenshots/03_ai_baseline_calculation.png",
+      "copy": "../public/assets/comparison/03_ai_baseline_calculation.png",
+      "sha256": "6EA337A570B5F98A78FFD19D8C49E941E5F2845382019922C64E671AFB23DAF5"
+    },
+    {
+      "source": "screenshots/04_engineered_desktop.png",
+      "copy": "screenshots/04_engineered_desktop.png",
+      "sha256": "9B656098946412501F3492230B6B4873A4BA971D1C098827BB6592AB57499DF9"
+    },
+    {
+      "source": "screenshots/04_engineered_desktop.png",
+      "copy": "../public/assets/comparison/04_engineered_desktop.png",
+      "sha256": "9B656098946412501F3492230B6B4873A4BA971D1C098827BB6592AB57499DF9"
+    },
+    {
+      "source": "screenshots/05_engineered_mobile.png",
+      "copy": "screenshots/05_engineered_mobile.png",
+      "sha256": "E8469D8AFEED698AEEC73F5020A2AFCC1D99D745C8665C264DF929B5EE92FA93"
+    },
+    {
+      "source": "screenshots/05_engineered_mobile.png",
+      "copy": "../public/assets/comparison/05_engineered_mobile.png",
+      "sha256": "E8469D8AFEED698AEEC73F5020A2AFCC1D99D745C8665C264DF929B5EE92FA93"
+    },
+    {
+      "source": "screenshots/06_engineered_calculation.png",
+      "copy": "screenshots/06_engineered_calculation.png",
+      "sha256": "7DF448FA41F24291D238AA3748F7C82DF69ED5D24E95D4B9D7C3D7B56CFE5E49"
+    },
+    {
+      "source": "screenshots/06_engineered_calculation.png",
+      "copy": "../public/assets/comparison/06_engineered_calculation.png",
+      "sha256": "7DF448FA41F24291D238AA3748F7C82DF69ED5D24E95D4B9D7C3D7B56CFE5E49"
+    }
+  ]
+}

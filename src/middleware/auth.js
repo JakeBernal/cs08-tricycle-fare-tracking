@@ -6,6 +6,7 @@
 
 import jwt from 'jsonwebtoken';
 import pool from '../db/pool.js';
+import { blockedDemoIdentity } from '../config/security.js';
 
 export async function authenticate(req, res, next) {
     const authorization = req.headers.authorization;
@@ -29,7 +30,9 @@ export async function authenticate(req, res, next) {
             { algorithms: ['HS256'] }
         );
 
-        if (!Number.isInteger(decoded.id) || decoded.id < 1) {
+        if (!Number.isSafeInteger(decoded.id) || decoded.id < 1 || !Number.isInteger(decoded.exp) ||
+            !Number.isInteger(decoded.iat) || decoded.iat > Math.floor(Date.now() / 1000) ||
+            decoded.exp <= decoded.iat || decoded.exp - decoded.iat > 86400) {
             throw new Error('Invalid user ID.');
         }
 
@@ -48,7 +51,7 @@ export async function authenticate(req, res, next) {
             [decoded.id]
         );
 
-        if (rows.length === 0) {
+        if (rows.length === 0 || !['passenger', 'admin'].includes(rows[0].role) || blockedDemoIdentity(rows[0].email)) {
             return res.status(401).json({
                 error: 'Unauthorized',
                 message: 'User account no longer exists.',

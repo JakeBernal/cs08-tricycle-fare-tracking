@@ -8,6 +8,8 @@
 // Date: December 7, 2026
 
 import { Router } from 'express';
+import { protectFareSave } from '../middleware/saveProtection.js';
+import { calculationLimit } from '../middleware/rateLimit.js';
 
 import {
     listFares,
@@ -32,7 +34,7 @@ router.get('/', listFares);
 router.get('/:id', getFare);
 
 // Calculate and save a fare.
-router.post('/', createFare);
+router.post('/', calculationLimit, protectFareSave(createFare));
 
 // Delete an authorized fare record.
 router.delete('/:id', deleteFare);
