@@ -59,15 +59,15 @@ Deleting a fare does not delete its associated route history. Existing fare reco
 
 ### Local calculator suggestions
 
-Starting Point and Destination offer a limited local directory of **42 entries**
-(32 barangays and 10 landmarks) from the supplied lingayen-locations.json,
-copied without changing its data to public/data/lingayen-locations.json.
-The original source metadata is retained.
-The supplied dataset cites the [PSA PSGC barangay directory](https://psa.gov.ph/classification/psgc/barangays/0105522000)
-and [Municipality of Lingayen tourist spots](https://www.lingayen.gov.ph/tourism/tourist-spots/).
-Credit for the referenced place information belongs to those sources. The
-sourceReviewedOn values are supplied metadata, not a claim of independent
-re-verification by this frontend implementation.
+Starting Point and Destination offer a local directory of **338 entries**, including
+all 32 barangays and 43 schools, colleges and universities. On December 11, 2026,
+the original 42-entry directory was expanded using named OpenStreetMap objects
+filtered against a NAMRIA/PSA/OCHA-derived Lingayen administrative polygon.
+The 332 OSM entries preserve exact `name` tags and individual object source URLs;
+six barangays retain their original [PSA PSGC references](https://psa.gov.ph/classification/psgc/barangays/0105522000).
+Map directory data © OpenStreetMap contributors, available under the
+[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+See [directory sources, limitations and live check evidence](public/data/README.md).
 
 - The calculator loads the local JSON once per page instance using a same-origin
   request. Typing does not call Nominatim, OSRM, or the calculation/save APIs.
@@ -79,8 +79,9 @@ re-verification by this frontend implementation.
 - Use Up/Down then Enter to select, Escape to dismiss, or mouse/touch selection.
   Enter without an active suggestion retains the normal calculation workflow.
   Selection fills the complete searchQuery; editing or Reset clears selection.
-- These are directory names, not GPS fixes or verified routing results. All
-  supplied entries have geocodingVerified: false; the dataset has no coordinates.
+- These are directory names, not GPS fixes or verified routing results. Only four
+  entries have geocodingVerified: true following representative live tests;
+  the other 334 remain unverified. The dataset has no coordinates.
   Source accuracy, current names, access, and actual provider matches are not
   guaranteed. The existing explicit Calculate Fare and Save Fare workflows
   remain responsible for backend geocoding, routing and authoritative fares.
