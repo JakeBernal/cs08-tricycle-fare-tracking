@@ -1,5 +1,6 @@
 ﻿// CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js
 // Contributor: JesseZero2 | Date: December 9, 2026
+// Directory evidence and school coverage: JesseZero2 | December 11, 2026
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,10 +9,29 @@ import { initializeLocationAutocomplete } from '../public/js/location-autocomple
 import { inputSnapshot } from '../public/js/fare-view.js';
 const data = JSON.parse(fs.readFileSync(new URL('../public/data/lingayen-locations.json', import.meta.url),'utf8'));
 const clone = () => structuredClone(data);
-test('Supplied local directory has 42 valid unique entries and no coordinate data', () => {
-    assert.equal(validateLocations(data).length,42);
+test('Reviewed local directory stays within 500 entries, preserves 32 barangays and has no coordinate data', () => {
+    assert.equal(validateLocations(data).length,338);
     assert.equal(data.filter(place => place.category === 'Barangay').length,32);
-    assert.ok(data.every(place => place.geocodingVerified === false && !('lat' in place) && !('lon' in place)));
+    assert.ok(data.every(place => !('lat' in place) && !('lon' in place)));
+    assert.equal(new Set(data.map(place => normalizeLocation(place.name))).size,data.length);
+    assert.ok(data.every(place => place.municipality === 'Lingayen' && place.province === 'Pangasinan'));
+    assert.equal(data.filter(place => /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(place.sourceUrl)).length,332);
+    assert.equal(data.filter(place => place.sourceUrl.startsWith('https://psa.gov.ph/')).length,6);
+    assert.deepEqual(data.filter(place => place.geocodingVerified).map(place => place.name).sort(),[
+        'Balangobong','Lingayen Plaza','Pangasinan National High School','Pangasinan State University'
+    ]);
+});
+
+test('OSM corrections retain familiar names as aliases and keep Balangobong scoped to Lingayen',()=>{
+    const plaza=matchLocations(data,'Lingayen Town Plaza')[0];
+    assert.equal(plaza.name,'Lingayen Plaza');
+    assert.equal(plaza.searchQuery,'Lingayen Plaza, Lingayen, Pangasinan, Philippines');
+    assert.equal(plaza.sourceUrl,'https://www.openstreetmap.org/way/132917613');
+    assert.equal(matchLocations(data,'Balangobong')[0].searchQuery,'Balangobong, Lingayen, Pangasinan, Philippines');
+    assert.equal(matchLocations(data,'Pangapisan North')[0].name,'Pangapisan Norte');
+    assert.equal(matchLocations(data,'Sison Auditorium')[0].name,'Sison Aditorium');
+    assert.equal(matchLocations(data,'Urduja Palace')[0].name,'Urduja House');
+    assert.equal(matchLocations(data,'Epiphany of Our Lord Parish')[0].name,'Epiphany of the Lord Co-Cathedral');
 });
 test('Required fields, bounded strings, source metadata and malformed JSON are rejected', () => {
     for (const value of [null,{},[],Array(501).fill(data[0])]) assert.throws(() => validateLocations(value));
@@ -32,7 +52,7 @@ test('Matching prioritizes exact names/aliases, then prefixes and substrings, wi
     assert.equal(matchLocations(data,'Kapitolyo')[0].id,'lingayen-capitol');
     assert.equal(matchLocations(data,'Brgy. Aliwe')[0].name,'Aliwekwek');
     assert.equal(matchLocations(data,'Municipal Hall')[0].id,'lingayen-municipal-hall');
-    assert.equal(matchLocations(data,'auditorium')[0].id,'lingayen-sison-auditorium');
+    assert.ok(matchLocations(data,'auditorium').some(place=>place.id==='lingayen-sison-auditorium'));
     const entries=[{...data[0],name:'Alpha Annex',aliases:[]},{...data[1],name:'Alpha',aliases:[]},{...data[2],name:'Other',aliases:['Alpha']}];
     assert.deepEqual(matchLocations(entries,'alpha').map(place=>place.name),['Alpha','Other','Alpha Annex']);
     assert.equal(matchLocations(data,'Lingayen').length,6);
@@ -92,6 +112,21 @@ function component(load=async()=>data){
 }
 function key(input,value){const event=new Event('keydown',{cancelable:true});Object.assign(event,{key:value});input.dispatchEvent(event);return event;}
 function type(input,text){input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));}
+
+test('Mapped schools at each education level appear in autocomplete and select their full queries',async()=>{
+    const ui=component();await ui.ready;
+    const input=ui.form.elements.origin;input.focus();
+    const schools=data.filter(place=>['Elementary School','High School','Integrated School','School','College','University'].includes(place.category));
+    assert.equal(schools.length,43);
+    for(const place of schools){
+        type(input,place.name);
+        const list=input.parentElement.children[1];
+        assert.equal(list.hidden,false);
+        assert.equal(list.children[0].children[0].textContent,place.name);
+        key(input,'ArrowDown');key(input,'Enter');
+        assert.equal(input.value,place.searchQuery);
+    }
+});
 test('Combobox supports arrows, Enter, Escape, manual Enter, Tab and reset without changing API parameters',async()=>{
     let loads=0;const ui=component(async()=>{loads++;return data;});await ui.ready;
     const input=ui.form.elements.origin;input.focus();type(input,'capitol');
