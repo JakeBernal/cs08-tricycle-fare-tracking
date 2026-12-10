@@ -35,3 +35,23 @@
 .architecture-page:has(#arch-dark:checked){--arch-bg:#101827;--arch-card:#192539;--arch-ink:#edf2ff;--arch-muted:#c6cfe0;--arch-border:#59647d;--arch-soft:#26344d;--arch-accent:#f2a8d0;color-scheme:dark}
 @media(prefers-color-scheme:dark){.architecture-page:not(:has(#arch-light:checked)){--arch-bg:#101827;--arch-card:#192539;--arch-ink:#edf2ff;--arch-muted:#c6cfe0;--arch-border:#59647d;--arch-soft:#26344d;--arch-accent:#f2a8d0;color-scheme:dark}}
 @media(max-width:800px){.arch-branches,.arch-pipeline{grid-template-columns:minmax(0,1fr)}.arch-layer{padding:16px}.arch-connector{padding:12px 4px}.arch-theme{gap:8px}.arch-theme label{padding-right:8px}}
+
+/* Retrospective comparison | JesseZero2 | ELEC 3 | December 10, 2026 */
+.arch-section-nav{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}
+.arch-section-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--arch-border);border-radius:10px}
+.arch-comparison{scroll-margin-top:100px;overflow-wrap:anywhere;min-width:0}
+.arch-comparison h3{margin-top:28px}
+.arch-comparison h4{color:var(--arch-ink);margin:0 0 12px;font-size:16px}
+.arch-criteria,.arch-screenshot-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.arch-criteria article,.arch-results>div{min-width:0;border:1px solid var(--arch-border);border-radius:12px;background:var(--arch-soft);padding:16px}
+.arch-criteria p{margin:8px 0 0}
+.arch-results{display:grid;gap:12px}
+.arch-results dt{color:var(--arch-ink);font-weight:700}
+.arch-results dd{margin:8px 0 0;color:var(--arch-muted)}
+.arch-screenshot-group{margin-top:24px}
+.arch-screenshot-pair figure{min-width:0;margin:0;border:1px solid var(--arch-border);border-radius:12px;overflow:hidden;background:var(--arch-soft)}
+.arch-screenshot-pair a{display:block}
+.arch-screenshot-pair img{display:block;width:100%;height:auto}
+.arch-screenshot-pair figcaption{padding:12px;font-size:14px;line-height:1.6}
+.arch-screenshot-pair a:focus-visible{outline:3px solid var(--arch-accent);outline-offset:-4px}
+@media(max-width:800px){.arch-criteria,.arch-screenshot-pair{grid-template-columns:minmax(0,1fr)}}

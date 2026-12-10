@@ -1,0 +1,21 @@
+{
+  "node": "v22.17.0",
+  "platform": "win32/x64",
+  "reproduce": "node comparison/run.cjs",
+  "commands": [
+    {
+      "label": "comparative suite",
+      "command": "node --test --test-reporter=tap --test-concurrency=1 comparison/comparison.test.cjs",
+      "cwd": "C:\\trike-ai-slop-baseline",
+      "exitCode": 1,
+      "output": "common-and-extended.tap"
+    },
+    {
+      "label": "existing isolated engineered fare tests",
+      "command": "node --test --test-reporter=tap C:/tricyclefare-frontend/tests/fareService.test.js",
+      "cwd": "C:\\trike-ai-slop-baseline",
+      "exitCode": 0,
+      "output": "existing-engineered.tap"
+    }
+  ]
+}

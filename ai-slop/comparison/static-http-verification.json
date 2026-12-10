@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "path": "/architecture.html",
+      "status": 200,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/css/architecture.css",
+      "status": 200,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "path": "/assets/comparison/01_ai_baseline_desktop.png",
+      "status": 200,
+      "type": "image/png"
+    },
+    {
+      "path": "/assets/comparison/02_ai_baseline_mobile.png",
+      "status": 200,
+      "type": "image/png"
+    },
+    {
+      "path": "/assets/comparison/03_ai_baseline_calculation.png",
+      "status": 200,
+      "type": "image/png"
+    },
+    {
+      "path": "/assets/comparison/04_engineered_desktop.png",
+      "status": 200,
+      "type": "image/png"
+    },
+    {
+      "path": "/assets/comparison/05_engineered_mobile.png",
+      "status": 200,
+      "type": "image/png"
+    },
+    {
+      "path": "/assets/comparison/06_engineered_calculation.png",
+      "status": 200,
+      "type": "image/png"
+    },
+    {
+      "path": "/ai-slop/index.html",
+      "status": 404
+    },
+    {
+      "path": "/ai-slop/script.js",
+      "status": 404
+    },
+    {
+      "path": "/ai-slop/comparison/harness.cjs",
+      "status": 404
+    },
+    {
+      "path": "/ai-slop/comparison/recorded/common-and-extended.tap",
+      "status": 404
+    }
+  ],
+  "liveBrowserReview": "unavailable: browser access host unavailable",
+  "requests": "GET static files only; no providers or database endpoints"
+}

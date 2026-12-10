@@ -1,0 +1,29 @@
+{
+  "commonCases": 80,
+  "finalRounding": {
+    "baseline": 73,
+    "engineered": 68
+  },
+  "stagedDiagnostic": {
+    "baseline": 66,
+    "engineered": 75
+  },
+  "extended": {
+    "engineeredPassed": 43,
+    "baselineUnsupported": 43
+  },
+  "comparativeTap": [
+    "# tests 248",
+    "# pass 185",
+    "# fail 20",
+    "# skipped 43"
+  ],
+  "engineeredServiceTap": [
+    "# tests 15",
+    "# pass 15",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "unchanged": true,
+  "commandsFailed": true
+}

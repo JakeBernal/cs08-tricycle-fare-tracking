@@ -14,7 +14,7 @@ A responsive web application for estimating tricycle fares from road-route dista
 | Instructor | Carl Gustaf Patrik B. Ferrer |
 | Repository | [cs08-tricycle-fare-tracking](https://github.com/JakeBernal/cs08-tricycle-fare-tracking) |
 | Development status | Local implementation and security review completed; final live regression and cloud deployment pending |
-| Latest test evidence | December 10, 2026: 136 tests, 134 passed, 0 failed, 2 intentionally skipped; raw output in docs/test-results.txt |
+| Latest test evidence | December 10, 2026: 136 tests, 134 passed, 0 failed, 2 intentionally skipped; integration-run output in docs/comparison-integration-tests.txt; prior output retained in docs/test-results.txt |
 
 > **Academic demonstration only.** Fare rules are administrator-configurable DEMO settings. They are not official LGU or LTFRB fare matrices. Road routes and travel durations are estimates, not certified tricycle routes. TRIKE does not track live vehicles, process payments, or verify discount eligibility.
 
@@ -25,7 +25,7 @@ A responsive web application for estimating tricycle fares from road-route dista
 - The complete instructor SY 2026-2027 Requirements and Guides was not available among inspected artifacts. This documentation follows the supplied checklist; full rubric verification and instructor acceptance are pending.
 - Instructor confirmation is needed for MySQL/custom CSS instead of SQLite/Tailwind, node:test instead of the PIM/PSM document's Jest/Supertest listing if binding, and the secure start-command flag if literal script compliance is mandatory.
 - Separately packaged third-party middleware remains missing. CommonJS awareness is documented; no working CommonJS subsystem is claimed. The local database authentication helper now uses node:path for absolute key paths. Do not add contrived examples or weaken same-origin security to hide remaining gaps.
-- AI Slop baseline, reproducible engineered comparison and comparison evidence remain pending.
+- A retrospective AI Slop comparison is documented in section 14, with original-source hashes, the operator-supplied prompt, screenshots and reproducible offline results. Neither its rounding references nor conclusions constitute instructor approval.
 - Cloud deployment/live URL, hosted HTTPS/proxy/MySQL verification, fictional production sample data and secure private panel credential handover remain pending. Local account counts do not prove fictional identities or production readiness.
 - Full black-box endpoint coverage, exhaustive callback/health-Promise branch tests, tool-specific API-client evidence if required, real isolated database concurrency/write integration, and final browser/mobile/screen-reader evidence remain incomplete. Two write-based suites stay intentionally skipped.
 - Final individual contribution attribution needs team confirmation. All screenshots must be reviewed for private or personal data before public release. Updated architecture and database authentication screenshots are available, while public deployment and production verification remain pending.
@@ -128,7 +128,7 @@ Express serves the frontend from `public/`. Use the actual HTML paths below.
 
 ### Screenshots
 
-59 frontend evidence files were counted on December 10, 2026, including the latest database audit, system architecture, authentication tests and database connection evidence. See the complete frontend screenshots folder.
+63 frontend evidence files were counted on December 10, 2026, including the latest database audit, system architecture, authentication tests and database connection evidence. See the complete frontend screenshots folder.
 
 | Evidence | Screenshot |
 | --- | --- |
@@ -157,6 +157,10 @@ Express serves the frontend from `public/`. Use the actual HTML paths below.
 | Standalone architecture | [Repository documentation](docs/screenshots/frontend/55_architecture_standalone.png) |
 | Final authentication tests | [Test results](docs/screenshots/frontend/56_final_authentication_tests.png) |
 | RSA database connection | [Database health](docs/screenshots/frontend/57_rsa_database_connection.png) |
+| AI Slop desktop comparison | [Desktop](docs/screenshots/frontend/58_ai_slop_comparison_desktop.png) |
+| AI Slop mobile comparison | [Mobile](docs/screenshots/frontend/59_ai_slop_comparison_mobile.png) |
+| Comparative test results | [Test results](docs/screenshots/frontend/60_ai_slop_comparison_test_results.png) |
+| Standalone comparison | [Documentation](docs/screenshots/frontend/61_ai_slop_comparison_standalone.png) |
 
 Review screenshots for sensitive values or personal data before making them public.
 
@@ -547,7 +551,7 @@ The schema includes unique user emails, enumerated roles and discount categories
 | Activity logs | 38 records |
 | Storage engine | All five tables InnoDB |
 
-[Database audit screenshot](docs/screenshots/frontend/51_database_compliance_audit.png) exists and is counted in the 59-file inventory. These are supplied local audit counts, not new queries from this task, production counts or proof that every account is fictional. The local engine state is verified by the supplied audit even though the schema does not explicitly declare ENGINE. Verify the eventual host independently.
+[Database audit screenshot](docs/screenshots/frontend/51_database_compliance_audit.png) exists and is counted in the 63-file inventory. These are supplied local audit counts, not new queries from this task, production counts or proof that every account is fictional. The local engine state is verified by the supplied audit even though the schema does not explicitly declare ENGINE. Verify the eventual host independently.
 
 Preserve Fare #21, all existing records and historical settings. Never reset, re-seed, migrate or rewrite this database to create compliance evidence. The seed command is available only for separately authorized isolated development setup, not this database. **Secure private panel credential handover and production sample-data provisioning are pending.** No reusable demo/admin password is published; local totals do not establish production sample-data or credential compliance.
 
@@ -577,7 +581,9 @@ Manual local evidence includes authentication, map rendering, route calculation,
 
 ### Captured current test result and coverage assessment
 
-The latest single npm test run after the trusted local RSA authentication fix is saved to [docs/test-results.txt](docs/test-results.txt). December 10, 2026 result: **136 tests, 134 passed, 0 failed, 2 intentionally skipped**. Its final summary is the authoritative new result. RUN_FARE_API_INTEGRATION is explicitly disabled and DB_SERVER_PUBLIC_KEY_PATH is cleared for that run; npm test does not load .env. No live providers or existing-database writes are used. The additional [12 offline authentication tests](tests/databaseAuthentication.test.js) use temporary generated keys, configuration-only subprocesses and simulated read failures; they do not connect to MySQL. Earlier counts below/above remain historical evidence.
+The prior npm test run after the trusted local RSA authentication fix remains in [docs/test-results.txt](docs/test-results.txt): **136 tests, 134 passed, 0 failed, 2 intentionally skipped** on December 10, 2026. The [12 offline authentication tests](tests/databaseAuthentication.test.js) use temporary generated keys, configuration-only subprocesses and simulated read failures; they do not connect to MySQL. Earlier counts below/above remain historical evidence.
+
+After comparison integration, the regular npm test suite ran once: **136 tests, 134 passed, 0 failed, 2 intentionally skipped**. Actual output is preserved separately in [docs/comparison-integration-tests.txt](docs/comparison-integration-tests.txt). Comparison assertion labels are absent, confirming that their intentional failures do not enter normal discovery. RUN_FARE_API_INTEGRATION=0 and DB_SERVER_PUBLIC_KEY_PATH is cleared for the run; npm test does not load .env. No live providers or existing-database writes were used. See the [integration verification report](docs/comparison-integration-review.md) for reproduction, source integrity and remaining browser checks.
 
 | Requirement | Existing test evidence | Remaining limit |
 | --- | --- | --- |
@@ -614,19 +620,55 @@ Public URL, final hosted regression, credential handover, fictional production s
 
 ## 14. AI Slop vs. engineered comparison
 
-**Incomplete: comparison evidence pending.** No separate AI Slop baseline, approved reproducible comparison, measured results or comparison screenshots have been produced. The conceptual table below is not empirical evidence or instructor approval.
+**Provenance:** the baseline was generated on **December 10, 2026, after the engineered implementation already existed**. It is not the original historical prototype. The operator reports a separate Codex conversation using Low thinking level. The [exact original prompt](ai-slop/original-prompt.txt), [unchanged baseline sources and integrity record](ai-slop/INTEGRATION.md), and [historical technical findings](ai-slop/comparison/recorded/findings.md) are preserved. The instructor's full comparison rubric was unavailable; no instructor approval or controlled historical experiment is claimed.
 
-This comparison illustrates architectural improvements over a generic simple prototype; it does not claim that a separate benchmark or measured AI baseline was tested.
+| Criterion | AI baseline | Engineered TRIKE | Evidence and limits |
+| --- | --- | --- | --- |
+| 1. Code structure | Three frontend files; reusable CommonJS-compatible calculateFare alongside DOM handling | Frontend modules and Express routes, middleware, controllers, services and MySQL persistence | Source inspection; baseline deliberately has smaller scope. |
+| 2. Readability | Short named function and JSDoc; CSS and HTML are densely formatted | Named modules/functions, contributor headers and separated responsibilities | Source inspection; no quantified readability study. |
+| 3. Validation | Positive finite numeric distance, category allowlist, required place text; hardcoded rates | Non-negative finite distance, configurable settings validation, API validators and local suggestions | 80 shared inputs and 43 extended settings cases; zero-distance contracts differ. |
+| 4. Error handling | Function throws, browser catch and visible alert; missing final-overflow guard | Validated finite output, frontend states, safe API errors, provider timeouts/backoff | Offline cases and source inspection; actual provider availability was not retested. |
+| 5. Security | Local calculation without accounts, server or database; displays input with textContent | Bcrypt/JWT, role/ownership checks, parameterized SQL, security headers and safe DOM construction | Source inspection and existing offline security coverage; no penetration-test verdict, and absent baseline authentication is unsupported scope rather than a broken login. |
+| 6. Accessibility | Labels, native controls, fieldset, live result region and error alert | Labeled forms, focus styling, keyboard combobox, navigation and status handling | Source inspection only for comparison; no new screen-reader, contrast or accessibility certification. |
+| 7. Responsiveness | CSS grid/media queries with stacked small-screen layout | Responsive calculator/map and role-aware navigation | Three screenshot pairs and CSS inspection; different zoom/scroll states, not a complete device matrix. |
+| 8. Performance | In-browser calculation without network dependencies | Backend provider caches, pacing and bounded queues; local directory filtering while typing | Architecture/source observations only; no timings, throughput or performance ranking. |
+| 9. Tests | Shared function tested by the retrospective harness; settings unsupported | Same shared cases, 43 extended capability cases and 15 unchanged existing service tests | Actual TAP/JSON evidence below; reference mismatches remain failures. |
+| 10. Documentation | Original short README explains local use and fixed rules | 16-section academic README, architecture, API/security and test documentation | Direct artifact inspection; pending deployment/rubric items remain disclosed. |
 
-| Aspect | Simple prototype | TRIKE implementation |
+### Actual comparison results
+
+| Scope / declared reference | Baseline | Engineered |
 | --- | --- | --- |
-| Fare rules | Hardcoded values | Database-backed versioned settings |
-| Maps | Unguarded external requests | Backend requests with pacing, caching, timeouts and backoff |
-| Authentication | Basic login | Bcrypt, JWT, role and ownership verification |
-| Persistence | Temporary client data | MySQL transactions and historical records |
-| Error handling | Generic failures | Validation, sanitized errors and status codes |
-| Testing | Manual checks | Automated tests plus local manual evidence |
-| Deployment | Local-only configuration | Environment-based runtime and documented production safeguards |
+| Final-only decimal half-up reference, 80 shared cases | **73 passed, 7 failed** | **68 passed, 12 failed** |
+| Alternative staged-rounding diagnostic, same 80 observations | **66 matched, 14 differed** | **75 matched, 5 differed** |
+| Extended configurable settings capabilities | **43 unsupported skips** | **43 passed, 0 failed** |
+| Existing unchanged engineered fare-service tests | Not applicable | **15 passed, 0 failed** |
+
+Neither reference is an instructor-approved rounding policy, and these counts are **not an overall system quality ranking**. The raw comparative TAP has 248 tests, 185 passes, 20 failures and 43 skips: 19 failed shared leaf assertions plus one failed parent container. The staged diagnostic is not an additional executed assertion suite. See [case results](ai-slop/comparison/recorded/case-results.md), [raw observations](ai-slop/comparison/recorded/results.json), [historical comparative TAP](ai-slop/comparison/recorded/common-and-extended.tap) and [historical service TAP](ai-slop/comparison/recorded/existing-engineered.tap).
+
+The baseline rounds only the final total; TRIKE rounds monetary stages. At 1.751 km with an eligible discount, the declared final-only reference gives PHP 15.00 and staged rounding PHP 15.01. Zero distance is deliberately rejected by the baseline but accepted at the minimum fare by TRIKE; the four baseline zero failures are contract differences. Both use binary floating-point: at 1.003 km both return PHP 15.01 instead of the decimal-reference PHP 15.02. A fixed Number.EPSILON cannot repair every magnitude. At the deliberately extreme 10^306 km, baseline final multiplication overflows to Infinity while TRIKE rejects the nonfinite calculation; both reject Number.MAX_VALUE. Neither establishes a practical maximum route distance. No fare algorithm was changed.
+
+### Matching screenshot pairs
+
+These six historical screenshots were visually reviewed before publication and contain public calculator/place information, without visible credentials or private account data. Desktop captures differ in zoom/scroll state; the baseline desktop image already shows a result. They are evidence illustrations, not matched viewport benchmarks. Map imagery: OpenStreetMap contributors; mapping library: Leaflet. Screenshot amounts are historical estimates, not current authoritative rates.
+
+| View | AI baseline | Engineered TRIKE |
+| --- | --- | --- |
+| Desktop | ![Baseline desktop calculator](public/assets/comparison/01_ai_baseline_desktop.png) | ![Engineered desktop calculator and map](public/assets/comparison/04_engineered_desktop.png) |
+| Mobile | ![Baseline stacked mobile calculator](public/assets/comparison/02_ai_baseline_mobile.png) | ![Engineered mobile calculator and navigation](public/assets/comparison/05_engineered_mobile.png) |
+| Completed calculation workflow | ![Baseline completed manually entered distance calculation](public/assets/comparison/03_ai_baseline_calculation.png) | ![Engineered completed route calculation and fare breakdown](public/assets/comparison/06_engineered_calculation.png) |
+
+The workflow pair compares a manual-distance baseline estimate with the engineered route-derived estimate. These are retrospective baseline/engineered captures, not chronological before-and-after development evidence. The engineered screenshot shows a preview, not a saved payment or completed trip.
+
+### Portable, isolated reproduction
+
+```powershell
+node ai-slop/comparison/run.cjs
+```
+
+The command resolves paths relative to the harness and repository, checks all four original SHA256 hashes before/after, and creates a separate timestamped directory under ai-slop/comparison/runs/. It returns **exit 1** for genuine comparison failures; inspect its TAP and JSON rather than treating nonzero status as a successful quality score. [Integration and reproduction notes](ai-slop/INTEGRATION.md) explain the CommonJS boundary and recorded-source filename change. Original evidence in comparison/recorded/ is never overwritten.
+
+Normal npm test remains independent: runnable comparison files have non-discovered names, and the historical test source is archived with a .txt suffix and unchanged bytes. Only reviewed images and static summaries are served from public/; no runnable baseline, harness or raw logs are public. No database, live providers or dependencies are required by the isolated comparison. Browser accessibility, controlled performance, deployment and real-provider accuracy remain unverified by this harness.
 
 ## 15. AI usage disclosure
 
