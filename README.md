@@ -1,5 +1,20 @@
 # TRIKE | CS-08 Tricycle Fare Tracking System
 
+> **December 11, 2026 verified milestone:** the public system runs at
+> [trike-cs08.onrender.com](https://trike-cs08.onrender.com) on Render with
+> TiDB Cloud Starter and verified TLS. All 11 essential live Postman tests passed;
+> the latest automated suite reported **163 passed, 0 failed, 2 intentionally skipped**.
+> Cloud seeding, the 20-route OSRM migration, sample-role logins and supported
+> CRUD demonstrations succeeded. Counts below are dated baselines, not a fresh
+> database inventory after CRUD activity.
+>
+> Cloud tooling is committed as `40a7173`; the premium homepage and ten-page
+> shared theme are committed as `bcf55e9` and locally approved. Deployment of
+> that latest theme and formal viewport/performance testing are not confirmed.
+> See [safe cloud sample seeding](docs/cloud-sample-data.md) and the
+> [final system review](docs/final-system-review.md) for evidence, guarded operator
+> commands, credential rotation and remaining instructor clarifications.
+
 ## 1. Project title, one-line description and live URL
 
 A responsive web application for estimating tricycle fares from road-route distances, viewing interactive maps, and tracking saved fare calculations. Built with Node.js, Express.js, MySQL, and vanilla JavaScript.
@@ -13,12 +28,12 @@ A responsive web application for estimating tricycle fares from road-route dista
 | School | Pangasinan State University |
 | Instructor | Carl Gustaf Patrik B. Ferrer |
 | Repository | [cs08-tricycle-fare-tracking](https://github.com/JakeBernal/cs08-tricycle-fare-tracking) |
-| Development status | Local implementation and security review completed; final live regression and cloud deployment pending |
-| Latest test evidence | December 10, 2026 CORS verification: 143 tests, 141 passed, 0 failed, 2 intentionally skipped. Historical 136-test integration-run output remains in docs/comparison-integration-tests.txt; prior output retained in docs/test-results.txt |
+| Development status | Render/TiDB deployment and essential live checks passed; latest premium theme committed and locally approved, deployment unconfirmed |
+| Latest test evidence | December 11, 2026: 165 tests, 163 passed, 0 failed, 2 intentionally skipped. Earlier outputs in docs/comparison-integration-tests.txt and docs/test-results.txt remain historical evidence |
 
 > **Academic demonstration only.** Fare rules are administrator-configurable DEMO settings. They are not official LGU or LTFRB fare matrices. Road routes and travel durations are estimates, not certified tricycle routes. TRIKE does not track live vehicles, process payments, or verify discount eligibility.
 
-**Public live URL: pending.** No cloud deployment exists in this documentation. Local review URL: http://localhost:3003/. Official task title: CS-08 Tricycle Fare Calculator and Route Information API. Existing working title, CS-08 Tricycle Fare Tracking System, is retained.
+**Public live URL:** [https://trike-cs08.onrender.com](https://trike-cs08.onrender.com). Local review URL: http://localhost:3003/. Official task title: CS-08 Tricycle Fare Calculator and Route Information API. Existing working title, CS-08 Tricycle Fare Tracking System, is retained.
 
 ### Academic compliance status and remaining gaps
 
@@ -26,9 +41,9 @@ A responsive web application for estimating tricycle fares from road-route dista
 - Instructor confirmation is needed for MySQL/custom CSS instead of SQLite/Tailwind, node:test instead of the PIM/PSM document's Jest/Supertest listing if binding, and the secure start-command flag if literal script compliance is mandatory.
 - Separately packaged third-party middleware is now mounted: cors enforces explicit API browser-response grants, empty by default (section 6). CommonJS awareness is documented; no working CommonJS subsystem is claimed. The local database authentication helper uses node:path for absolute key paths.
 - A retrospective AI Slop comparison is documented in section 14, with original-source hashes, the operator-supplied prompt, screenshots and reproducible offline results. Neither its rounding references nor conclusions constitute instructor approval.
-- Cloud deployment/live URL, hosted HTTPS/proxy/MySQL verification, fictional production sample data and secure private panel credential handover remain pending. Local account counts do not prove fictional identities or production readiness.
-- Full black-box endpoint coverage, exhaustive callback/health-Promise branch tests, tool-specific API-client evidence if required, real isolated database concurrency/write integration, and final browser/mobile/screen-reader evidence remain incomplete. Two write-based suites stay intentionally skipped.
-- Final individual contribution attribution needs team confirmation. All screenshots must be reviewed for private or personal data before public release. Updated architecture and database authentication screenshots are available, while public deployment and production verification remain pending.
+- Render deployment, TiDB verified TLS, 40 dedicated fictional cloud accounts, encrypted presentation credential retrieval and sample-role logins are verified. Outstanding credential rotation, broader authorization verification and the fare-settings record-count interpretation remain open; these milestones do not establish complete production hardening or instructor acceptance.
+- Full black-box endpoint coverage beyond the 11 essential Postman checks, exhaustive callback/health-Promise branch tests, real isolated database concurrency/write integration, and formal latest-theme browser/mobile/screen-reader evidence remain incomplete. Two write-based suites stay intentionally skipped.
+- Final individual contribution attribution needs team confirmation. Existing screenshots retain their historical context; review any unpublished evidence for credentials, tokens or personal data before public release. Latest-theme deployment, formal viewport/performance testing and a complete live authorization matrix remain unverified.
 
 ## 2. Problem statement, objectives and intended users
 
@@ -114,6 +129,33 @@ Express serves the frontend from `public/`. Use the actual HTML paths below.
 | Fare Rates | `/fare-rates.html` | Current active DEMO fare rules |
 | Architecture | `/architecture.html` | Application components and data flow |
 
+### Premium homepage and shared visual theme
+
+Commit `bcf55e9` adds an immersive Lingayen hero, authentication-aware feature
+links and a three-step journey section. `public/css/home.css` preserves the
+approved homepage; `public/css/theme.css` supplies a shared decorative background
+and page-specific intensity across the other existing pages. Forms, records,
+administrative panels and dialogs retain solid surfaces; decorative layers stay
+behind content and cannot intercept pointer events. The TRIKE logo, navigation,
+functionality, academic DEMO disclaimer and contributor credits are preserved.
+
+Original assets remain intact in `public/images/home/`: `hero-premium-bg.png`,
+`hero-lingayen-bg.png` and transparent `hero-tricycle.png`. Responsive WebP
+variants are local. The premium background variants are 768 px / 35,264 bytes,
+1200 px / 67,106 bytes and 1600 px / 98,158 bytes; the 1.79 MB original PNG is
+not the default delivered background. The homepage uses a responsive picture;
+other pages select one CSS background variant for the viewport, avoiding a second
+large hero scene on the homepage. CSS-only entrances and hover transitions use
+short transform/opacity effects and respect `prefers-reduced-motion`; there are
+no animation libraries, continuous background animations or new dependencies.
+
+The operator approved the local visual design. The public mobile workflow passed
+before this final redesign; that evidence does not verify the latest theme.
+Browser automation reported its access host unavailable during theme work.
+Formal checks at 360, 390, 768, 1024, 1440 and 1920 px, screen-reader review,
+measured performance and animation smoothness remain pending. No latest-theme
+deployment is claimed. Existing UI screenshots below show earlier designs.
+
 ### Screenshot evidence
 
 | Evidence | Screenshot |
@@ -125,7 +167,7 @@ Express serves the frontend from `public/`. Use the actual HTML paths below.
 | Autocomplete route | [Route calculation](docs/screenshots/frontend/47_autocomplete_route_calculation.png) |
 | Mobile calculator | [Mobile calculator](docs/screenshots/frontend/48_autocomplete_mobile.png) |
 | Mobile map | [Mobile map](docs/screenshots/frontend/49_autocomplete_mobile_map.png) |
-| Latest automated tests | [Test results](docs/screenshots/frontend/50_autocomplete_test_results.png) |
+| Historical autocomplete tests | [Test results](docs/screenshots/frontend/50_autocomplete_test_results.png) |
 
 ### Screenshots
 
@@ -151,7 +193,6 @@ Express serves the frontend from `public/`. Use the actual HTML paths below.
 | Security tests | [Test results](docs/screenshots/frontend/40_security_tests.png) |
 | Dependency audit | [Audit result](docs/screenshots/frontend/41_dependency_audit.png) |
 | Server health | [Health check](docs/screenshots/frontend/42_final_health_check.png) |
-| Server health | [Health check](docs/screenshots/frontend/42_final_health_check.png) |
 | Architecture light mode | [Light mode](docs/screenshots/frontend/52_architecture_light_mode.png) |
 | Architecture dark mode | [Dark mode](docs/screenshots/frontend/53_architecture_dark_mode.png) |
 | Architecture mobile | [Mobile layout](docs/screenshots/frontend/54_architecture_mobile.png) |
@@ -163,7 +204,11 @@ Express serves the frontend from `public/`. Use the actual HTML paths below.
 | Comparative test results | [Test results](docs/screenshots/frontend/60_ai_slop_comparison_test_results.png) |
 | Standalone comparison | [Documentation](docs/screenshots/frontend/61_ai_slop_comparison_standalone.png) |
 
-Review screenshots for sensitive values or personal data before making them public.
+Screenshot references are historical evidence, not proof of the current theme or
+current database totals. New cloud/login/Postman screenshots are not embedded or
+linked here without a completed private-data review. Do not publish images
+containing passwords, JWTs, database credentials, keys or personal information.
+No additional optional screenshots are required to complete this documentation.
 
 Database audit: [51_database_compliance_audit.png](docs/screenshots/frontend/51_database_compliance_audit.png). Earlier screenshots preserve their original local verification state; the architecture screenshot predates this enhancement.
 
@@ -434,10 +479,11 @@ git clone https://github.com/JakeBernal/cs08-tricycle-fare-tracking.git
 cd cs08-tricycle-fare-tracking
 ```
 
-During review, the complete frontend/security implementation is on `feat/responsive-frontend`. If that branch has not yet been merged, switch to it before installing/running the complete application:
+The final cloud and premium-theme milestones are on `feat/cloud-sample-data`.
+For this review checkout, use:
 
 ```powershell
-git switch feat/responsive-frontend
+git switch feat/cloud-sample-data
 ```
 
 Install dependencies and create the local configuration if it does not already exist:
@@ -556,7 +602,28 @@ The diagram represents logical relationships verified against [`src/db/schema.sq
 The schema includes unique user emails, enumerated roles and discount categories, nonnegative fare/distance checks, discount percentage bounds (0–100), and coordinate bounds. It stores route geometry in a nullable JSON column. It does not explicitly declare `ENGINE=InnoDB` or enforce a unique active settings row; verify actual table engines and constraints before hosting. Active-settings consistency is checked by the application. Do not change or delete existing database records to verify this documentation.
 
 
-### Latest local database audit (supplied evidence, December 10, 2026)
+### Verified cloud baseline and later activity (December 11, 2026)
+
+The original seed inserted 40 dedicated fictional users, 20 routes, 20 fares and
+20 logs (100 records). Its verified post-seed baseline was **21 administrators,
+22 passengers, 23 routes, 23 fares, 34 activity logs and one fare setting**.
+All 43 baseline users had bcrypt-formatted hashes. Sample administrator/passenger
+logins and encrypted presentation credential retrieval passed.
+
+The subsequent guarded migration updated the 20 sample routes using five captured
+OSRM routes across regular/student/senior/PWD categories, recalculated 20 fares
+against their historical settings versions and inserted 20 migration audit logs.
+Original API routes, IDs, accounts and passwords were preserved; the migrated
+stored route map passed. Repeated migration and seeder dry-runs planned zero changes.
+
+Later CRUD registration, fare save/delete, login and settings demonstrations may
+have changed totals. The per-kilometer additional rate was changed from PHP 5 to
+PHP 6 and its calculation verified; PHP 5 was restored under **active settings
+version 30002**. Exactly one active setting is retained with legitimate historical
+versions. Neither current table totals nor 20 fare-setting rows are claimed here;
+the high version ID is not a row count. See the [final review](docs/final-system-review.md).
+
+### Historical local database audit (supplied evidence, December 10, 2026)
 
 | Item | Local audit value |
 | --- | --- |
@@ -571,9 +638,14 @@ The schema includes unique user emails, enumerated roles and discount categories
 | Activity logs | 38 records |
 | Storage engine | All five tables InnoDB |
 
-[Database audit screenshot](docs/screenshots/frontend/51_database_compliance_audit.png) exists and is counted in the 63-file inventory. These are supplied local audit counts, not new queries from this task, production counts or proof that every account is fictional. The local engine state is verified by the supplied audit even though the schema does not explicitly declare ENGINE. Verify the eventual host independently.
+[Database audit screenshot](docs/screenshots/frontend/51_database_compliance_audit.png) exists and is counted in the historical 63-file inventory. These are supplied local audit counts, not new queries from this task, production counts or proof that every account is fictional. The local engine state was verified by that audit even though the schema does not explicitly declare ENGINE; cloud TLS/schema checks belong to the separate cloud workflow.
 
-Preserve Fare #21, all existing records and historical settings. Never reset, re-seed, migrate or rewrite this database to create compliance evidence. The seed command is available only for separately authorized isolated development setup, not this database. **Secure private panel credential handover and production sample-data provisioning are pending.** No reusable demo/admin password is published; local totals do not establish production sample-data or credential compliance.
+Preserve Fare #21, all existing local records and historical settings. Never reset,
+re-seed, migrate or rewrite that database to create compliance evidence. The
+development seed remains restricted to separately authorized isolated setup.
+Cloud provisioning and private credential retrieval have succeeded through the
+separate guarded tools; no reusable demo/admin password is published. Credential
+rotation and instructor clarification of configuration-table counts remain open.
 
 ## 12. Testing
 
@@ -596,10 +668,20 @@ Prior local evidence (December 9, 2026; retained, not a new dependency audit):
 
 The two skipped tests are opt-in, write-based fare REST integration and transaction rollback suites. Use a separately approved isolated test database before enabling them. The security tests simulate database locking, rollback and provider failures; they are not evidence of real hosted concurrency, load or TLS testing.
 
-Manual local evidence includes authentication, map rendering, route calculation, fare saving and deletion, fare-setting updates/restoration, and historical fare preservation. The final post-security browser regression and deployment checks remain to be completed and recorded.
+Manual local and operator-supplied live evidence includes authentication, stored
+map rendering, calculation, fare saving/reading/deletion, settings updates and
+restoration, and historical fare preservation. The public mobile workflow passed
+before the final redesign. Latest-theme viewport/performance tests and expanded
+authorization checks remain pending; see the final review for their exact scope.
 
 
 ### Captured current test result and coverage assessment
+
+Latest December 11 result: **165 tests, 163 passed, 0 failed, 2 intentionally
+skipped**. The site-wide theme focused frontend regression reported **47 passed**;
+`git diff --check` passed. These runs used offline doubles/fixtures, not live
+database writes. This documentation-only finalization does not rerun the suite.
+Separately, **11/11 essential live Postman tests passed**, as reported by the operator.
 
 The prior npm test run after the trusted local RSA authentication fix remains in [docs/test-results.txt](docs/test-results.txt): **136 tests, 134 passed, 0 failed, 2 intentionally skipped** on December 10, 2026. The [12 offline authentication tests](tests/databaseAuthentication.test.js) use temporary generated keys, configuration-only subprocesses and simulated read failures; they do not connect to MySQL. Earlier counts below/above remain historical evidence.
 
@@ -611,32 +693,46 @@ After comparison integration, the regular npm test suite ran once: **136 tests, 
 | Resolved/rejected Promises | [nominatimService.test.js](tests/nominatimService.test.js), [osrmService.test.js](tests/osrmService.test.js), [phase2Frontend.test.js](tests/phase2Frontend.test.js): success, timeout, rejection and queue recovery | Health-check Promise and fs callback branches are working code but not exhaustively isolated tests. |
 | HTTP statuses and JSON | [securityDeployment.test.js](tests/securityDeployment.test.js): ephemeral loopback Express checks, 200/400/401/403/404 and response assertions | Not a complete black-box HTTP contract suite for every endpoint; other tests use controller/SQL doubles. |
 | Mocked external services | Provider fetchFn fixtures for empty/malformed/no-route/network/timeout outcomes; local loader success/failure | No live-provider or availability certification. |
-| Offline reliability | Simulated DB locks/rollback, bounded queues/cache, local directory keyboard/selection cases | Real MySQL concurrency, cloud TLS/proxy/load and screen-reader/mobile visual checks remain manual. |
+| Offline reliability | Simulated DB locks/rollback, bounded queues/cache, local directory keyboard/selection cases | Real database concurrency/load, exhaustive proxy checks and latest-theme screen-reader/viewport testing remain manual; separate operator evidence verifies cloud TLS. |
 | Write integration | fareApi.integration.test.js and fareRollback.integration.test.js intentionally opt-in and skipped | Require separately approved Member 2 isolated DB; never enable on the current database. |
 
-No Postman, Thunder Client or REST Client session is claimed from this test suite. Tool-specific endpoint evidence remains pending if required. Existing manual UI screenshots are preserved. No new tests or implementation examples were manufactured for the syllabus.
+The automated suite itself is not Postman evidence. The separate operator-run
+11/11 essential production Postman checks provide that live evidence; they do not
+constitute exhaustive endpoint or authorization coverage. Existing manual UI
+screenshots are preserved. No new tests were manufactured for this documentation.
 
 ## 13. Deployment
 
-No public cloud deployment is claimed as of December 10, 2026. The proposed deployment is one Node.js/Express process serving the frontend and API over an HTTPS hosting edge, connected to hosted MySQL.
+The system is deployed on Render at [https://trike-cs08.onrender.com](https://trike-cs08.onrender.com)
+with TiDB Cloud Starter and verified database TLS. The custom Node.js/Express REST
+API serves the frontend and API from the same origin and integrates Nominatim/OSRM.
+Essential live Postman checks, sample-role logins, migrated route-map rendering
+and supported CRUD demonstrations passed. Commit `bcf55e9` contains the latest
+locally approved premium theme; its deployment has not been confirmed.
 
-Before deployment:
+Operating safeguards and separately approved future deployments:
 
-- Select a suitable host and database, confirm costs and provider terms, and use one nonoverlapping application process/replica. Disable autoscaling and overlapping rollouts until shared state is implemented.
-- Provision a fresh database with the verified schema and initial fare configuration. Do not import development users or run the public demo seed in production.
-- Create a secure administrator through an authorized procedure, review all enabled accounts, rotate exposed development credentials and create fresh production credentials. Set the production acknowledgements only after actual review.
+- Retain the existing host/database, review costs/provider terms, and use one nonoverlapping application process/replica. Disable autoscaling and overlapping rollouts until shared state is implemented.
+- Preserve the existing cloud schema, records and active settings. Do not reprovision or run the development seed against production; dedicated cloud tools require their explicit guards and confirmation.
+- Rotate the restricted TiDB application password, previously exposed administrator password and JWT signing secret through the private operator procedure in the final review. Rotation is outstanding, not completed by sample provisioning or a bcrypt format audit.
 - Configure `NODE_ENV=production`, the host's `PORT`, `DEPLOYMENT_MODE=single-process`, verified database TLS when applicable, and appropriate proxy settings. Never disable certificate validation to bypass errors.
 - Start using `npm start`, which supports injected environment variables without requiring a physical `.env` file.
 - Verify HTTPS, proxy behavior, client IP handling, database connectivity, access control, logging, backups and live calculator/history behavior on the intended host.
 
-Read the full [security-deployment review](docs/security-deployment-review.md) before opening public access.
+Retain the [security-deployment review](docs/security-deployment-review.md) as
+historical technical guidance and use the [final review](docs/final-system-review.md)
+for current evidence and remaining actions.
 
 Nominatim and OSRM requests are explicit, backend-mediated, paced and cached. Public routing services have no guaranteed production availability and may reject traffic. The local queues, rate limits, cooldowns and duplicate guard reset on process restart and are not shared across replicas. Use provider-approved alternatives for broader use, and verify applicable policies for the configured URLs before deployment.
 
 Provider references: [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/), [OSRM API policy](https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy), [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Map data attribution: OpenStreetMap contributors; Leaflet renders the interactive maps.
 
 
-Public URL, final hosted regression, credential handover, fictional production sample data and instructor acceptance of technology/script differences remain pending. Required prestart changes npm start behavior; review section 9 before configuring a host.
+Remaining work: credential rotation, complete live ownership/role/invalid-input
+verification beyond the essential checks, formal latest-theme viewport/performance
+testing, separately authorized theme deployment, and instructor acceptance of
+technology/script differences and the fare-settings count interpretation.
+Required prestart changes npm start behavior; review section 9 before host changes.
 
 ## 14. AI Slop vs. engineered comparison
 
@@ -716,6 +812,9 @@ The table distinguishes original team responsibility assignments from recorded i
 - [Frontend development branch](https://github.com/JakeBernal/cs08-tricycle-fare-tracking/tree/feat/responsive-frontend)
 
 Frontend milestones: `aba3546` responsive UI/authentication; `f2a85ad` map and fare calculator; `fd88167` passenger/admin interfaces; `c139eae` public informational pages; `8147c00` security and deployment readiness.
+
+Final milestones: `40a7173` secure cloud sample seeder and verified OSRM route
+migration; `bcf55e9` premium animated homepage and site-wide TRIKE theme.
 
 ---
 
