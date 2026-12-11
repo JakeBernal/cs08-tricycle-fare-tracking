@@ -1,0 +1,176 @@
+/* CS-08 | ELEC 3 - Node.js | JesseZero2 | December 11, 2026
+   Shared premium theme. The approved homepage keeps its own scene and styles. */
+:root {
+  --trike-scene-image: url('/images/home/hero-premium-bg-768.webp');
+  --trike-panel-radius: 18px;
+  --trike-panel-shadow: 0 10px 30px #50356d0d;
+}
+
+/* One decorative viewport layer, never above content or Leaflet controls.
+   A fixed element avoids background-attachment: fixed on mobile browsers. */
+:where(body:not([data-page="home"])) {
+  --trike-scene-opacity: .28;
+  --trike-scene-position: right center;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f2edfc, #faf5f9 55%, #fceaf3);
+}
+
+body:not([data-page="home"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(105deg, #faf5f9e6, #f8f0fb66 55%, #fff0f466),
+    var(--trike-scene-image);
+  background-size: cover;
+  background-position: center, var(--trike-scene-position);
+  background-repeat: no-repeat;
+  opacity: var(--trike-scene-opacity);
+}
+
+/* Public storytelling is more expressive; data-heavy pages remain restrained. */
+body[data-page="about"] { --trike-scene-opacity: .58; --trike-scene-position: right top; }
+body[data-page="login"], body[data-page="register"] { --trike-scene-opacity: .62; }
+body[data-page="dashboard"] { --trike-scene-opacity: .32; }
+body[data-page="calculator"] { --trike-scene-opacity: .22; }
+body[data-page="history"] { --trike-scene-opacity: .20; }
+body[data-page="admin"] { --trike-scene-opacity: .16; }
+body[data-page="fare-rates"] { --trike-scene-opacity: .34; }
+body[data-page="architecture"] { --trike-scene-opacity: .12; }
+
+/* Low-specificity rules allow the architecture light/dark palette to prevail.
+   Surfaces stay opaque: no parent opacity, backdrop blur or map overlays. */
+:where(body:not([data-page="home"])) :is(.passenger-card, .calculator-card, .auth-card, .stat-card) {
+  border-color: #dfd3e7;
+  border-radius: var(--trike-panel-radius);
+  background: linear-gradient(145deg, #fff 72%, #faf6ff);
+  box-shadow: var(--trike-panel-shadow);
+}
+
+:where(body:not([data-page="home"])) .panel-title {
+  background: linear-gradient(110deg, var(--purple), #674477);
+}
+
+:where(body:not([data-page="home"])) .section-heading h1 {
+  font-size: clamp(28px, 2.6vw, 36px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+:where(body:not([data-page="home"])) .site-footer {
+  background: var(--arch-card, #faf5f9);
+  border-color: var(--arch-border, #dfd3e7);
+}
+
+.auth-page .auth-story {
+  background: linear-gradient(145deg, #f0e7fa, #f9eaf3);
+  border: 1px solid #e2d5eb;
+  box-shadow: var(--trike-panel-shadow);
+}
+
+.auth-page .auth-card { border-top: 3px solid var(--pink); }
+
+:where(body[data-page="about"]) .passenger-card {
+  border-top: 3px solid #d6bedf;
+}
+
+:where(body[data-page="dashboard"]) .stat-card {
+  border-top: 3px solid #bda0d2;
+  background: linear-gradient(135deg, #fff 60%, #f3eafb);
+}
+
+:where(body[data-page="dashboard"]) .profile-avatar {
+  background: linear-gradient(135deg, #eee4f8, #f8dfec);
+  border: 1px solid #dfcce6;
+}
+
+:where(body[data-page="admin"]) :is(.passenger-card, .stat-card) {
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 20px #1b326408;
+}
+
+:where(body:not([data-page="home"])) .records-table { background: #fff; }
+:where(body:not([data-page="home"])) .records-table th { background: #eee6f5; }
+
+/* Retain solid, legible controls and dialogs over the decorative scene. */
+:where(body:not([data-page="home"])) :is(#delete-dialog, .settings-dialog) {
+  background: #fff;
+  border-color: #cdbbd8;
+}
+
+:where(body:not([data-page="home"])) .button:disabled {
+  opacity: 1;
+  color: #646077;
+  background: #eee7f0;
+  border-color: #c8bed1;
+  transform: none;
+}
+
+:where(body:not([data-page="home"])) .button {
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+/* Only static heading copy enters. Forms, maps, records and dialogs never move. */
+@keyframes trike-heading-enter {
+  from { opacity: .75; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:where(body:not([data-page="home"])) .section-heading > div {
+  animation: trike-heading-enter 320ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(body[data-page="about"]) .info-grid .passenger-card {
+    transition: transform 180ms ease;
+  }
+  :where(body[data-page="about"]) .info-grid .passenger-card:hover {
+    transform: translateY(-2px);
+  }
+  :where(body[data-page="dashboard"]) .profile-avatar svg {
+    transition: transform 180ms ease;
+  }
+  :where(body[data-page="dashboard"]) .profile-avatar:hover svg {
+    transform: scale(1.04);
+  }
+}
+
+/* Only the winning CSS image variable is used; the homepage uses its picture. */
+@media (min-width: 801px) {
+  :root { --trike-scene-image: url('/images/home/hero-premium-bg-1200.webp'); }
+}
+@media (min-width: 1281px) {
+  :root { --trike-scene-image: url('/images/home/hero-premium-bg-1600.webp'); }
+}
+
+@media (max-width: 800px) {
+  body:not([data-page="home"])::before {
+    /* Keep the landmark and vehicle together, instead of cropping a wide image
+       to a portrait viewport. The gradient still covers the entire viewport. */
+    height: 100vh;
+    height: 100lvh;
+    background-size: 100% 100%, auto clamp(260px, 42vh, 340px);
+    background-position: center, right bottom;
+  }
+}
+
+@media (hover: none) {
+  :where(body:not([data-page="home"])) .button:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(body:not([data-page="home"])) .section-heading > div { animation: none; }
+  :where(body:not([data-page="home"])) :is(.button, .info-grid .passenger-card, .profile-avatar svg) {
+    transition: none;
+  }
+  :where(body[data-page="about"]) .info-grid .passenger-card:hover,
+  :where(body[data-page="dashboard"]) .profile-avatar:hover svg,
+  :where(body:not([data-page="home"])) .button:hover {
+    transform: none;
+  }
+}
