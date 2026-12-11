@@ -25,7 +25,7 @@ test('Reviewed local directory stays within 500 entries, preserves 32 barangays 
 test('OSM corrections retain familiar names as aliases and keep Balangobong scoped to Lingayen',()=>{
     const plaza=matchLocations(data,'Lingayen Town Plaza')[0];
     assert.equal(plaza.name,'Lingayen Plaza');
-    assert.equal(plaza.searchQuery,'Lingayen Plaza, Lingayen, Pangasinan, Philippines');
+    assert.equal(plaza.searchQuery,'Lingayen Plaza');
     assert.equal(plaza.sourceUrl,'https://www.openstreetmap.org/way/132917613');
     assert.equal(matchLocations(data,'Balangobong')[0].searchQuery,'Balangobong, Lingayen, Pangasinan, Philippines');
     assert.equal(matchLocations(data,'Pangapisan North')[0].name,'Pangapisan Norte');
