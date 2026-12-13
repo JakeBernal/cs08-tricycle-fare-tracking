@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "name": "eligibility_foundation",
+  "credit": "CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026",
+  "tables": [
+    {
+      "name": "eligibility_reviewers",
+      "columns": {
+        "user_id": { "type": "INT UNSIGNED", "nullable": false },
+        "granted_by": { "type": "INT UNSIGNED", "nullable": false },
+        "granted_at": { "type": "DATETIME(3)", "nullable": false },
+        "revoked_at": { "type": "DATETIME(3)" }
+      },
+      "primary": ["user_id"],
+      "foreignKeys": [
+        { "columns": ["user_id"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["granted_by"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" }
+      ]
+    },
+    {
+      "name": "eligibility_applications",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "user_id": { "type": "INT UNSIGNED", "nullable": false },
+        "category": { "type": "ENUM('student','senior','pwd')", "nullable": false },
+        "status": { "type": "ENUM('draft','submitted','approved','rejected','withdrawn','revoked','superseded')", "nullable": false, "default": "draft" },
+        "revision": { "type": "INT UNSIGNED", "nullable": false, "default": 1 },
+        "attempt_number": { "type": "INT UNSIGNED", "nullable": false },
+        "previous_application_id": { "type": "INT UNSIGNED" },
+        "reviewed_by": { "type": "INT UNSIGNED" },
+        "decision_reason": { "type": "VARCHAR(500)" },
+        "valid_from": { "type": "DATETIME(3)" },
+        "valid_until": { "type": "DATETIME(3)" },
+        "enrollment_ends_at": { "type": "DATETIME(3)" },
+        "created_at": { "type": "DATETIME(3)", "nullable": false },
+        "submitted_at": { "type": "DATETIME(3)" },
+        "decided_at": { "type": "DATETIME(3)" },
+        "approved_user_id": { "type": "INT UNSIGNED", "generated": "CASE WHEN status = 'approved' THEN user_id ELSE NULL END" }
+      },
+      "primary": ["id"],
+      "unique": [["id","user_id"], ["user_id","attempt_number"], ["approved_user_id"]],
+      "indexes": [["status","created_at"]],
+      "foreignKeys": [
+        { "columns": ["user_id"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["reviewed_by"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["previous_application_id","user_id"], "table": "eligibility_applications", "references": ["id","user_id"], "onDelete": "RESTRICT" }
+      ],
+      "checks": ["revision > 0", "attempt_number > 0", "valid_until IS NULL OR valid_from IS NULL OR valid_until > valid_from", "status <> 'approved' OR (reviewed_by IS NOT NULL AND reviewed_by <> user_id AND valid_from IS NOT NULL AND valid_until IS NOT NULL)"]
+    },
+    {
+      "name": "passenger_eligibility",
+      "columns": {
+        "user_id": { "type": "INT UNSIGNED", "nullable": false },
+        "declared_category": { "type": "ENUM('regular','student','senior','pwd')", "nullable": false, "default": "regular" },
+        "current_application_id": { "type": "INT UNSIGNED" },
+        "active_application_id": { "type": "INT UNSIGNED" },
+        "revision": { "type": "INT UNSIGNED", "nullable": false, "default": 1 }
+      },
+      "primary": ["user_id"],
+      "foreignKeys": [
+        { "columns": ["user_id"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["current_application_id","user_id"], "table": "eligibility_applications", "references": ["id","user_id"], "onDelete": "RESTRICT" },
+        { "columns": ["active_application_id","user_id"], "table": "eligibility_applications", "references": ["id","user_id"], "onDelete": "RESTRICT" }
+      ],
+      "checks": ["revision > 0"]
+    },
+    {
+      "name": "eligibility_documents",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "application_id": { "type": "INT UNSIGNED", "nullable": false },
+        "user_id": { "type": "INT UNSIGNED", "nullable": false },
+        "storage_key": { "type": "CHAR(64)", "nullable": false },
+        "mime_type": { "type": "ENUM('image/jpeg','image/png')", "nullable": false },
+        "byte_size": { "type": "INT UNSIGNED", "nullable": false },
+        "width": { "type": "INT UNSIGNED", "nullable": false },
+        "height": { "type": "INT UNSIGNED", "nullable": false },
+        "sha256": { "type": "CHAR(64)", "nullable": false },
+        "validation_status": { "type": "ENUM('ready','quarantined','purged')", "nullable": false, "default": "quarantined" },
+        "expires_at": { "type": "DATETIME(3)" },
+        "created_at": { "type": "DATETIME(3)", "nullable": false },
+        "purged_at": { "type": "DATETIME(3)" }
+      },
+      "primary": ["id"], "unique": [["storage_key"]], "indexes": [["application_id","id"]],
+      "foreignKeys": [{ "columns": ["application_id","user_id"], "table": "eligibility_applications", "references": ["id","user_id"], "onDelete": "RESTRICT" }],
+      "checks": ["byte_size > 0", "width > 0", "height > 0"]
+    },
+    {
+      "name": "eligibility_events",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "application_id": { "type": "INT UNSIGNED", "nullable": false },
+        "actor_id": { "type": "INT UNSIGNED", "nullable": false },
+        "event_type": { "type": "ENUM('created','submitted','approved','rejected','withdrawn','revoked','superseded','document_added','document_read')", "nullable": false },
+        "from_status": { "type": "VARCHAR(20)" },
+        "to_status": { "type": "VARCHAR(20)" },
+        "reason": { "type": "VARCHAR(500)" },
+        "document_id": { "type": "INT UNSIGNED" },
+        "created_at": { "type": "DATETIME(3)", "nullable": false }
+      },
+      "primary": ["id"], "indexes": [["application_id","id"]],
+      "foreignKeys": [
+        { "columns": ["application_id"], "table": "eligibility_applications", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["actor_id"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["document_id"], "table": "eligibility_documents", "references": ["id"], "onDelete": "RESTRICT" }
+      ]
+    }
+  ]
+}

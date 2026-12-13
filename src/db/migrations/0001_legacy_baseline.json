@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "name": "legacy_baseline",
+  "credit": "CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026; preserves Member 1 schema",
+  "tables": [
+    {
+      "name": "users",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "name": { "type": "VARCHAR(100)", "nullable": false },
+        "email": { "type": "VARCHAR(150)", "nullable": false },
+        "password_hash": { "type": "VARCHAR(255)", "nullable": false },
+        "role": { "type": "ENUM('passenger','admin')", "nullable": false, "default": "passenger" },
+        "created_at": { "type": "TIMESTAMP", "default": "CURRENT_TIMESTAMP" },
+        "updated_at": { "type": "TIMESTAMP", "default": "CURRENT_TIMESTAMP", "onUpdate": true }
+      },
+      "primary": ["id"], "unique": [["email"]]
+    },
+    {
+      "name": "fare_settings",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "base_fare": { "type": "DECIMAL(10,2)", "nullable": false },
+        "included_km": { "type": "DECIMAL(8,3)", "nullable": false },
+        "rate_per_km": { "type": "DECIMAL(10,2)", "nullable": false },
+        "minimum_fare": { "type": "DECIMAL(10,2)", "nullable": false },
+        "student_discount": { "type": "DECIMAL(5,2)", "nullable": false, "default": 0 },
+        "senior_discount": { "type": "DECIMAL(5,2)", "nullable": false, "default": 0 },
+        "pwd_discount": { "type": "DECIMAL(5,2)", "nullable": false, "default": 0 },
+        "is_active": { "type": "BOOLEAN", "nullable": false, "default": 1 },
+        "updated_by": { "type": "INT UNSIGNED" },
+        "created_at": { "type": "TIMESTAMP", "default": "CURRENT_TIMESTAMP" },
+        "updated_at": { "type": "TIMESTAMP", "default": "CURRENT_TIMESTAMP", "onUpdate": true }
+      },
+      "primary": ["id"],
+      "foreignKeys": [{ "columns": ["updated_by"], "table": "users", "references": ["id"], "onDelete": "SET NULL" }],
+      "checks": ["base_fare >= 0", "included_km >= 0", "rate_per_km >= 0", "minimum_fare >= 0", "student_discount BETWEEN 0 AND 100", "senior_discount BETWEEN 0 AND 100", "pwd_discount BETWEEN 0 AND 100"]
+    },
+    {
+      "name": "route_history",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "user_id": { "type": "INT UNSIGNED", "nullable": false },
+        "origin_name": { "type": "VARCHAR(255)", "nullable": false },
+        "destination_name": { "type": "VARCHAR(255)", "nullable": false },
+        "origin_lat": { "type": "DECIMAL(10,7)", "nullable": false },
+        "origin_lon": { "type": "DECIMAL(10,7)", "nullable": false },
+        "destination_lat": { "type": "DECIMAL(10,7)", "nullable": false },
+        "destination_lon": { "type": "DECIMAL(10,7)", "nullable": false },
+        "distance_km": { "type": "DECIMAL(10,3)", "nullable": false },
+        "duration_seconds": { "type": "INT UNSIGNED", "default": 0 },
+        "route_geometry": { "type": "JSON" },
+        "created_at": { "type": "TIMESTAMP", "default": "CURRENT_TIMESTAMP" }
+      },
+      "primary": ["id"],
+      "foreignKeys": [{ "columns": ["user_id"], "table": "users", "references": ["id"], "onDelete": "CASCADE" }],
+      "checks": ["distance_km >= 0", "origin_lat BETWEEN -90 AND 90", "destination_lat BETWEEN -90 AND 90", "origin_lon BETWEEN -180 AND 180", "destination_lon BETWEEN -180 AND 180"]
+    },
+    {
+      "name": "fare_calculations",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "user_id": { "type": "INT UNSIGNED", "nullable": false },
+        "route_id": { "type": "INT UNSIGNED", "nullable": false },
+        "fare_setting_id": { "type": "INT UNSIGNED", "nullable": false },
+        "discount_type": { "type": "ENUM('none','student','senior','pwd')", "nullable": false, "default": "none" },
+        "base_fare": { "type": "DECIMAL(10,2)", "nullable": false },
+        "additional_charge": { "type": "DECIMAL(10,2)", "nullable": false, "default": 0 },
+        "subtotal": { "type": "DECIMAL(10,2)", "nullable": false },
+        "discount_amount": { "type": "DECIMAL(10,2)", "nullable": false, "default": 0 },
+        "minimum_fare_applied": { "type": "BOOLEAN", "nullable": false, "default": 0 },
+        "total_fare": { "type": "DECIMAL(10,2)", "nullable": false },
+        "created_at": { "type": "TIMESTAMP", "default": "CURRENT_TIMESTAMP" }
+      },
+      "primary": ["id"],
+      "foreignKeys": [
+        { "columns": ["user_id"], "table": "users", "references": ["id"], "onDelete": "CASCADE" },
+        { "columns": ["route_id"], "table": "route_history", "references": ["id"], "onDelete": "CASCADE" },
+        { "columns": ["fare_setting_id"], "table": "fare_settings", "references": ["id"], "onDelete": "RESTRICT" }
+      ],
+      "checks": ["base_fare >= 0", "additional_charge >= 0", "subtotal >= 0", "discount_amount >= 0", "total_fare >= 0"]
+    },
+    {
+      "name": "activity_logs",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "user_id": { "type": "INT UNSIGNED" },
+        "action": { "type": "VARCHAR(100)", "nullable": false },
+        "description": { "type": "TEXT", "nullable": false },
+        "created_at": { "type": "TIMESTAMP", "default": "CURRENT_TIMESTAMP" }
+      },
+      "primary": ["id"],
+      "foreignKeys": [{ "columns": ["user_id"], "table": "users", "references": ["id"], "onDelete": "SET NULL" }]
+    }
+  ]
+}

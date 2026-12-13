@@ -11,6 +11,7 @@
     "seed": "node --env-file=.env src/db/seed.js",
     "seed:cloud": "node src/db/seedCloud.js",
     "migrate:cloud-routes": "node src/db/migrateCloudRoutes.js",
+    "migrate:eligibility": "node src/db/migrate.js",
     "db:check": "node --env-file=.env src/db/healthCheck.js"
   },
   "repository": {
@@ -34,7 +35,8 @@
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.26.1"
+    "mysql2": "^3.26.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "eslint": "^10.16.0"

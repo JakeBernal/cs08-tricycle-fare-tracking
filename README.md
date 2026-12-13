@@ -1,5 +1,9 @@
 # TRIKE | CS-08 Tricycle Fare Tracking System
 
+Batch 2 development foundation: [eligibility schema, private synthetic storage,
+reviewer authorization and migration recovery](docs/eligibility-foundation.md).
+It is not activated in the production application; no eligibility routes are mounted.
+
 > **December 11, 2026 verified milestone:** the public system runs at
 > [trike-cs08.onrender.com](https://trike-cs08.onrender.com) on Render with
 > TiDB Cloud Starter and verified TLS. All 11 essential live Postman tests passed;
