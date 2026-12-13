@@ -10,6 +10,7 @@ import { requireAdministrator, adminRecords, registeredUsers, filterUsers, dashb
 import { initializeSettings } from './admin-settings.js';
 import { createRouteMap } from './map.js';
 import { createDetailNavigation } from './detail-navigation.js';
+import { initializeAdminEligibility } from './admin-eligibility.js';
 const get=id=>document.getElementById(id);
 const resources={users:{data:null,error:null},fares:{data:null,error:null},routes:{data:null,error:null}};
 const details=get('admin-record-details'), detailNavigation=createDetailNavigation(details);
@@ -22,8 +23,11 @@ function deny(error){
     setStatus(get('account-status'),recordError(error));
 }
 const settings=initializeSettings({onUpdated:refreshOverview,onDenied:deny});
+const verification=initializeAdminEligibility();
 function activate(section){
     closeDetails(false);
+    verification.clear();
+    if(section==='verification')verification.refresh();
     for(const button of document.querySelectorAll('[data-admin-section]')){
         const selected=button.dataset.adminSection===section;button.setAttribute('aria-pressed',String(selected));get('admin-'+button.dataset.adminSection).hidden=!selected;
     }

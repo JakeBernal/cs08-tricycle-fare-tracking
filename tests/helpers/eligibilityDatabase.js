@@ -3,12 +3,36 @@
 export function eligibilityDatabase() {
     const state = { users: [{ id: 1, role: 'passenger' }, { id: 2, role: 'passenger' }, { id: 3, role: 'admin' }, { id: 4, role: 'admin' }],
         reviewers: [{ user_id: 3, revoked_at: null }], profiles: [], applications: [], documents: [], events: [],
-        fares: [{ id: 81, discount_type: 'student', total_fare: '20.00' }], settings: [{ id: 9, is_active: 0 }] };
+        fares: [{ id: 81, discount_type: 'student', total_fare: '20.00' }], settings: [{ id: 9, is_active: 0 }], activity_logs: [] };
     const db = { state, queries: [], failEvent: false, failCommit: false, commits: 0, lock: 1, locks: 0, releases: 0, destroyed: 0 };
     db.execute = async (source, values = []) => {
         const sql = source.replace(/\s+/g, ' ').trim(); db.queries.push(sql);
         if (sql.includes('GET_LOCK')) { db.locks++; return [[{ acquired: db.lock }]]; }
         if (sql.includes('RELEASE_LOCK')) { db.releases++; return [[{ released: 1 }]]; }
+        if (sql.startsWith('SELECT version FROM schema_migrations')) return [db.schemaReady === false ? [] : [{version:2}]];
+        if (sql.startsWith('SELECT declared_category')) return [structuredClone(state.profiles.filter(profile => profile.user_id === values[0]))];
+        if (sql.startsWith('SELECT COUNT(*) AS total FROM eligibility_applications a WHERE')) {
+            let rows = state.applications.filter(app => sql.includes('a.user_id <> ?') ? app.user_id !== values[0] : app.user_id === values[0]); let index = 1;
+            for (const key of ['status','category']) if (sql.includes('a.' + key + ' = ?')) { const value = values[index++]; rows = rows.filter(app => app[key] === value); }
+            return [[{total:rows.length}]];
+        }
+        if (sql.startsWith('SELECT status, COUNT(*)')) {
+            const groups = {}; for (const app of state.applications.filter(app => app.user_id !== values[0])) groups[app.status] = (groups[app.status] || 0) + 1;
+            return [Object.entries(groups).map(([status,total]) => ({status,total}))];
+        }
+        if (sql.startsWith('SELECT a.id, a.user_id')) {
+            const detail = sql.includes('WHERE a.id = ?');
+            let rows = state.applications.filter(app => detail ? app.id === values[0] && (sql.includes('a.user_id <> ?') ? app.user_id !== values[1] : app.user_id === values[1]) : sql.includes('a.user_id <> ?') ? app.user_id !== values[0] : app.user_id === values[0]);
+            if (!detail) {
+                let index = 1; for (const key of ['status','category']) if (sql.includes('a.' + key + ' = ?')) { const value = values[index++]; rows = rows.filter(app => app[key] === value); }
+                rows = rows.toSorted((a,b) => b.id-a.id).slice(values.at(-1), values.at(-1)+values.at(-2));
+            }
+            return [structuredClone(rows.map(app => ({...app,passenger_name:state.users.find(user => user.id === app.user_id)?.name || 'Synthetic passenger'})))];
+        }
+        if (sql.startsWith('SELECT id, mime_type')) return [structuredClone(state.documents.filter(doc => doc.application_id === values[0] && doc.user_id === values[1] && !doc.purged_at))];
+        if (sql.startsWith('SELECT event_type, from_status')) return [structuredClone(state.events.filter(event => event.application_id === values[0]))];
+        if (sql.startsWith("UPDATE eligibility_documents SET validation_status = 'purged'")) { Object.assign(state.documents.find(doc => doc.id === values[1]),{validation_status:'purged',purged_at:values[0]}); return [{}]; }
+        if (sql.startsWith('INSERT INTO activity_logs')) { state.activity_logs.push({user_id:values[0],action:values[1],description:values[2]}); return [{}]; }
         if (sql.startsWith('SELECT id, role FROM users WHERE id IN')) return [state.users.filter(user => values.includes(user.id))];
         if (sql.startsWith('SELECT id FROM users')) return [state.users.filter(user => user.id === values[0] && user.role === 'passenger')];
         if (sql.startsWith('SELECT u.id FROM users u JOIN eligibility_reviewers')) return [state.users.filter(user => user.id === values[0] && user.role === 'admin' && state.reviewers.some(reviewer => reviewer.user_id === user.id && !reviewer.revoked_at))];

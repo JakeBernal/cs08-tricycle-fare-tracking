@@ -442,3 +442,22 @@ body[data-page="calculator"] .site-header{position:relative;z-index:1100}
 .location-suggestions strong,.location-suggestions span{display:block}
 .location-suggestions strong{color:var(--navy);font-size:14px}
 .location-suggestions span{color:var(--muted);font-size:12px}
+/* CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026 - Eligibility */
+.eligibility-panel{margin-top:24px;min-width:0;overflow-wrap:anywhere}
+.eligibility-panel [hidden]{display:none!important}
+.eligibility-panel select,.eligibility-panel input,.eligibility-panel textarea{max-width:100%;min-width:0;font:inherit}
+.eligibility-panel input[type=file]{width:100%;padding:10px;border:1px solid #c7bccd;border-radius:8px;background:var(--card,#fff)}
+.eligibility-panel textarea{width:100%;padding:12px;border:1px solid #a293af;border-radius:8px;resize:vertical}
+.eligibility-form{display:grid;gap:14px;margin:20px 0;padding:18px;border:1px solid #dfd3e0;border-radius:12px;min-width:0}
+.eligibility-form h3,.eligibility-form p{margin:0}
+.eligibility-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.eligibility-check{display:flex;align-items:flex-start;gap:10px;line-height:1.6}
+.eligibility-check input{width:20px;height:20px;flex:0 0 20px;margin-top:3px}
+.eligibility-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dfd3e0;padding:12px 0;min-width:0}
+.eligibility-history-row p{min-width:0;overflow-wrap:anywhere}
+.eligibility-documents{padding-left:20px}.eligibility-documents li{margin:12px 0;line-height:2.5}
+.eligibility-documents button{margin:4px}.eligibility-counts{display:flex;flex-wrap:wrap;gap:12px}.eligibility-counts p{margin:4px 0}
+.eligibility-preview{max-width:min(92vw,760px);max-height:90vh;overflow:auto;padding:20px;border:1px solid #c7bccd;border-radius:14px;background:var(--card,#fff);color:var(--ink,#1b2440)}
+.eligibility-preview::backdrop{background:#1b2440b8}.eligibility-preview img{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:12px auto}
+.eligibility-preview img:not([src]){display:none}
+@media(max-width:600px){.eligibility-fields{grid-template-columns:minmax(0,1fr)}.eligibility-history-row{align-items:stretch;flex-direction:column}.eligibility-form{padding:12px}.eligibility-panel .card-toolbar{flex-wrap:wrap;gap:12px}}

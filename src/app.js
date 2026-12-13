@@ -22,6 +22,9 @@ import settingsRoutes from './routes/settingsRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import routeRoutes from './routes/routeRoutes.js';
 import fareRoutes from './routes/fareRoutes.js';
+import { createEligibilityRouters } from './routes/eligibilityRoutes.js';
+import pool from './db/pool.js';
+import { authenticate } from './middleware/auth.js';
 
 // Error handling middleware
 import {
@@ -39,7 +42,7 @@ app.use((req, res, next) => {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     if (process.env.NODE_ENV === 'production' && req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     if (req.path.startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
     next();
@@ -114,6 +117,9 @@ app.use('/api/admin', adminRoutes);
 
 app.use('/api/routes', routeRoutes);
 app.use('/api/fares', fareRoutes);
+const eligibilityRoutes = createEligibilityRouters({ database: pool, authenticate });
+app.use('/api/eligibility', eligibilityRoutes.passenger);
+app.use('/api/admin/eligibility', eligibilityRoutes.admin);
 
 // Serve only browser-facing files; resolve independently of the launch directory.
 const publicDirectory = fileURLToPath(new URL('../public/', import.meta.url));

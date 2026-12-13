@@ -33,6 +33,7 @@ function database({ populated = false } = {}) {
         async execute(sql, params = []) {
             this.queries.push(sql);
             if (sql.startsWith('SELECT DATABASE()')) return [[this.identity]];
+            if (sql.includes('@@GLOBAL.partial_revokes')) return [[{partial_revokes:this.partialRevokes ?? 1}]];
             if (sql === 'SHOW GRANTS') return [this.grants];
             if (sql.includes('tidb_enable_check_constraint')) return [[{ checks: this.checks ?? 1 }]];
             if (sql.includes('GET_LOCK')) return [[{ acquired: this.lock }]];
@@ -96,6 +97,8 @@ test('Target config rejects production, existing databases, remote hosts and pri
     assert.deepEqual(migrationOptions([], config.database), { apply: false });
     assert.throws(() => migrationOptions(['--apply'], config.database));
     assert.throws(() => migrationOptions(['--apply', '--confirm=wrong'], config.database));
+    assert.throws(() => migrationConfig({ ...env, TRIKE_MIGRATION_DATABASE:'trike_v2_test' }));
+    assert.equal(migrationConfig({ ...env, TRIKE_MIGRATION_DATABASE:'trike_v2_test', TRIKE_V2_TEST_ACK:'isolated-test-only' }).database,'trike_v2_test');
 });
 test('Actual server identity, grants, FK checks and TiDB CHECK enforcement fail closed', async () => {
     for (const change of [{ db: 'production' }, { account: 'root@localhost' }, { fk: 0 }, { version: '5.7.44' }, { version: '8.0.11-TiDB-v6.5.0' }, { sql_mode: '' }]) {
@@ -112,6 +115,20 @@ test('Plan is read-only and fresh installation creates all required structures',
     await run(db); assert.equal(db.tables.size, 11); assert.ok(db.rows.every(row => row.status === 'applied'));
     const created = db.queries.filter(sql => sql.startsWith('CREATE')).length;
     await run(db); assert.equal(db.queries.filter(sql => sql.startsWith('CREATE')).length, created);
+});
+
+test('MySQL schema grants reject wildcard underscores unless server treats them literally', async () => {
+    const db = database(); db.partialRevokes = 0;
+    await assert.rejects(run(db,false),/privileges/);
+    db.grants = [{grant:database().grants[0].grant.replace(config.database,config.database.replaceAll('_','\\_'))}];
+    await run(db,false);
+    db.partialRevokes = 1;
+    await assert.rejects(run(db,false),/privileges/);
+    db.grants = database().grants;
+    await run(db,false);
+    db.partialRevokes = 'unknown';
+    await assert.rejects(run(db,false),/grant scope/);
+    assert.ok(!db.queries.some(sql=>sql.startsWith('CREATE')));
 });
 test('Populated legacy tables, IDs, password hashes, fare values and versions are untouched', async () => {
     const db = database({ populated: true }), before = structuredClone(db.historical);

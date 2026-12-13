@@ -3,11 +3,22 @@ import { initializePasswords, setStatus } from './auth.js';
 initializePasswords();
 const form = document.getElementById('register-form');
 const status = document.getElementById('form-status');
+const category = form.elements.passenger_category, categoryHelp = document.getElementById('category-help');
+let verificationConfig;
+function categoryInstructions() {
+    categoryHelp.textContent = (verificationConfig?.requirements[category.value] || 'Regular registration remains available.') + ' Selecting a category never grants approval. Synthetic documents only in the enabled development environment.';
+}
+category.addEventListener('change', categoryInstructions);
+apiRequest('/api/eligibility/config').then(config => {
+    verificationConfig = config; category.disabled = !config.enabled;
+    categoryInstructions(); if (!config.enabled) categoryHelp.textContent = config.message + ' Register as Regular; you can apply later when verification is enabled.';
+}).catch(() => { categoryHelp.textContent = 'Category verification is unavailable. Regular registration remains available.'; });
 form.addEventListener('submit', async event => {
     event.preventDefault();
     const name = form.elements.name.value.trim();
     const email = form.elements.email.value.trim().toLowerCase();
     const password = form.elements.password.value;
+    const passenger_category = category.disabled ? 'regular' : category.value;
     let message, field;
     if (!name || name.length > 100) { message = 'Enter your name using up to 100 characters.'; field = 'name'; }
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150) { message = 'Enter a valid email address of up to 150 characters.'; field = 'email'; }
@@ -17,7 +28,7 @@ form.addEventListener('submit', async event => {
     const button = form.querySelector('[type="submit"]'); if (button.disabled) return;
     button.disabled = true; button.textContent = 'Creating account...'; form.setAttribute('aria-busy', 'true'); setStatus(status, 'Creating your passenger account...', 'loading');
     try {
-        await apiRequest('/api/auth/register', { method: 'POST', body: { name, email, password } });
+        await apiRequest('/api/auth/register', { method: 'POST', body: { name, email, password, passenger_category } });
         form.reset(); setStatus(status, 'Account created. Taking you to login...', 'success'); window.location.replace('/login.html?registered=1');
     } catch (error) { setStatus(status, error.message); status.focus(); button.disabled = false; button.textContent = 'Create passenger account'; }
     finally { form.removeAttribute('aria-busy'); }

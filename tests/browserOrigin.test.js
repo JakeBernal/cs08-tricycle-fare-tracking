@@ -96,7 +96,7 @@ test('Permitted preflight uses fixed methods and headers and retains security he
     assert.equal(await res.text(), '');
     assert.equal(res.headers.get('access-control-allow-origin'), trusted);
     assert.equal(res.headers.get('access-control-allow-methods'), 'GET,HEAD,POST,PUT,DELETE');
-    assert.equal(res.headers.get('access-control-allow-headers'), 'Content-Type,Authorization,If-Match,Idempotency-Key');
+    assert.equal(res.headers.get('access-control-allow-headers'), 'Content-Type,Authorization,If-Match,Idempotency-Key,X-Document-Name,X-Document-Expires,X-Synthetic-Evidence');
     assert.equal(res.headers.get('access-control-allow-credentials'), null);
     assert.equal(res.headers.get('x-frame-options'), 'DENY');
     assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');

@@ -16,7 +16,7 @@ export function createBrowserOriginPolicy(env = process.env) {
             callback(null, allowedOrigins.has(origin) ? origin : false);
         },
         methods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
-        allowedHeaders: ['Content-Type', 'Authorization', 'If-Match', 'Idempotency-Key'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'If-Match', 'Idempotency-Key', 'X-Document-Name', 'X-Document-Expires', 'X-Synthetic-Evidence'],
         exposedHeaders: ['ETag', 'Retry-After'],
         credentials: false,
         optionsSuccessStatus: 204

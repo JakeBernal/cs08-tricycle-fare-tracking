@@ -3,12 +3,20 @@ export const SESSION_KEY = 'trifare.session';
 export class ApiError extends Error {
     constructor(message, status = 0) { super(message); this.name = 'ApiError'; this.status = status; }
 }
-export async function apiRequest(path, { method = 'GET', body, authenticated = false, timeoutMs = 15000, expectedSettingsVersion, idempotencyKey } = {}) {
+export async function apiRequest(path, { method = 'GET', body, authenticated = false, timeoutMs = 15000, expectedSettingsVersion, expectedRevision, idempotencyKey, documentUpload } = {}) {
     if (!path.startsWith('/api/')) throw new Error('An API path is required.');
     const headers = { Accept: 'application/json' };
     if (Number.isSafeInteger(expectedSettingsVersion) && expectedSettingsVersion > 0) headers['If-Match'] = '"' + expectedSettingsVersion + '"';
+    if (Number.isSafeInteger(expectedRevision) && expectedRevision > 0) headers['If-Match'] = '"' + expectedRevision + '"';
     if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (documentUpload) {
+        if (body !== undefined || !(documentUpload.file instanceof Blob)) throw new Error('One image file is required.');
+        headers['Content-Type'] = documentUpload.file.type;
+        headers['X-Document-Name'] = encodeURIComponent(documentUpload.file.name);
+        headers['X-Synthetic-Evidence'] = String(documentUpload.synthetic === true);
+        if (documentUpload.expiresAt) headers['X-Document-Expires'] = documentUpload.expiresAt;
+    }
     if (authenticated) {
         try { const session = JSON.parse(sessionStorage.getItem(SESSION_KEY));
             if (session?.token) headers.Authorization = 'Bearer ' + session.token;
@@ -16,7 +24,7 @@ export async function apiRequest(path, { method = 'GET', body, authenticated = f
     }
     let response;
     try {
-        response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs), cache: 'no-store', credentials: 'same-origin' });
+        response = await fetch(path, { method, headers, body: documentUpload ? documentUpload.file : body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs), cache: 'no-store', credentials: 'same-origin' });
     } catch { throw new ApiError('Unable to reach the server. Check your connection and try again.'); }
     let data;
     try { data = await response.json(); }

@@ -4,7 +4,7 @@ initializePasswords();
 const form = document.getElementById('login-form');
 const status = document.getElementById('form-status');
 const params = new URLSearchParams(window.location.search);
-if (params.get('registered') === '1') setStatus(status, 'Account created. Log in with your email and password.', 'success');
+if (params.get('registered') === '1') setStatus(status, 'Account created. Log in with your email and password, then open Discount Verification in your passenger profile for application instructions. Category selection does not grant approval.', 'success');
 else if (params.get('reason') === 'expired') setStatus(status, 'Your session has expired. Please log in again.');
 else if (params.get('reason') === 'logout') setStatus(status, 'You have been logged out.', 'success');
 form.addEventListener('submit', async event => {
@@ -17,7 +17,7 @@ form.addEventListener('submit', async event => {
     button.disabled = true; button.textContent = 'Logging in...'; form.setAttribute('aria-busy', 'true'); setStatus(status, 'Checking your details...', 'loading');
     try {
         const data = await apiRequest('/api/auth/login', { method: 'POST', body: { email, password } });
-        saveSession(data.token, data.user); form.reset(); setStatus(status, 'Login successful. Opening your account...', 'success'); window.location.replace(landingPage(data.user.role));
+        saveSession(data.token, data.user); form.reset(); setStatus(status, 'Login successful. Opening your account...', 'success'); window.location.replace(landingPage(data.user.role) + (params.get('registered') === '1' && data.user.role === 'passenger' ? '#discount-verification' : ''));
     } catch (error) { setStatus(status, error.message); status.focus(); button.disabled = false; button.textContent = 'Log in'; }
     finally { form.removeAttribute('aria-busy'); }
 });

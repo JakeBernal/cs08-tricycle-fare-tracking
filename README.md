@@ -2,7 +2,11 @@
 
 Batch 2 development foundation: [eligibility schema, private synthetic storage,
 reviewer authorization and migration recovery](docs/eligibility-foundation.md).
-It is not activated in the production application; no eligibility routes are mounted.
+That foundation did not activate verification in the production application or mount eligibility routes.
+
+Batch 3 connects [registration, profile applications and designated-admin review](docs/passenger-verification.md)
+behind a disabled-by-default synthetic local-test gate. Its routes do not enable
+production document collection or automatic fare discounts.
 
 > **December 11, 2026 verified milestone:** the public system runs at
 > [trike-cs08.onrender.com](https://trike-cs08.onrender.com) on Render with

@@ -11,6 +11,8 @@ import jwt from 'jsonwebtoken';
 import pool from '../db/pool.js';
 import { recordAccountActivity } from '../utils/eventBus.js';
 import { blockedDemoIdentity, runtimeConfig } from '../config/security.js';
+import { eligibilityConfig } from '../config/eligibility.js';
+import { registerPassenger } from '../services/passengerRegistration.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = runtimeConfig().jwtTtl;
@@ -34,7 +36,10 @@ function sendError(res, statusCode, message) {
 // Register a new passenger
 export async function register(req, res, next) {
     try {
-        const { name, email, password } = req.body || {};
+        const { name, email, password, passenger_category = 'regular' } = req.body || {};
+        if (!['regular', 'student', 'senior', 'pwd'].includes(passenger_category)) return sendError(res, 400, 'Invalid passenger category.');
+        const verificationEnabled = eligibilityConfig().enabled;
+        if (!verificationEnabled && passenger_category !== 'regular') return sendError(res, 503, 'Discount category registration is available only in the synthetic verification environment. Register as Regular and apply later.');
 
         if (
             typeof name !== 'string' ||
@@ -86,14 +91,16 @@ export async function register(req, res, next) {
         const passwordHash = await bcrypt.hash(password, 10);
 
         // Public registration always creates a passenger
-        const [result] = await pool.execute(
+        const result = verificationEnabled ? { insertId: await registerPassenger(pool, {
+            name: cleanName, email: cleanEmail, passwordHash, category: passenger_category
+        }) } : (await pool.execute(
             `INSERT INTO users
              (name, email, password_hash, role)
              VALUES (?, ?, ?, ?)`,
             [cleanName, cleanEmail, passwordHash, 'passenger']
-        );
+        ))[0];
 
-        await recordAccountActivity(
+        if (!verificationEnabled) await recordAccountActivity(
         result.insertId,
         'USER_REGISTERED',
         'New passenger account registered.'
@@ -104,8 +111,10 @@ export async function register(req, res, next) {
                 id: result.insertId,
                 name: cleanName,
                 email: cleanEmail,
-                role: 'passenger'
-            }
+                role: 'passenger',
+                passenger_category
+            },
+            eligibility: { status: 'unverified', application_required: passenger_category !== 'regular' }
         });
 
     } catch (error) {

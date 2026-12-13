@@ -38,7 +38,13 @@ export function createTableSQL(table) {
     return `CREATE TABLE IF NOT EXISTS ${identifier(table.name)} (\n${parts.join(',\n')}\n) ENGINE=InnoDB`;
 }
 export const normalizeType = value => value.toLowerCase().replace(/\b(int|tinyint)\(\d+\)/g, '$1').replace('boolean', 'tinyint').replace(/\s+/g, '');
-export const normalizeExpression = value => (value || '').toLowerCase().replace(/_[a-z0-9]+(?=')/g, '').replace(/[`()\s]/g, '').replaceAll('!=', '<>');
+// Normalize the escaped approval literal returned by MySQL metadata.
+export const normalizeExpression = value => (value || '')
+    .toLowerCase()
+    .replace(/_utf8mb4\\'approved\\'/g, "'approved'")
+    .replace(/_[a-z0-9]+(?=')/g, '')
+    .replace(/[`()\s]/g, '')
+    .replaceAll('!=', '<>');
 const normalizeDefault = value => value == null ? null : /^-?\d+(\.\d+)?$/.test(String(value)) ? String(Number(value)) : String(value).toLowerCase().replace(/\(\)/g, '');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function verifyTable(table, metadata) {

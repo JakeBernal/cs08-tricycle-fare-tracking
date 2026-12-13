@@ -3,6 +3,7 @@
 import { requirePassenger, loadFares, summarize, loadedScope, selectRecords, recordError } from './passenger-data.js';
 import { renderSummary, fareTable, profile, watchRecordsChanged } from './passenger-ui.js';
 import { setStatus } from './auth.js';
+import { initializePassengerEligibility } from './eligibility.js';
 const status = document.getElementById('account-status');
 const recordsStatus = document.getElementById('records-status');
 const recent = document.getElementById('recent-fares');
@@ -27,6 +28,7 @@ refresh.addEventListener('click',load);
         document.getElementById('welcome').textContent='Welcome, '+user.name+'.';
         document.getElementById('profile-name').textContent=user.name; profile(user,document.getElementById('profile-details'));
         document.getElementById('account-content').hidden=false; status.hidden=true;
+        initializePassengerEligibility();
         watchRecordsChanged(load); await load();
     } catch(error) { setStatus(status,recordError(error)); const retry=document.createElement('button'); retry.type='button';retry.className='button';retry.textContent='Retry verification';retry.addEventListener('click',()=>location.reload());status.append(document.createElement('br'),retry); }
 })();

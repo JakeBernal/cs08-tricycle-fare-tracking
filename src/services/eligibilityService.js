@@ -162,6 +162,28 @@ export function createEligibilityService({ database, storage, environment = 'dis
                 return { id: app.id, status: to, revision: app.revision + 1 };
             });
         },
+        async removeDocument({ actorId, applicationId, documentId, expectedRevision }) {
+            if (!storage) throw new EligibilityError('Private storage is unavailable.', 503);
+            const removed = await transaction(async connection => {
+                const { accounts, person, app } = await context(connection, actorId, applicationId);
+                requireOwner(accounts, app, actorId); revision(app, expectedRevision);
+                if (app.status !== 'draft' || person.current_application_id !== app.id) throw new EligibilityError('Only the current draft permits document removal.', 409);
+                const rows = await documents(connection, app.id);
+                const document = rows.find(row => row.id === requireId(documentId) && row.user_id === actorId);
+                if (!document) throw new EligibilityError('Document not found.', 404);
+                await connection.execute("UPDATE eligibility_documents SET validation_status = 'purged', purged_at = ? WHERE id = ?", [sqlDate(now()), document.id]);
+                await connection.execute('UPDATE eligibility_applications SET revision = revision + 1 WHERE id = ?', [app.id]);
+                // The immutable Batch 2 event enum has no document_removed value.
+                // Audit this action in the existing transactional DB log, without
+                // publishing document details to the supplemental file logger.
+                await connection.execute('INSERT INTO activity_logs (user_id, action, description) VALUES (?, ?, ?)', [actorId, 'ELIGIBILITY_DOCUMENT_REMOVED', `Application #${app.id}: draft document #${document.id} removed.`]);
+                return { key: document.storage_key, revision: app.revision + 1 };
+            }, { storageLock: true });
+            // Metadata has committed. A failed physical unlink is reconciled later;
+            // a lost commit reply never reaches this deletion.
+            await storage.remove(removed.key).catch(() => {});
+            return { revision: removed.revision };
+        },
         cleanupStorage({ olderThanMs }) {
             if (!storage) throw new EligibilityError('Private storage is unavailable.', 503);
             return transaction(async connection => {
@@ -172,10 +194,14 @@ export function createEligibilityService({ database, storage, environment = 'dis
         async readDocument({ actorId, documentId }) {
             if (!storage) throw new EligibilityError('Private storage is unavailable.', 503);
             const document = await transaction(async connection => {
-                const [[row]] = await connection.execute('SELECT * FROM eligibility_documents WHERE id = ?', [requireId(documentId)]);
+                const [[initial]] = await connection.execute('SELECT * FROM eligibility_documents WHERE id = ?', [requireId(documentId)]);
+                if (!initial) throw new EligibilityError('Document not found.', 404);
+                const { accounts, app } = await context(connection, actorId, initial.application_id);
+                // A preceding nonlocking read may be stale after waiting for a
+                // draft removal. Reload current document state under the lock.
+                const [[row]] = await connection.execute('SELECT * FROM eligibility_documents WHERE id = ? FOR UPDATE', [documentId]);
                 if (!row || row.purged_at || row.validation_status !== 'ready') throw new EligibilityError('Document not found.', 404);
-                const { accounts, app } = await context(connection, actorId, row.application_id);
-                if (row.user_id !== app.user_id) throw new EligibilityError('Document owner mismatch.', 403);
+                if (row.user_id !== app.user_id || row.application_id !== app.id) throw new EligibilityError('Document owner mismatch.', 403);
                 if (actorId === app.user_id) requireOwner(accounts, app, actorId);
                 else await requireReviewer(connection, actorId, app.user_id, { lock: true });
                 // Commit the authorized-read audit BEFORE releasing any bytes.

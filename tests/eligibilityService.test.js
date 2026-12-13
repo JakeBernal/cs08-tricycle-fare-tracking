@@ -133,6 +133,16 @@ test('Purged or altered document content cannot be returned', async () => {
     await assert.rejects(f.service.readDocument({ actorId: 1, documentId: app.documentId }), /integrity/);
     document.purged_at = '2026-12-13'; await assert.rejects(f.service.readDocument({ actorId: 1, documentId: app.documentId }), /not found/);
 });
+test('Document removal committed while a read waits is rechecked before audit or bytes',async()=>{
+    const f=fixture(),app=await withDocument(f),execute=f.database.execute;
+    f.database.execute=async(sql,args)=>{
+        const result=await execute(sql,args);
+        if(sql.startsWith('SELECT id, role FROM users WHERE id IN')) f.database.state.documents[0].purged_at='2026-12-13';
+        return result;
+    };
+    await assert.rejects(f.service.readDocument({actorId:1,documentId:app.documentId}),/not found/);
+    assert.equal(f.storage.reads,0);assert.equal(f.database.state.events.some(event=>event.event_type==='document_read'),false);
+});
 test('Approval requires explicit dates, enrollment bounds and mandatory rejection/revocation reasons', async () => {
     const f = fixture(), app = await submitted(f);
     for (const change of [{ validUntil: null }, { validFrom: '2028-01-01T00:00:00Z' }, { validUntil: '2028-01-01T00:00:00Z' }]) await assert.rejects(decide(f, app, 'approved', change));
@@ -160,12 +170,12 @@ test('Cleanup uses complete DB references under the same storage lock; lock deni
     assert.equal(f.database.locks, f.database.releases);
     f.database.lock = 0; await assert.rejects(f.service.cleanupStorage({ olderThanMs: 60000 }), /busy/);
 });
-test('No foundation method mutates historical fares/settings or mounts routes', async () => {
+test('Verification service never mutates historical fares/settings or integrates fare calculation', async () => {
     const f = fixture(), before = structuredClone({ fares: f.database.state.fares, settings: f.database.state.settings });
     const app = await submitted(f); await decide(f, app, 'approved');
     assert.deepEqual({ fares: f.database.state.fares, settings: f.database.state.settings }, before);
     assert.ok(!f.database.queries.some(sql => /^(UPDATE|INSERT INTO|DELETE FROM) (fare_calculations|fare_settings|route_history|users)\b/.test(sql)));
-    const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8'); assert.doesNotMatch(source, /eligibilityRoutes|adminEligibilityRoutes/);
+    const source = await readFile(new URL('../src/services/eligibilityService.js', import.meta.url), 'utf8'); assert.doesNotMatch(source, /calculateFare|fare_calculations|fare_settings/);
 });
 test('Mutation service fails closed by default and in production', async () => {
     const f = fixture({ environment: 'production' }); await assert.rejects(draft(f), /disabled/); assert.equal(f.database.queries.length, 0);
