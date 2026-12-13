@@ -2,7 +2,8 @@
 // No application pool, .env loader, seed import, or automatic startup integration.
 import { readdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { createTableSQL, inspectTable, ledger, verifyTable } from './migrationSchema.js';
+import { createTableSQL } from './migrationSchema.js';
+import { executeMigrationPlan } from './migrationExecution.js';
 
 export function migrationConfig(env) {
     const purpose = env.TRIKE_MIGRATION_PURPOSE;
@@ -71,59 +72,8 @@ export async function verifyMigrationTarget(connection, config) {
             match[1].split(',').some(privilege => !['SELECT', 'INSERT', 'UPDATE', 'CREATE', 'ALTER', 'INDEX', 'REFERENCES'].includes(privilege.trim()));
     })) throw new Error('Migration account must have only dedicated-schema privileges.');
 }
-export function validateHistory(migrations, rows) {
-    let unfinished = false;
-    for (const [index, row] of rows.entries()) {
-        const migration = migrations[index];
-        if (unfinished || !migration || row.version !== migration.version || row.name !== migration.name || row.checksum !== migration.checksum ||
-            !['applying', 'applied'].includes(row.status) || !Number.isInteger(row.completed_steps) || row.completed_steps < 0 || row.completed_steps > migration.tables.length ||
-            (row.status === 'applied' && row.completed_steps !== migration.tables.length)) throw new Error('Migration history/checksum mismatch; do not edit the ledger.');
-        unfinished = row.status === 'applying';
-    }
-}
-export async function runMigrations(connection, config, { apply = false, migrations, inspect = inspectTable } = {}) {
+export { validateHistory } from './migrationExecution.js';
+export async function runMigrations(connection, config, options = {}) {
     await verifyMigrationTarget(connection, config);
-    migrations ||= await loadMigrations();
-    let locked = false;
-    const lock = 'trike-schema-' + config.database;
-    try {
-        if (apply) {
-            const [[result]] = await connection.execute('SELECT GET_LOCK(?, 1) AS acquired', [lock]);
-            if (Number(result?.acquired) !== 1) throw new Error('Another migration runner holds the lock.');
-            locked = true;
-        }
-        const existingLedger = await inspect(connection, config.database, ledger.name);
-        if (existingLedger) verifyTable(ledger, existingLedger);
-        const [rows] = existingLedger ? await connection.execute('SELECT version, name, checksum, status, completed_steps FROM schema_migrations ORDER BY version') : [[]];
-        validateHistory(migrations, rows);
-        const plan = [];
-        // Preflight every existing table before creating anything, including the ledger.
-        for (const migration of migrations) for (const table of migration.tables) {
-            const metadata = await inspect(connection, config.database, table.name);
-            if (metadata) verifyTable(table, metadata);
-            const row = rows.find(item => item.version === migration.version);
-            if (row && (row.status === 'applied' || migration.tables.indexOf(table) < row.completed_steps) && !metadata) throw new Error('A recorded migration table is missing.');
-            plan.push({ version: migration.version, table: table.name, action: metadata ? 'verify' : 'create' });
-        }
-        if (!apply) return plan;
-        if (!existingLedger) {
-            await connection.execute(createTableSQL(ledger));
-            verifyTable(ledger, await inspect(connection, config.database, ledger.name));
-        }
-        for (const migration of migrations) {
-            const row = rows.find(item => item.version === migration.version);
-            if (row?.status === 'applied') continue;
-            if (!row) await connection.execute("INSERT INTO schema_migrations (version, name, checksum, status, completed_steps) VALUES (?, ?, ?, 'applying', 0)", [migration.version, migration.name, migration.checksum]);
-            for (const [index, table] of migration.tables.entries()) {
-                const metadata = await inspect(connection, config.database, table.name);
-                if (!metadata) await connection.execute(table.sql);
-                verifyTable(table, await inspect(connection, config.database, table.name));
-                await connection.execute('UPDATE schema_migrations SET completed_steps = ? WHERE version = ? AND checksum = ?', [Math.max(row?.completed_steps || 0, index + 1), migration.version, migration.checksum]);
-            }
-            await connection.execute("UPDATE schema_migrations SET status = 'applied', applied_at = CURRENT_TIMESTAMP WHERE version = ? AND checksum = ?", [migration.version, migration.checksum]);
-        }
-        return plan;
-    } finally {
-        if (locked) await connection.execute('SELECT RELEASE_LOCK(?)', [lock]);
-    }
+    return executeMigrationPlan(connection, config, { ...options, migrations: options.migrations || await loadMigrations() });
 }
