@@ -9,8 +9,12 @@ import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { authorize } from '../middleware/authorize.js';
 import { getDashboard } from '../controllers/adminController.js';
+import pool from '../db/pool.js';
+import { createAdminPortal } from '../services/adminPortal.js';
 
 const router = express.Router();
+const portal=createAdminPortal(pool);
+for(const [path,handler]of [['/summary',()=>portal.overview()],['/accounts',req=>portal.users(req.query)],['/accounts/:id',req=>portal.detail(Number(req.params.id))],['/activities',req=>portal.activities(req.query)]])router.get(path,authenticate,authorize('admin'),async(req,res,next)=>{try{res.json(await handler(req));}catch(error){next(error);}});
 
 router.get(
     '/dashboard',

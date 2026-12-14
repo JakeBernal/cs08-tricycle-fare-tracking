@@ -15,6 +15,7 @@ export async function apiRequest(path, { method = 'GET', body, authenticated = f
         headers['Content-Type'] = documentUpload.file.type;
         headers['X-Document-Name'] = encodeURIComponent(documentUpload.file.name);
         headers['X-Synthetic-Evidence'] = String(documentUpload.synthetic === true);
+        if(documentUpload.documentType)headers['X-Document-Type']=documentUpload.documentType;
         if (documentUpload.expiresAt) headers['X-Document-Expires'] = documentUpload.expiresAt;
     }
     if (authenticated) {

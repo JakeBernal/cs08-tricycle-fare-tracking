@@ -15,6 +15,7 @@ import { eligibilityConfig } from '../config/eligibility.js';
 import { registerPassenger } from '../services/passengerRegistration.js';
 import { requireRegistration } from '../config/stagingRegistration.js';
 import { passengerActivation } from '../services/passengerActivation.js';
+import { prepareRegistrationEvidence } from '../services/registrationEvidence.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = runtimeConfig().jwtTtl;
@@ -39,6 +40,7 @@ function sendError(res, statusCode, message) {
 export async function register(req, res, next) {
     try {
         const { name, email, password, passenger_category = 'regular' } = req.body || {};
+        if(req.body?.declaration_accepted!==true)return sendError(res,400,'Read and accept the Declaration and Agreement before registering.');
         if (!['regular', 'student', 'senior', 'pwd'].includes(passenger_category)) return sendError(res, 400, 'Invalid passenger category.');
         const verificationEnabled = eligibilityConfig().enabled;
         if (!verificationEnabled && passenger_category !== 'regular') return sendError(res, 503, 'Category verification is currently unavailable. You can register as Regular.');
@@ -95,10 +97,11 @@ export async function register(req, res, next) {
 
         // Hash password before storing it
         const passwordHash = await bcrypt.hash(password, 10);
+        const evidence=verificationEnabled?await prepareRegistrationEvidence(eligibilityConfig(),passenger_category,req.body.evidence):null;
 
         // Public registration always creates a passenger
         const result = verificationEnabled ? { insertId: await registerPassenger(pool, {
-            name: cleanName, email: cleanEmail, passwordHash, category: passenger_category
+            name: cleanName, email: cleanEmail, passwordHash, category: passenger_category, evidence, declaration:true
         }) } : (await pool.execute(
             `INSERT INTO users
              (name, email, password_hash, role)
@@ -120,7 +123,7 @@ export async function register(req, res, next) {
                 role: 'passenger',
                 passenger_category
             },
-            eligibility: { status: 'unverified', application_required: passenger_category !== 'regular' },
+            eligibility: { status: evidence?'submitted':'unverified', application_required: passenger_category !== 'regular', submitted:Boolean(evidence) },
             activation: {status:passenger_category==='regular'?'active':'pending_verification',verification_required:passenger_category!=='regular'}
         });
 

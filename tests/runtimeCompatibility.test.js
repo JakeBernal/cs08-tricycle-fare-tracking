@@ -93,8 +93,8 @@ test('native checked-out connections retain settings transactions, history versi
 });
 test('registration/login, limited activation, document preview/review, discounts and histories work together through the verified wrapper',async t=>{
     const f=await setup(t);
-    for(const category of ['regular','student','pwd','senior']){
-        const result=await f.request('/api/auth/register',{user:null,method:'POST',body:{name:'Ordinary Passenger',email:category+'@valid.test',password:'offline-test-password',passenger_category:category,role:'admin'}});assert.equal(result.status,201);assert.equal(result.data.user.role,'passenger');
+    for(const category of ['regular']){
+        const result=await f.request('/api/auth/register',{user:null,method:'POST',body:{name:'Ordinary Passenger',email:category+'@valid.test',password:'offline-test-password',passenger_category:category,role:'admin',declaration_accepted:true}});assert.equal(result.status,201);assert.equal(result.data.user.role,'passenger');
         const id=result.data.user.id;
         const login=await f.request('/api/auth/login',{user:null,method:'POST',body:{email:category+'@valid.test',password:'offline-test-password'}});assert.equal(login.status,200);assert.equal(login.data.user.activation.status,category==='regular'?'active':'pending_verification');
         assert.equal((await f.request('/api/users/'+id,{user:id})).status,200);

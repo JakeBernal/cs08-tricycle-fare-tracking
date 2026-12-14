@@ -3,6 +3,7 @@ import { apiRequest, ApiError } from './api.js';
 import { readSession, clearSession } from './auth.js';
 import { el, button, dateNode } from './passenger-ui.js';
 export const categoryLabels = { regular: 'Regular', student: 'Student', senior: 'Senior citizen', pwd: 'PWD' };
+export const documentLabels={school_id:'School ID',school_registration:'School Registration Form',pwd_id:'PWD ID',birth_certificate:'PSA Birth Certificate',senior_id:'Senior Citizen ID',government_dob_id:'Government ID showing date of birth'};
 export const statusLabels = { draft:'Draft', submitted:'Pending review', approved:'Approved', rejected:'Rejected — correct evidence and resubmit', withdrawn:'Withdrawn', revoked:'Revoked', superseded:'Superseded', expired:'Expired', unverified:'Unverified', not_yet_valid:'Not yet valid' };
 export function validityEnd(date) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error('Choose a valid date.');
@@ -32,7 +33,7 @@ export function values(target, rows) {
 export function renderApplication(target, detail) {
     const app = detail.application;
     if(detail.activation)values(target,[['Passenger account access',detail.activation.status==='pending_verification'?'Pending verification — approval required for full access':'Active']]);
-    values(target, [['Application', '#' + app.id], ['Category',categoryLabels[app.category]], ['Status',statusLabels[app.status]],
+    values(target, [...(app.passenger?[['Applicant',app.passenger.name],['Email',app.passenger.email||'Not recorded']]:[]),['Application', '#' + app.id], ['Category',categoryLabels[app.category]], ['Status',statusLabels[app.status]],
         ['Current validity',statusLabels[app.effective_status || app.status]],
         ['Submitted', app.submitted_at ? dateNode(app.submitted_at) : 'Not submitted'], ['Decision date', app.decided_at ? dateNode(app.decided_at) : 'Not decided'],
         ['Valid from',app.valid_from ? dateNode(app.valid_from) : 'Not approved'], ['Valid until (exclusive)',app.valid_until ? dateNode(app.valid_until) : 'Not approved'],
@@ -48,7 +49,13 @@ export function renderApplication(target, detail) {
 export function documentPreview(dialog) {
     const image = dialog.querySelector('img'), caption = dialog.querySelector('[data-preview-caption]');
     let objectUrl, version = 0;
-    function clear() { version++; if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = null; image.removeAttribute('src'); }
+    let scale=1;
+    function clear() { version++;if(dialog.open)dialog.close(); if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = null; image.removeAttribute('src');scale=1;if(image.style)image.style.width='100%'; }
+    const controls=dialog.querySelector('[data-preview-controls]');
+    if(typeof controls?.querySelectorAll==='function')for(const control of controls.querySelectorAll('[data-zoom]'))control.addEventListener('click',()=>{
+        if(control.dataset.zoom==='fullscreen'){if(document.fullscreenElement)document.exitFullscreen?.();else dialog.requestFullscreen?.();return;}
+        scale=control.dataset.zoom==='fit'?1:Math.min(3,Math.max(.5,scale+(control.dataset.zoom==='in'?.25:-.25)));image.style.width=scale*100+'%';
+    });
     dialog.querySelector('[data-close-preview]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', clear);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (dialog.open) dialog.close(); clear(); } });
@@ -74,7 +81,7 @@ export function documentPreview(dialog) {
 export function renderDocuments(target, documents, preview, onRemove) {
     const list = el('ul', undefined, 'eligibility-documents');
     for (const doc of documents) {
-        const item = el('li'); item.append(el('span', 'Evidence #' + doc.id + ' · ' + doc.mime_type + ' · ' + Math.ceil(doc.byte_size / 1024) + ' KiB '),
+        const item = el('li'); item.append(el('span', (documentLabels[doc.document_type]||'Document type not recorded')+' · Evidence #' + doc.id + ' · ' + doc.mime_type + ' · ' + Math.ceil(doc.byte_size / 1024) + ' KiB '),
             button('Preview evidence #' + doc.id, () => preview.open(doc.id)));
         if (onRemove) item.append(button('Remove evidence #' + doc.id, () => onRemove(doc.id), 'button button-outline'));
         list.append(item);

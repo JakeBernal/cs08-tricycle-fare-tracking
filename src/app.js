@@ -66,6 +66,9 @@ app.use((req, res, next) => {
 app.use('/api', createBrowserOriginPolicy());
 
 // Parse incoming JSON request bodies
+// One bounded synthetic image in registration JSON (base64 overhead included).
+// All other JSON endpoints retain the original 100 KiB ceiling.
+app.use('/api/auth/register',express.json({limit:'800kb'}));
 app.use(express.json({ limit: '100kb' }));
 
 app.use(express.urlencoded({

@@ -9,6 +9,7 @@
 import pool from '../db/pool.js';
 import { eligibilityConfig } from '../config/eligibility.js';
 import { fareEligibility } from '../services/fareEligibility.js';
+import { timestampRecord } from '../utils/timestamps.js';
 
 import {
     searchLocations
@@ -148,7 +149,7 @@ export async function calculateRoute(req, res, next) {
 export async function listRoutes(req, res, next) {
     try {
         let sql = `
-            SELECT *
+            SELECT *, UNIX_TIMESTAMP(created_at) AS created_at_epoch
             FROM route_history
         `;
 
@@ -170,7 +171,7 @@ export async function listRoutes(req, res, next) {
 
         // Convert database decimal values into numbers.
         const routes = rows.map((route) => ({
-            ...route,
+            ...timestampRecord(route),
             origin_lat: Number(route.origin_lat),
             origin_lon: Number(route.origin_lon),
             destination_lat: Number(

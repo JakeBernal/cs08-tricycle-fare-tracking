@@ -5,6 +5,7 @@
 // Description: Administrator dashboard statistics
 
 import pool from '../db/pool.js';
+import { timestampRecord } from '../utils/timestamps.js';
 
 export async function getDashboard(req, res, next) {
     try {
@@ -52,7 +53,7 @@ export async function getDashboard(req, res, next) {
                     u.name AS user_name,
                     a.action,
                     a.description,
-                    a.created_at
+                    a.created_at, UNIX_TIMESTAMP(a.created_at) AS created_at_epoch
                 FROM activity_logs a
                 LEFT JOIN users u ON a.user_id = u.id
                 ORDER BY a.id DESC
@@ -82,7 +83,7 @@ export async function getDashboard(req, res, next) {
                 )
             },
             fareRecords,
-            activityLogs
+            activityLogs:activityLogs.map(timestampRecord)
         });
 
     } catch (error) {

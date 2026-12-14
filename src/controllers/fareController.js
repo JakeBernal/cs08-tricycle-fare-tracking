@@ -14,6 +14,7 @@ import { calculateFare } from '../services/fareService.js';
 import { publishActivity } from '../utils/eventBus.js';
 import { eligibilityConfig } from '../config/eligibility.js';
 import { fareEligibility } from '../services/fareEligibility.js';
+import { timestampRecord } from '../utils/timestamps.js';
 
 // Create errors compatible with existing middleware.
 function requestError(message, statusCode) {
@@ -34,7 +35,7 @@ function validFareId(value) {
 // Convert database decimal values into numbers.
 function formatFare(record) {
     return {
-        ...record,
+        ...timestampRecord(record),
         distance_km: Number(record.distance_km),
         total_fare: Number(record.total_fare)
     };
@@ -43,7 +44,7 @@ function formatFare(record) {
 // Shared query for fare records and route details.
 const fareQuery = `
     SELECT
-        f.*,
+        f.*, UNIX_TIMESTAMP(f.created_at) AS created_at_epoch,
         r.origin_name,
         r.destination_name,
         r.origin_lat,

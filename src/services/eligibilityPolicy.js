@@ -27,6 +27,7 @@ export const sqlDate = value => new Date(value).toISOString().replace('T', ' ').
 export function decisionReason(value, required = false) {
     if (value == null && !required) return null;
     if (typeof value !== 'string' || !value.trim() || value.trim().length > 500 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value)) throw new EligibilityError('A reason of 1 to 500 characters is required.');
+    if (required && value.trim().length < 10) throw new EligibilityError('Explain the rejection or revocation using 10 to 500 characters.');
     return value.trim();
 }
 export function effectiveEligibility(application, now = Date.now()) {

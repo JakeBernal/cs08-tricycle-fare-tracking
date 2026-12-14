@@ -126,7 +126,7 @@ test('Decisions require reasons/revisions; rejection allows a linked new applica
     assert.equal((await f.request(path,{user:3,method:'POST',revision:app.revision,body:{decision:'rejected'}})).status,400);
     assert.equal((await f.request(path,{user:3,method:'POST',body:{decision:'rejected',reason:'Use corrected synthetic evidence.'}})).status,428);
     assert.equal((await f.request(path,{user:3,method:'POST',revision:app.revision,body:{decision:'rejected',reason:'Use corrected synthetic evidence.'}})).status,200);
-    assert.equal((await f.request(path,{user:3,method:'POST',revision:app.revision,body:{decision:'rejected',reason:'Duplicate'}})).status,409);
+    assert.equal((await f.request(path,{user:3,method:'POST',revision:app.revision,body:{decision:'rejected',reason:'Duplicate decision'}})).status,409);
     const next=await f.draft();const detail=await f.request(f.root+'/applications/'+next.id);assert.equal(detail.data.application.previous_application_id,app.id);
     assert.equal(f.database.state.applications[0].status,'rejected');
 });

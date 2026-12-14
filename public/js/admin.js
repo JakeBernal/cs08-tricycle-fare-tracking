@@ -6,10 +6,11 @@ import { setStatus } from './auth.js';
 import { money } from './fare-view.js';
 import { numeric, selectRecords, historicalAmounts, historicalRoute, categories, recordError } from './passenger-data.js';
 import { el, button, dateNode, distance, fareTable } from './passenger-ui.js';
-import { requireAdministrator, adminRecords, registeredUsers, filterUsers, dashboardData } from './admin-data.js';
+import { requireAdministrator, adminRecords, registeredUsers, dashboardData } from './admin-data.js';
 import { initializeSettings } from './admin-settings.js';
 import { createRouteMap } from './map.js';
 import { createDetailNavigation } from './detail-navigation.js';
+import { initializeAdminPortal } from './admin-portal.js';
 import { initializeAdminEligibility } from './admin-eligibility.js';
 const get=id=>document.getElementById(id);
 const resources={users:{data:null,error:null},fares:{data:null,error:null},routes:{data:null,error:null}};
@@ -24,10 +25,12 @@ function deny(error){
 }
 const settings=initializeSettings({onUpdated:refreshOverview,onDenied:deny});
 const verification=initializeAdminEligibility();
+const portal=initializeAdminPortal();
 function activate(section){
     closeDetails(false);
     verification.clear();
     if(section==='verification')verification.refresh();
+    if(section==='users')portal.users();if(section==='activity')portal.activities();if(section==='overview')portal.summary();
     for(const button of document.querySelectorAll('[data-admin-section]')){
         const selected=button.dataset.adminSection===section;button.setAttribute('aria-pressed',String(selected));get('admin-'+button.dataset.adminSection).hidden=!selected;
     }
@@ -47,12 +50,6 @@ function sectionReady(name,target){
     if(resource.data===null){setStatus(status,'Loading '+name+'...','loading');return false;}
     status.hidden=true;return true;
 }
-function renderUsers(){
-    const target=get('users-list');get('users-count').textContent='';if(!sectionReady('users',target))return;
-    const records=filterUsers(resources.users.data,get('user-search').value,get('user-role').value);
-    target.append(table(['ID','Name','Email','Role','Registered (PHT)'],records,user=>[user.id,user.name,user.email,user.role==='admin'?'Administrator':'Passenger',dateNode(user.created_at)],'No registered users match this view.'));
-    get('users-count').textContent='Showing '+records.length+' of '+resources.users.data.length+' registered accounts returned by the API.';
-}
 function renderFares(){
     const target=get('admin-fares-list');get('admin-fares-count').textContent='';if(!sectionReady('fares',target))return;
     const records=selectRecords(resources.fares.data,{search:get('admin-fare-search').value,discount:get('admin-discount').value,sort:get('admin-fare-sort').value});
@@ -66,13 +63,11 @@ function renderRoutes(){
     get('admin-routes-count').textContent='Showing '+records.length+' of '+resources.routes.data.length+' loaded routes across all accounts.';
 }
 function renderOverview(){
-    for(const node of document.querySelectorAll('[data-admin-stat]')){const key=node.dataset.adminStat;node.textContent=key==='totalEstimatedFare'?money(snapshot.stats[key]):snapshot.stats[key].toLocaleString('en-PH');}
     get('admin-recent-fares').replaceChildren(fareTable(snapshot.fareRecords.slice(0,5).map(record=>({...record,total_fare:Number(record.total_fare),distance_km:Number(record.distance_km)})),{recent:true,onView:viewFare,ownerName:record=>record.passenger}));
-    const logs=snapshot.activityLogs;
-    get('activity-list').replaceChildren(table(['Account','Action','Description','Time (PHT)'],logs,log=>[log.user_name||('Account #'+(log.user_id??'unavailable')),log.action,log.description,dateNode(log.created_at)],'No activity logs have been recorded.'));
+
 }
 async function refreshOverview(){
-    try{snapshot=dashboardData(await apiRequest('/api/admin/dashboard',{authenticated:true}));renderOverview();}
+    try{snapshot=dashboardData(await apiRequest('/api/admin/dashboard',{authenticated:true}));renderOverview();await portal.summary();}
     catch(error){if(error.status===403)deny(error);else setStatus(get('account-status'),'Settings update completed, but dashboard data could not refresh. '+recordError(error));}
 }
 async function loadAll(){
@@ -83,7 +78,7 @@ async function loadAll(){
         // This endpoint authorizes the actual JWT role before global record APIs run.
         snapshot=dashboardData(await apiRequest('/api/admin/dashboard',{authenticated:true}));authorized=true;
         get('welcome').textContent='Welcome, '+user.name+'.';renderOverview();get('account-status').hidden=true;get('admin-content').hidden=false;
-        for(const resource of Object.values(resources)){resource.data=null;resource.error=null;}renderUsers();renderFares();renderRoutes();
+        for(const resource of Object.values(resources)){resource.data=null;resource.error=null;}renderFares();renderRoutes();
         const results=await Promise.allSettled([
             apiRequest('/api/users',{authenticated:true}).then(registeredUsers),
             apiRequest('/api/fares',{authenticated:true}).then(data=>adminRecords(data.fares)),
@@ -94,11 +89,11 @@ async function loadAll(){
             if(results[index].status==='fulfilled')resources[name].data=results[index].value;
             else{resources[name].error=results[index].reason;if(results[index].reason.status===403)deny(results[index].reason);}
         }
-        if(authorized){renderUsers();renderFares();renderRoutes();}
+        if(authorized){renderFares();renderRoutes();await portal.load();if(!get('admin-verification').hidden)await verification.refresh();}
     }catch(error){deny(error);}
     finally{busy=false;get('refresh-admin').disabled=false;}
 }
-for(const [id,event,render] of [['user-search','input',renderUsers],['user-role','change',renderUsers],['admin-fare-search','input',renderFares],['admin-discount','change',renderFares],['admin-fare-sort','change',renderFares],['admin-route-search','input',renderRoutes],['admin-route-sort','change',renderRoutes]])get(id).addEventListener(event,()=>{closeDetails(false);render();});
+for(const [id,event,render] of [['admin-fare-search','input',renderFares],['admin-discount','change',renderFares],['admin-fare-sort','change',renderFares],['admin-route-search','input',renderRoutes],['admin-route-sort','change',renderRoutes]])get(id).addEventListener(event,()=>{closeDetails(false);render();});
 get('refresh-admin').addEventListener('click',loadAll);
 get('admin-close-details').addEventListener('click',()=>closeDetails());
 function startDetail(title,trigger){const version=++detailVersion;detailNavigation.open(trigger);details.hidden=false;get('admin-detail-title').textContent=title;get('admin-detail-status').hidden=true;get('admin-detail-values').replaceChildren();get('admin-map-panel').hidden=true;map?.clear();return version;}

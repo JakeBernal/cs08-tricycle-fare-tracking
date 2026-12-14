@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { requireReviewer } from '../middleware/eligibilityAccess.js';
 import { requireSyntheticMode, documentLimits } from './documentStorage.js';
 import { EligibilityError, requireId, requireTransition, instant, sqlDate, decisionReason, approvalDates, effectiveEligibility } from './eligibilityPolicy.js';
+import { evidenceType } from './registrationEvidence.js';
 
 const applicationSelect = `SELECT a.*, CAST(a.valid_from AS CHAR) AS valid_from, CAST(a.valid_until AS CHAR) AS valid_until,
     CAST(a.enrollment_ends_at AS CHAR) AS enrollment_ends_at FROM eligibility_applications a`;
@@ -114,7 +115,7 @@ export function createEligibilityService({ database, storage, environment = 'dis
                 return { id: result.insertId, status: 'draft', revision: 1 };
             });
         },
-        async addDocument({ actorId, applicationId, expectedRevision, bytes, filename, mimeType, synthetic, expiresAt = null }) {
+        async addDocument({ actorId, applicationId, expectedRevision, bytes, filename, mimeType, synthetic, expiresAt = null, documentType=null }) {
             gate();
             if (expiresAt != null && (!Number.isFinite(instant(expiresAt)) || instant(expiresAt) <= now())) throw new EligibilityError('Invalid evidence expiry.');
             if (!storage) throw new EligibilityError('Private storage is unavailable.', 503);
@@ -122,6 +123,7 @@ export function createEligibilityService({ database, storage, environment = 'dis
             return transaction(async (connection, createdKeys) => {
                 const { accounts, person, app } = await context(connection, actorId, applicationId);
                 requireOwner(accounts, app, actorId); revision(app, expectedRevision);
+                if(documentType)evidenceType(app.category,documentType);
                 if (app.status !== 'draft' || person.current_application_id !== app.id) throw new EligibilityError('Only the current draft accepts evidence.', 409);
                 const rows = await documents(connection, app.id);
                 if (rows.length >= limits.maxFiles) throw new EligibilityError('Application document limit reached.', 413);
@@ -131,7 +133,7 @@ export function createEligibilityService({ database, storage, environment = 'dis
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)`, [app.id, actorId, stored.key, stored.mimeType, stored.byteSize, stored.width, stored.height, stored.sha256, expiresAt == null ? null : sqlDate(instant(expiresAt)), sqlDate(now())]);
                 if (storage.transactional) await storage.write(connection, result.insertId, stored);
                 await connection.execute('UPDATE eligibility_applications SET revision = revision + 1 WHERE id = ?', [app.id]);
-                await event(connection, app, actorId, 'document_added', app.status, app.status, null, result.insertId);
+                await event(connection, app, actorId, 'document_added', app.status, app.status, documentType?'Evidence type: '+documentType:null, result.insertId);
                 return { id: result.insertId, revision: app.revision + 1 };
             }, { storageLock: true });
         },

@@ -10,6 +10,7 @@ export function initializePassengerEligibility() {
         const category = create.elements.category.value;
         get('eligibility-requirements').textContent = config.requirements[category];
         get('enrollment-field').hidden = category !== 'student'; create.elements.enrollment_end.required = category === 'student';
+        const types=get('eligibility-document-type');types.replaceChildren();for(const [value,label]of Object.entries(config.documentTypes?.[category]||{})){const option=el('option',label);option.value=value;types.append(option);}
         get('upload-limits').textContent = `Synthetic JPEG/PNG only; ${Math.floor(config.limits.maxBytes / 1024)} KiB maximum, ${config.limits.maxWidth} × ${config.limits.maxHeight} pixels, ${config.limits.maxPixels.toLocaleString()} total pixels, ${config.limits.maxFiles} files per application. Use a simple filename. No real identity or medical documents.` + (config.retentionDays ? ` Use operator-provided fixture files unchanged. Synthetic previews are available for ${config.retentionDays} days after upload.` : '');
     }
     function controls(disabled) {
@@ -94,7 +95,7 @@ export function initializePassengerEligibility() {
         try { validateUpload(file,config,get('synthetic-confirm').checked); expiresAt = get('document-expiry').value ? validityEnd(get('document-expiry').value) : undefined; }
         catch (error) { setStatus(status,error.message); return; }
         mutate(async () => { await verificationRequest('/applications/' + detail.application.id + '/documents',{ method:'POST', expectedRevision:detail.application.revision,
-            documentUpload:{file,synthetic:true,expiresAt},timeoutMs:30000 }); upload.reset(); }, 'Synthetic evidence uploaded.');
+            documentUpload:{file,synthetic:true,expiresAt,documentType:get('eligibility-document-type').value},timeoutMs:30000 }); upload.reset(); }, 'Synthetic evidence uploaded.');
     });
     get('refresh-verification').addEventListener('click', () => { if (!busy) load().catch(error => setStatus(status,error.message)); });
     for (const [id,delta] of [['eligibility-prev',-1],['eligibility-next',1]]) get(id).addEventListener('click', () => { if (!busy) { page += delta; load().catch(error => setStatus(status,error.message)); } });

@@ -110,7 +110,7 @@ test('Registration ignores injected role, parameterizes hostile text and stores 
   return [{}];
  };
  const res=response();
- await register({body:{name:'<script>offline</script>',email:"user'@valid.test",password:'offline-password',role:'admin'}},res,e=>{throw e;});
+ await register({body:{name:'<script>offline</script>',email:"user'@valid.test",password:'offline-password',role:'admin',declaration_accepted:true}},res,e=>{throw e;});
  assert.equal(res.statusCode,201);assert.equal(res.body.user.role,'passenger');assert.equal(stored[3],'passenger');
  assert.notEqual(stored[2],'offline-password');assert.ok(await bcrypt.compare('offline-password',stored[2]));pool.execute=noDatabase;
 });

@@ -97,7 +97,7 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
             let filename; try { filename = decodeURIComponent(name); } catch { throw new EligibilityError('Invalid document filename.'); }
             await new Promise((resolve, reject) => raw({ type: ['image/jpeg','image/png'], limit: config().limits.maxBytes })(req, res, error => error ? reject(error) : resolve()));
             const document = await service(await storage()).addDocument({ actorId: req.user.id, applicationId, expectedRevision, bytes: req.body, filename,
-                mimeType: req.get('Content-Type'), synthetic: true, expiresAt: req.get('X-Document-Expires') || null });
+                mimeType: req.get('Content-Type'), synthetic: true, expiresAt: req.get('X-Document-Expires') || null,documentType:req.get('X-Document-Type')||null });
             res.status(201).json({ document });
         } catch (error) { next(error); } finally { activeUploads--; }
     });

@@ -20,6 +20,7 @@ export function eligibilityDatabase() {
         if (sql.startsWith('SELECT COUNT(*) AS total FROM eligibility_applications a WHERE')) {
             let rows = state.applications.filter(app => sql.includes('a.user_id <> ?') ? app.user_id !== values[0] : app.user_id === values[0]); let index = 1;
             for (const key of ['status','category']) if (sql.includes('a.' + key + ' = ?')) { const value = values[index++]; rows = rows.filter(app => app[key] === value); }
+            if(sql.includes('LOCATE')){const q=values[index].toLowerCase();rows=rows.filter(app=>{const user=state.users.find(user=>user.id===app.user_id);return [user?.name,user?.email].some(value=>value?.toLowerCase().includes(q));});}
             return [[{total:rows.length}]];
         }
         if (sql.startsWith('SELECT status, COUNT(*)')) {
@@ -31,13 +32,14 @@ export function eligibilityDatabase() {
             let rows = state.applications.filter(app => detail ? app.id === values[0] && (sql.includes('a.user_id <> ?') ? app.user_id !== values[1] : app.user_id === values[1]) : sql.includes('a.user_id <> ?') ? app.user_id !== values[0] : app.user_id === values[0]);
             if (!detail) {
                 let index = 1; for (const key of ['status','category']) if (sql.includes('a.' + key + ' = ?')) { const value = values[index++]; rows = rows.filter(app => app[key] === value); }
+                if(sql.includes('LOCATE')){const q=values[index].toLowerCase();rows=rows.filter(app=>{const user=state.users.find(user=>user.id===app.user_id);return [user?.name,user?.email].some(value=>value?.toLowerCase().includes(q));});}
                 const pagination=/LIMIT (\d+) OFFSET (\d+)$/.exec(sql);
                 const size=pagination?Number(pagination[1]):values.at(-2),offset=pagination?Number(pagination[2]):values.at(-1);
                 rows = rows.toSorted((a,b) => b.id-a.id).slice(offset, offset+size);
             }
-            return [structuredClone(rows.map(app => ({...app,passenger_name:state.users.find(user => user.id === app.user_id)?.name || 'Synthetic passenger'})))];
+            return [structuredClone(rows.map(app => ({...app,passenger_name:state.users.find(user => user.id === app.user_id)?.name || 'Synthetic passenger',passenger_email:state.users.find(user=>user.id===app.user_id)?.email,document_types:state.events.filter(event=>event.application_id===app.id&&event.event_type==='document_added'&&event.reason?.startsWith('Evidence type: ')).map(event=>event.reason.slice(15)).join(',')})))];
         }
-        if (sql.startsWith('SELECT id, mime_type')) return [structuredClone(state.documents.filter(doc => doc.application_id === values[0] && doc.user_id === values[1] && !doc.purged_at))];
+        if (sql.startsWith('SELECT id, mime_type')) return [structuredClone(state.documents.filter(doc => doc.application_id === values[0] && doc.user_id === values[1] && !doc.purged_at).map(doc=>({...doc,evidence_reason:state.events.find(event=>event.document_id===doc.id&&event.event_type==='document_added')?.reason})))];
         if (sql.startsWith('SELECT event_type, from_status')) return [structuredClone(state.events.filter(event => event.application_id === values[0]))];
         if (sql.startsWith("UPDATE eligibility_documents SET validation_status = 'purged'")) { Object.assign(state.documents.find(doc => doc.id === values[1]),{validation_status:'purged',purged_at:values[0]}); return [{}]; }
         if (sql.startsWith('INSERT INTO activity_logs')) { state.activity_logs.push({user_id:values[0],action:values[1],description:values[2]}); return [{}]; }
@@ -72,7 +74,7 @@ export function eligibilityDatabase() {
         if (sql.startsWith('UPDATE eligibility_applications SET status = ?')) {
             const app = state.applications.find(app => app.id === values[9]);
             if (values[0] === 'approved' && state.applications.some(other => other.id !== app.id && other.user_id === app.user_id && other.status === 'approved')) throw new Error('Unique approved_user_id');
-            Object.assign(app, { status: values[0], reviewed_by: values[1], decision_reason: values[2], valid_from: values[3], valid_until: values[4], revision: app.revision + 1 }); return [{}];
+            Object.assign(app, { status: values[0], reviewed_by: values[1], decision_reason: values[2], valid_from: values[3], valid_until: values[4], revision: app.revision + 1,...(values[0]==='submitted'?{submitted_at:values[6]}:{}),...(['approved','rejected','revoked'].includes(values[0])?{decided_at:values[8]}:{}) }); return [{}];
         }
         if (sql.startsWith('INSERT INTO eligibility_events')) {
             if (db.failEvent) throw new Error('Synthetic audit failure');

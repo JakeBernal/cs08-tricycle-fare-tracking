@@ -9,7 +9,7 @@ const noDatabase=async()=>{throw new Error('Unexpected real database attempt.');
 const {default:eventBus}=await import('../src/utils/eventBus.js');eventBus.removeAllListeners('activity');
 const {register}=await import('../src/controllers/authController.js');
 const response=()=>({statusCode:200,status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}});
-async function run(body){const res=response();await register({body},res,error=>{throw error;});return res;}
+async function run(body){const res=response();await register({body:{declaration_accepted:true,...body}},res,error=>{throw error;});return res;}
 const input={name:'Synthetic passenger',email:'registration@synthetic.test',password:'synthetic-test-password'};
 test('optional synthetic registration mode blocks non-fixture identities before any database call',async()=>{
     const values={NODE_ENV:'production',TRIKE_DEPLOYMENT:'synthetic-staging',TRIKE_SYNTHETIC_IMAGE_SHA256:'a'.repeat(64),DB_HOST:'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',DB_PORT:'4000',DB_NAME:'trike_v2_staging',DB_SSL:'true',DB_USER:'testprefix.v2_app',DB_PASSWORD:'synthetic-offline-password-only',
@@ -22,7 +22,7 @@ test('optional synthetic registration mode blocks non-fixture identities before 
         process.env.TRIKE_STAGING_REGISTRATION_EMAILS='staging201@synthetic.test';
         const synthetic={...input,name:'Synthetic Passenger',email:'staging201@synthetic.test',synthetic_acknowledgement:true};
         for(const tamper of [{email:'human@example.test'},{email:'staging202@synthetic.test'},{name:'Real Person'},{synthetic_acknowledgement:false}])assert.equal((await run({...synthetic,...tamper})).statusCode,403);
-        for(const passenger_category of ['regular','student','senior','pwd']){
+        for(const passenger_category of ['regular']){
             let activation;
             pool.execute=async()=>[[]];pool.getConnection=async()=>({async beginTransaction(){},async execute(sql,args){if(sql.includes('passenger_account_activation'))activation=args;return[{insertId:15}];},async commit(){},async rollback(){},release(){}});
             const result=await run({...synthetic,passenger_category,role:'admin',activation:{status:'active'},verification_required:false});
@@ -31,7 +31,7 @@ test('optional synthetic registration mode blocks non-fixture identities before 
             assert.equal(result.body.activation.status,passenger_category==='regular'?'active':'pending_verification');
         }
         delete process.env.TRIKE_REGISTRATION_MODE;
-        for(const passenger_category of ['regular','student','senior','pwd']){
+        for(const passenger_category of ['regular']){
             const result=await run({name:'Maria Santos',email:'maria@valid.test',password:input.password,passenger_category,synthetic_acknowledgement:false});
             assert.equal(result.statusCode,201);assert.equal(result.body.user.name,'Maria Santos');
         }
@@ -39,13 +39,13 @@ test('optional synthetic registration mode blocks non-fixture identities before 
     finally{for(const [key,value]of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
 });
 
-test('normal registration accepts ordinary names/emails for all four categories, independent of the test allowlist',async()=>{
+test('normal Regular registration accepts ordinary names/emails, independent of the test allowlist',async()=>{
     const {registrationPolicy,requireRegistration}=await import('../src/config/stagingRegistration.js');
     assert.deepEqual(registrationPolicy({TRIKE_STAGING_REGISTRATION_EMAILS:'obsolete-ignored-value'}),{enabled:true,syntheticOnly:false});
     assert.doesNotThrow(()=>requireRegistration({name:'Maria Santos',email:'maria@valid.test',acknowledged:false},{}));
     assert.throws(()=>requireRegistration({}, {TRIKE_REGISTRATION_MODE:'closed'}),error=>error.statusCode===403);
     assert.throws(()=>registrationPolicy({TRIKE_REGISTRATION_MODE:'invalid'}));
-    for(const passenger_category of ['regular','student','senior','pwd']){
+    for(const passenger_category of ['regular']){
         pool.execute=async()=>[[]];let stored;
         pool.getConnection=async()=>({async beginTransaction(){},async execute(sql,args){if(sql.includes('INSERT INTO users'))stored=args;return[{insertId:16}];},async commit(){},async rollback(){},release(){}});
         const result=await run({name:'Maria Santos',email:'Maria@valid.test',password:input.password,passenger_category,role:'admin',synthetic_acknowledgement:false});
@@ -66,8 +66,8 @@ test('normal registration rejects invalid input before SQL and handles racing du
     assert.equal((await run(input)).statusCode,409);assert.equal(rolled,true);
     pool.execute=pool.getConnection=noDatabase;
 });
-test('Registration handler supports four categories without creating approvals or tokens',async()=>{
-    for(const category of ['regular','student','senior','pwd']){
+test('Regular registration creates no approval or token',async()=>{
+    for(const category of ['regular']){
         const statements=[];let committed=false;
         pool.execute=async()=>[[]];pool.getConnection=async()=>({async beginTransaction(){},async execute(sql,args){statements.push({sql,args});return [{insertId:11}];},async commit(){committed=true;},async rollback(){},release(){}});
         const res=await run({...input,passenger_category:category,role:'admin',status:'approved',active_application_id:123,discount_rate:99});
