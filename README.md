@@ -1,12 +1,19 @@
 # TRIKE | CS-08 Tricycle Fare Tracking System
 
+V2 coordinated registration, activation and **Batch 4 automatic discounts**:
+[implementation, operator deployment and browser acceptance](docs/batch4-automatic-discounts.md).
+Normal registration accepts ordinary names/emails; special accounts need approval.
+Hosted documents remain restricted to approved synthetic fixtures. Authenticated
+discounts now use current database approval; guest category previews are hypothetical.
+This update requires no migration after 0001–0004 and does not deploy itself.
+
 Batch 2 development foundation: [eligibility schema, private synthetic storage,
 reviewer authorization and migration recovery](docs/eligibility-foundation.md).
 That foundation did not activate verification in the production application or mount eligibility routes.
 
 Batch 3 connects [registration, profile applications and designated-admin review](docs/passenger-verification.md)
-behind a disabled-by-default synthetic local-test gate. Its routes do not enable
-production document collection or automatic fare discounts.
+behind a disabled-by-default synthetic local-test gate. Batch 4 connects those
+approvals to fares in the enabled V2 environment; real document collection remains disabled.
 
 > **December 11, 2026 verified milestone:** the public system runs at
 > [trike-cs08.onrender.com](https://trike-cs08.onrender.com) on Render with
@@ -414,7 +421,7 @@ GET routes/fares totals count loaded records, capped at 100, not lifetime histor
 | --- | --- |
 | Register | Trimmed nonempty name up to 100 JS characters; normalized email up to 150 and basic email regex; password at least 8 characters and at most 72 UTF-8 bytes. Confirm password is frontend-only. Public role always passenger. Duplicate email 409; reserved demonstration domain blocked in production. |
 | Login | Nonempty strings, email up to 150 trimmed characters, password at most 72 UTF-8 bytes. Invalid account/password is generic 401. |
-| Calculate/save | Trimmed origin/destination strings of 2-200 characters; equal case-insensitive endpoints rejected. discount_type defaults to none; allowed none/student/senior/pwd. IDs, totals and coordinates in a client body cannot override authoritative backend calculation. |
+| Calculate/save | Trimmed origin/destination strings of 2-200 characters; equal case-insensitive endpoints rejected. discount_type defaults to none; allowed none/student/senior/pwd. Guest preview categories are hypothetical. Authenticated preview/save derives one category from current approval, ignoring claimed entitlement. IDs, totals and coordinates in a client body cannot override authoritative backend calculation. |
 | Settings body | Exactly the seven authoritative fields are read: base_fare, included_km, rate_per_km, minimum_fare, student_discount, senior_discount, pwd_discount. Values must be finite nonnegative numbers; discounts at most 100. Money maximum 99999999.99, 2 decimal places; included_km maximum 99999.999, 3 places. |
 | Settings version | GET/PUT emit ETag. Optional If-Match must be a quoted positive decimal version: malformed 400; stale or missing/multiple active state 409. Updated UI sends its reviewed version. Legacy callers omitting it keep serialized last-write-wins semantics. |
 | Duplicate saves | Optional Idempotency-Key is 16-128 ASCII letters/digits/underscore/hyphen. Per-owner normalized content is guarded even with a different key. In-flight, completed or uncertain duplicates receive 409 within the retained ten-minute window; no old success response is replayed. |
