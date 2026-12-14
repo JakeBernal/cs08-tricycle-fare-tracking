@@ -9,6 +9,8 @@
 // Updated: December 8, 2026
 // Improvement: Safe external API error responses
 
+import { logRuntimeError } from '../utils/runtimeError.js';
+
 const errorLabels = {
     502: 'Bad Gateway',
     503: 'Service Unavailable',
@@ -63,10 +65,7 @@ export function errorHandler(error, req, res, next) {
     if (error.type === 'entity.too.large') message = 'Request body is too large.';
 
     if (statusCode >= 500) {
-        console.error(
-            `[${req.requestId}]`,
-            error.message
-        );
+        logRuntimeError(error,{requestId:req.requestId,operation:'api.request'});
 
         // Hide unexpected internal error details.
         message = 'An internal server error occurred.';

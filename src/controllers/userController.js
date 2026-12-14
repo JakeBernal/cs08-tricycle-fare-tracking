@@ -11,7 +11,7 @@ import { eligibilityConfig } from '../config/eligibility.js';
 // Retrieve all users - administrator only
 export async function getUsers(req, res, next) {
     try {
-        const [users] = await pool.query(`
+        const [users] = await pool.execute(`
             SELECT id, name, email, role, created_at
             FROM users
             ORDER BY id ASC

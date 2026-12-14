@@ -31,7 +31,9 @@ export function eligibilityDatabase() {
             let rows = state.applications.filter(app => detail ? app.id === values[0] && (sql.includes('a.user_id <> ?') ? app.user_id !== values[1] : app.user_id === values[1]) : sql.includes('a.user_id <> ?') ? app.user_id !== values[0] : app.user_id === values[0]);
             if (!detail) {
                 let index = 1; for (const key of ['status','category']) if (sql.includes('a.' + key + ' = ?')) { const value = values[index++]; rows = rows.filter(app => app[key] === value); }
-                rows = rows.toSorted((a,b) => b.id-a.id).slice(values.at(-1), values.at(-1)+values.at(-2));
+                const pagination=/LIMIT (\d+) OFFSET (\d+)$/.exec(sql);
+                const size=pagination?Number(pagination[1]):values.at(-2),offset=pagination?Number(pagination[2]):values.at(-1);
+                rows = rows.toSorted((a,b) => b.id-a.id).slice(offset, offset+size);
             }
             return [structuredClone(rows.map(app => ({...app,passenger_name:state.users.find(user => user.id === app.user_id)?.name || 'Synthetic passenger'})))];
         }

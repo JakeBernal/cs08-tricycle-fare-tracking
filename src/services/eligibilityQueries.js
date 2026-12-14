@@ -40,8 +40,12 @@ export function createEligibilityQueries(database, service) {
             let where = reviewer ? 'a.user_id <> ?' : 'a.user_id = ?';
             for (const key of ['status','category']) if (options[key]) { where += ` AND a.${key} = ?`; parameters.push(options[key]); }
             const [[count]] = await database.execute('SELECT COUNT(*) AS total FROM eligibility_applications a WHERE ' + where, parameters);
+            // pageOptions permits only bounded integers. TiDB 8.5 rejects the
+            // DOUBLE types mysql2 encodes for numeric LIMIT/OFFSET bindings.
+            // Interpolate only those validated integers; bind all identities
+            // and category/status filters as before.
             const [rows] = await database.execute(`SELECT ${selectApplication}${reviewer ? ', u.name AS passenger_name' : ''} FROM eligibility_applications a
-                ${reviewer ? 'JOIN users u ON u.id = a.user_id' : ''} WHERE ${where} ORDER BY a.id DESC LIMIT ? OFFSET ?`, [...parameters, options.pageSize, options.offset]);
+                ${reviewer ? 'JOIN users u ON u.id = a.user_id' : ''} WHERE ${where} ORDER BY a.id DESC LIMIT ${options.pageSize} OFFSET ${options.offset}`, parameters);
             const counts = {};
             if (reviewer) {
                 const [groups] = await database.execute('SELECT status, COUNT(*) AS total FROM eligibility_applications WHERE user_id <> ? GROUP BY status', [actorId]);

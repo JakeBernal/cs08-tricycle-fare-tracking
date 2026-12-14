@@ -21,7 +21,7 @@ function formatSettings(settings) {
 // Public endpoint: retrieve active fare rules
 export async function getFareSettings(req, res, next) {
     try {
-        const [rows] = await pool.query(`
+        const [rows] = await pool.execute(`
             SELECT * FROM fare_settings
             WHERE is_active = TRUE
             ORDER BY id DESC

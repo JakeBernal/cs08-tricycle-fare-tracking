@@ -8,6 +8,7 @@ import { createEligibilityQueries } from '../services/eligibilityQueries.js';
 import { EligibilityError, requireId } from '../services/eligibilityPolicy.js';
 import { createReviewerMiddleware } from '../middleware/eligibilityAccess.js';
 import { createRateLimit } from '../middleware/rateLimit.js';
+import { logRuntimeError } from '../utils/runtimeError.js';
 
 export function privateDocumentHeaders(res, mimeType) {
     res.setHeader('Content-Type', mimeType);
@@ -29,7 +30,9 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
     let nextCleanup = 0, cleanupPromise;
     const cleanup = () => {
         if (!cleanupPromise && Date.now() >= nextCleanup) {
-            cleanupPromise = service().cleanupStorage().then(() => { nextCleanup = Date.now() + 60000; }).finally(() => { cleanupPromise = null; });
+            cleanupPromise = service().cleanupStorage().then(() => { nextCleanup = Date.now() + 60000; }).catch(error => {
+                logRuntimeError(error,{operation:'eligibility.retention'}); throw error;
+            }).finally(() => { cleanupPromise = null; });
         }
         return cleanupPromise;
     };
@@ -53,7 +56,10 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
                 await cleanup();
             }
             next();
-        } catch { res.status(503).json({ error: 'Service Unavailable', message: 'Verification is temporarily unavailable. Please try again later.', statusCode: 503 }); }
+        } catch (error) {
+            logRuntimeError(error,{requestId:req.requestId,operation:'eligibility.gate'});
+            res.status(503).json({ error: 'Service Unavailable', message: 'Verification is temporarily unavailable. Please try again later.', statusCode: 503 });
+        }
     };
     const storage = async () => {
         const options = config();
@@ -113,6 +119,7 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
     const errors = (error, req, res, next) => {
         if (res.headersSent) return next(error);
         const statusCode = error.type === 'entity.too.large' ? 413 : Number.isInteger(error.statusCode) && error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 503;
+        if(statusCode>=500)logRuntimeError(error,{requestId:req.requestId,operation:'eligibility.request'});
         const message = statusCode === 413 ? 'The document exceeds the configured upload limit.' : statusCode >= 500 ? 'Verification is unavailable. Reload before retrying an uncertain change.' : error.message;
         res.status(statusCode).json({ error: 'Request Error', message, statusCode });
     };
