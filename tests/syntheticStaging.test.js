@@ -23,10 +23,11 @@ test('ordinary production and incomplete or wrong cloud staging stay disabled or
 });
 test('runtime grants permit exact DML tables but no DDL, guard or reviewer writes',()=>{
     const row=sql=>({grant:sql+' TO synthetic'});
-    const grants=[row('GRANT SELECT ON `trike\\_v2\\_staging`.*'),...runtimeWritableTables.map(table=>row('GRANT INSERT, UPDATE'+(table==='eligibility_storage_quota'?'':', DELETE')+' ON `trike_v2_staging`.`'+table+'`'))];
+    const grants=[row('GRANT INSERT ON `trike_v2_staging`.`passenger_account_activation`'),row('GRANT SELECT ON `trike\\_v2\\_staging`.*'),...runtimeWritableTables.map(table=>row('GRANT INSERT, UPDATE'+(table==='eligibility_storage_quota'?'':', DELETE')+' ON `trike_v2_staging`.`'+table+'`'))];
     assert.doesNotThrow(()=>verifyStagingGrants(grants,'runtime'));
     for(const extra of ['GRANT ALL PRIVILEGES ON *.*','GRANT UPDATE ON `trike_v2_staging`.`trike_staging_guard`','GRANT UPDATE ON `trike_v2_staging`.`eligibility_reviewers`','GRANT SELECT ON trike_v2_staging.*'])assert.throws(()=>verifyStagingGrants([...grants,row(extra)],'runtime'));
     assert.throws(()=>verifyStagingGrants(grants.slice(1),'runtime'));
+    for(const privilege of ['UPDATE','DELETE','INSERT, UPDATE'])assert.throws(()=>verifyStagingGrants([...grants,row('GRANT '+privilege+' ON `trike_v2_staging`.`passenger_account_activation`')],'runtime'));
 });
 test('BLOB verification shares explicit reset/target guards and exclusive modes',()=>{
     const args=['--verify','--confirm=trike_v2_staging','--confirm-instance=trike-v2-staging','--reset-synthetic-tables','--blob-only'];

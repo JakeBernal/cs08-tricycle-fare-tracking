@@ -13,6 +13,8 @@ import { recordAccountActivity } from '../utils/eventBus.js';
 import { blockedDemoIdentity, runtimeConfig } from '../config/security.js';
 import { eligibilityConfig } from '../config/eligibility.js';
 import { registerPassenger } from '../services/passengerRegistration.js';
+import { requireSyntheticRegistration } from '../config/stagingRegistration.js';
+import { passengerActivation } from '../services/passengerActivation.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = runtimeConfig().jwtTtl;
@@ -36,7 +38,6 @@ function sendError(res, statusCode, message) {
 // Register a new passenger
 export async function register(req, res, next) {
     try {
-        if (eligibilityConfig().staging) return sendError(res, 403, 'Synthetic staging accounts are provisioned privately by the operator.');
         const { name, email, password, passenger_category = 'regular' } = req.body || {};
         if (!['regular', 'student', 'senior', 'pwd'].includes(passenger_category)) return sendError(res, 400, 'Invalid passenger category.');
         const verificationEnabled = eligibilityConfig().enabled;
@@ -52,6 +53,10 @@ export async function register(req, res, next) {
 
         const cleanName = name.trim();
         const cleanEmail = email.trim().toLowerCase();
+        if (eligibilityConfig().staging) {
+            try { requireSyntheticRegistration({name:cleanName,email:cleanEmail,acknowledged:req.body.synthetic_acknowledgement}); }
+            catch(error) { if(error.statusCode===403)return sendError(res,403,error.message);throw error; }
+        }
 
         if (blockedDemoIdentity(cleanEmail)) return sendError(res, 400, 'This email domain is reserved for demonstration accounts.');
 
@@ -115,7 +120,8 @@ export async function register(req, res, next) {
                 role: 'passenger',
                 passenger_category
             },
-            eligibility: { status: 'unverified', application_required: passenger_category !== 'regular' }
+            eligibility: { status: 'unverified', application_required: passenger_category !== 'regular' },
+            activation: {status:passenger_category==='regular'?'active':'pending_verification',verification_required:passenger_category!=='regular'}
         });
 
     } catch (error) {
@@ -161,6 +167,7 @@ export async function login(req, res, next) {
         if (!user || !passwordMatches || blockedDemoIdentity(user.email)) {
             return sendError(res, 401, 'Invalid email or password.');
         }
+        const activation = await passengerActivation(pool,user,{enabled:eligibilityConfig().enabled});
 
         // Generate signed authentication token
         const token = jwt.sign(
@@ -188,7 +195,8 @@ export async function login(req, res, next) {
                 id: user.id,
                 name: user.name,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                activation
             }
         });
 

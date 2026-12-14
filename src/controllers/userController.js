@@ -5,6 +5,8 @@
 // Description: User account API controller
 
 import pool from '../db/pool.js';
+import { passengerActivation } from '../services/passengerActivation.js';
+import { eligibilityConfig } from '../config/eligibility.js';
 
 // Retrieve all users - administrator only
 export async function getUsers(req, res, next) {
@@ -68,7 +70,7 @@ export async function getUserById(req, res, next) {
         }
 
         res.status(200).json({
-            user: rows[0]
+            user: {...rows[0],activation:req.user.id===id ? req.user.activation : await passengerActivation(pool,rows[0],{enabled:eligibilityConfig().enabled})}
         });
 
     } catch (error) {

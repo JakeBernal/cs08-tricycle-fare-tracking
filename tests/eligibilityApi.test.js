@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { eligibilityDatabase } from './helpers/eligibilityDatabase.js';
 import { blobDatabase } from './helpers/blobDatabase.js';
 import { stagingDocumentLimits } from '../src/config/syntheticStaging.js';
+import { passengerActivation, activationAccess } from '../src/services/passengerActivation.js';
 import { createEligibilityRouters } from '../src/routes/eligibilityRoutes.js';
 import { eligibilityConfig, publicEligibilityConfig } from '../src/config/eligibility.js';
 import { normalizeImage, documentLimits } from '../src/services/documentStorage.js';
@@ -22,9 +23,10 @@ async function setup(t, changes = {}) {
     const storage = { limits:config.limits,
         async put(input) { const normalized = await normalizeImage(input,config.limits); const key = String(++keySequence).padStart(64,'0');objects.set(key,normalized.bytes);return {key,...normalized}; },
         async read(key) { return objects.get(key); }, async remove(key) { objects.delete(key); }, async cleanup() { return 0; } };
-    const authenticate = (req,res,next) => { const id = Number(req.get('X-Test-User')); const user = database.state.users.find(user => user.id===id); if (!user) return res.status(401).json({message:'Test authentication required.'}); req.user={id:user.id,role:req.get('X-Test-Role') || user.role};next(); };
+    const authenticate = async (req,res,next) => { const id = Number(req.get('X-Test-User')); const user = database.state.users.find(user => user.id===id); if (!user) return res.status(401).json({message:'Test authentication required.'}); req.user={id:user.id,role:req.get('X-Test-Role') || user.role,activation:await passengerActivation(database,user)};activationAccess(req,res,next); };
     const routers = createEligibilityRouters({database,authenticate,getConfig:()=>config,storageFactory:async()=>storage});
     const app = express(); app.use(express.json({limit:'100kb'}));app.use('/api/eligibility',routers.passenger);app.use('/api/admin/eligibility',routers.admin);
+    app.get('/api/fares',authenticate,(req,res)=>res.json({fares:[]}));
     const server = app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
     const base = 'http://127.0.0.1:' + server.address().port;
     async function request(path,{user=1,method='GET',body,revision,headers={},raw}={}) {
@@ -54,6 +56,23 @@ test('cloud verification rejects identities outside operator-created synthetic a
     const f=await setup(t,{provider:'database',staging:true,environment:'synthetic-staging',limits:stagingDocumentLimits}),execute=f.database.execute;
     f.database.execute=async(sql,params)=>sql.startsWith('SELECT email FROM users')?[[{email:'human@example.invalid'}]]:execute(sql,params);
     assert.equal((await f.request(f.root+'/me')).status,503);assert.equal(f.database.state.payloads.length,0);
+});
+
+test('pending BLOB applicant can reject/resubmit/approve through HTTP while protected fare access stays gated',async t=>{
+    const f=await setup(t,{provider:'database',staging:true,environment:'synthetic-staging',limits:stagingDocumentLimits});
+    f.database.state.activations.push({user_id:1,verification_required:1});
+    assert.equal((await f.request('/api/fares')).status,403);
+    assert.equal((await f.request(f.root+'/me')).data.activation.status,'pending_verification');
+    const first=await f.submitted();
+    assert.equal((await f.request(f.admin+'/applications/'+first.id+'/decision',{user:3,method:'POST',revision:first.revision,body:{decision:'rejected',reason:'Correct synthetic evidence.'}})).status,200);
+    assert.equal((await f.request('/api/fares')).status,403);
+    const next=await f.submitted();
+    assert.equal(f.database.state.applications[1].previous_application_id,first.id);
+    const decision=await f.request(f.admin+'/applications/'+next.id+'/decision',{user:3,method:'POST',revision:next.revision,body:{decision:'approved',valid_from:new Date(Date.now()-60000).toISOString(),valid_until:new Date(Date.now()+86400000).toISOString()}});
+    assert.equal(decision.status,200);
+    assert.equal((await f.request(f.root+'/me')).data.activation.status,'active');
+    assert.equal((await f.request('/api/fares')).status,200);
+    assert.equal((await f.request(f.admin+'/applications/'+next.id,{user:3})).data.activation.status,'active');
 });
 test('Public configuration exposes limits/instructions but never paths or credentials',()=>{
     const config=eligibilityConfig({NODE_ENV:'production',DB_HOST:'127.0.0.1',DB_NAME:'trike_v2_test',ELIGIBILITY_ENABLED:'true',ELIGIBILITY_SYNTHETIC_ONLY:'true',ELIGIBILITY_STORAGE_ROOT:'private-root'});

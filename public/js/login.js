@@ -4,7 +4,7 @@ initializePasswords();
 const form = document.getElementById('login-form');
 const status = document.getElementById('form-status');
 const params = new URLSearchParams(window.location.search);
-if (params.get('registered') === '1') setStatus(status, 'Account created. Log in with your email and password, then open Discount Verification in your passenger profile for application instructions. Category selection does not grant approval.', 'success');
+if (params.get('registered') === '1') setStatus(status, params.get('verification')==='required'?'Account created with limited access. Log in and complete Discount Verification. Full account access requires reviewer approval.':'Account created and active. Log in with your email and password.', 'success');
 else if (params.get('reason') === 'expired') setStatus(status, 'Your session has expired. Please log in again.');
 else if (params.get('reason') === 'logout') setStatus(status, 'You have been logged out.', 'success');
 form.addEventListener('submit', async event => {

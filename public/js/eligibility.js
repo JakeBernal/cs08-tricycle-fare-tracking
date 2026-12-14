@@ -56,9 +56,10 @@ export function initializePassengerEligibility() {
         if (!config.enabled) { get('verification-content').hidden = true; setStatus(status,config.message,'loading'); return; }
         const [loadedSummary, list] = await Promise.all([verificationRequest('/me'),verificationRequest('/applications?page=' + page)]);
         summary = loadedSummary; lastList = list;
+        window.dispatchEvent(new CustomEvent('activation-updated',{detail:summary.activation}));
         if (!categoryInitialized) { create.elements.category.value = summary.declared_category === 'regular' ? 'student' : summary.declared_category; categoryInitialized = true; }
         const target = get('verification-summary'); target.replaceChildren();
-        values(target,[['Declared category',categoryLabels[summary.declared_category]],['Current effective eligibility', categoryLabels[summary.effective.category] + ' · ' + statusLabels[summary.effective.status]]]);
+        values(target,[['Account access',summary.activation?.status==='pending_verification'?'Pending verification — limited access':'Active'],['Declared category',categoryLabels[summary.declared_category]],['Current effective eligibility', categoryLabels[summary.effective.category] + ' · ' + statusLabels[summary.effective.status]]]);
         instructions();
         const current = list.applications.find(app => app.id === summary.current_application_id);
         create.hidden = current ? ['draft','submitted'].includes(current.status) : false;

@@ -11,7 +11,7 @@ function validUser(user) {
 export function saveSession(token, user) {
     if (typeof token !== 'string' || !token || !validUser(user)) throw new Error('The server returned incomplete account information. Please try again.');
     try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } }));
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role, activation:user.activation } }));
     } catch { throw new Error('Allow session storage in your browser to log in.'); }
 }
 export function clearSession() { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* Nothing persisted. */ } }

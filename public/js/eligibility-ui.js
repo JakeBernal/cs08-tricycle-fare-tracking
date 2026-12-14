@@ -31,6 +31,7 @@ export function values(target, rows) {
 }
 export function renderApplication(target, detail) {
     const app = detail.application;
+    if(detail.activation)values(target,[['Passenger account access',detail.activation.status==='pending_verification'?'Pending verification — approval required for full access':'Active']]);
     values(target, [['Application', '#' + app.id], ['Category',categoryLabels[app.category]], ['Status',statusLabels[app.status]],
         ['Current validity',statusLabels[app.effective_status || app.status]],
         ['Submitted', app.submitted_at ? dateNode(app.submitted_at) : 'Not submitted'], ['Decision date', app.decided_at ? dateNode(app.decided_at) : 'Not decided'],

@@ -2,11 +2,17 @@
 // Transactional SQL double only; never imports a driver or application pool.
 export function eligibilityDatabase() {
     const state = { users: [{ id: 1, role: 'passenger' }, { id: 2, role: 'passenger' }, { id: 3, role: 'admin' }, { id: 4, role: 'admin' }],
-        reviewers: [{ user_id: 3, revoked_at: null }], profiles: [], applications: [], documents: [], events: [],
+        reviewers: [{ user_id: 3, revoked_at: null }], activations: [], profiles: [], applications: [], documents: [], events: [],
         fares: [{ id: 81, discount_type: 'student', total_fare: '20.00' }], settings: [{ id: 9, is_active: 0 }], activity_logs: [] };
     const db = { state, queries: [], failEvent: false, failCommit: false, commits: 0, lock: 1, locks: 0, releases: 0, destroyed: 0 };
     db.execute = async (source, values = []) => {
         const sql = source.replace(/\s+/g, ' ').trim(); db.queries.push(sql);
+        if(sql.startsWith('SELECT r.verification_required')){
+            const row=state.activations.find(row=>row.user_id===values[0]);if(!row)return[[]];
+            const profile=state.profiles.find(row=>row.user_id===values[0]);
+            const app=state.applications.find(row=>row.id===profile?.active_application_id&&row.user_id===values[0]);
+            return[[{...row,...app}]];
+        }
         if (sql.includes('GET_LOCK')) { db.locks++; return [[{ acquired: db.lock }]]; }
         if (sql.includes('RELEASE_LOCK')) { db.releases++; return [[{ released: 1 }]]; }
         if (sql.startsWith('SELECT version FROM schema_migrations')) return [db.schemaReady === false ? [] : [{version:2}]];

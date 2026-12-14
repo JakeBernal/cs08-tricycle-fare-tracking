@@ -68,13 +68,17 @@ export function verifyStagingGrants(rows, purpose) {
             if(grant[1]==='USAGE'&&scope==='*.*')continue;
             if(grant[1]==='SELECT'&&scope==='trike\\_v2\\_staging.*'){found.add('SELECT');continue;}
             const table=scope.startsWith('trike_v2_staging.')?scope.slice('trike_v2_staging.'.length):'';
+            if(table==='passenger_account_activation'){
+                if(grant[1]!=='INSERT')throw new Error('Activation registration INSERT only required.');
+                found.add(table+':INSERT');continue;
+            }
             if(!runtimeWritableTables.includes(table))throw new Error('Restricted staging runtime table grants required.');
             for(const privilege of grant[1].split(',').map(value=>value.trim())){
                 if(!['INSERT','UPDATE','DELETE'].includes(privilege))throw new Error('Restricted staging runtime writes required.');
                 found.add(table+':'+privilege);
             }
         }
-        if(!found.has('SELECT')||runtimeWritableTables.some(table=>['INSERT','UPDATE',...(table==='eligibility_storage_quota'?[]:['DELETE'])].some(privilege=>!found.has(table+':'+privilege))))throw new Error('Required staging runtime grants missing.');
+        if(!found.has('SELECT')||!found.has('passenger_account_activation:INSERT')||runtimeWritableTables.some(table=>['INSERT','UPDATE',...(table==='eligibility_storage_quota'?[]:['DELETE'])].some(privilege=>!found.has(table+':'+privilege))))throw new Error('Required staging runtime grants missing.');
         return;
     }
     const allowed = purpose === 'verification' ? [...privileges,'DELETE','DROP'] : privileges;

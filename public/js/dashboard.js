@@ -10,7 +10,7 @@ const recent = document.getElementById('recent-fares');
 const refresh = document.getElementById('refresh-records');
 let user, loading = false;
 async function load() {
-    if (!user || loading) return; loading = true; refresh.disabled = true;
+    if (!user || user.activation?.status==='pending_verification' || loading) return; loading = true; refresh.disabled = true;
     setStatus(recordsStatus,'Loading your saved fare records...','loading'); recent.replaceChildren();
     document.querySelectorAll('[data-stat]').forEach(node=>{node.textContent='\u2014';});
     try {
@@ -22,13 +22,25 @@ async function load() {
     finally { loading = false; refresh.disabled = false; }
 }
 refresh.addEventListener('click',load);
+window.addEventListener('activation-updated',event=>{
+    if(!user||!event.detail)return;
+    const changed=user.activation?.status!==event.detail.status;user.activation=event.detail;
+    const pending=event.detail.status==='pending_verification';
+    for(const node of document.querySelectorAll('[data-full-account]'))node.hidden=pending;
+    setStatus(document.getElementById('activation-status'),pending?'Account pending verification. Submit your evidence or correct and resubmit a rejected application.':'Your passenger account is active.','success');
+    if(changed&&!pending)load();
+});
 (async()=>{
     try {
-        user = await requirePassenger(); if (!user) return;
+        user = await requirePassenger({allowPending:true}); if (!user) return;
         document.getElementById('welcome').textContent='Welcome, '+user.name+'.';
         document.getElementById('profile-name').textContent=user.name; profile(user,document.getElementById('profile-details'));
         document.getElementById('account-content').hidden=false; status.hidden=true;
+        const pending=user.activation?.status==='pending_verification';
+        for(const node of document.querySelectorAll('[data-full-account]'))node.hidden=pending;
+        const activation=document.getElementById('activation-status');
+        setStatus(activation,pending?'Account pending verification. Complete your application below. You can upload evidence, check decisions and resubmit after rejection. Saved fare and route features unlock after approval.':'Your passenger account is active.','success');
         initializePassengerEligibility();
-        watchRecordsChanged(load); await load();
+        watchRecordsChanged(load); if(!pending)await load();
     } catch(error) { setStatus(status,recordError(error)); const retry=document.createElement('button'); retry.type='button';retry.className='button';retry.textContent='Retry verification';retry.addEventListener('click',()=>location.reload());status.append(document.createElement('br'),retry); }
 })();

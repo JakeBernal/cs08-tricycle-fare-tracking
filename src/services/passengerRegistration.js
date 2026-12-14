@@ -7,6 +7,7 @@ export async function registerPassenger(database, { name, email, passwordHash, c
         await connection.beginTransaction();
         const [result] = await connection.execute('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)', [name, email, passwordHash, 'passenger']);
         await connection.execute('INSERT INTO passenger_eligibility (user_id, declared_category) VALUES (?, ?)', [result.insertId, category]);
+        await connection.execute('INSERT INTO passenger_account_activation (user_id, verification_required, created_at) VALUES (?, ?, UTC_TIMESTAMP(3))', [result.insertId, category !== 'regular']);
         await connection.execute('INSERT INTO activity_logs (user_id, action, description) VALUES (?, ?, ?)', [result.insertId, 'USER_REGISTERED', 'New passenger account registered; eligibility is unverified.']);
         await connection.commit();
         return result.insertId;

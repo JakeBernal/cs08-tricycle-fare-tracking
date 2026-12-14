@@ -1,6 +1,7 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
 import { requireReviewer } from '../middleware/eligibilityAccess.js';
 import { EligibilityError, requireId, instant, states, effectiveEligibility } from './eligibilityPolicy.js';
+import { passengerActivation } from './passengerActivation.js';
 const dateFields = ['created_at','submitted_at','decided_at','valid_from','valid_until','enrollment_ends_at'];
 const applicationFields = ['id','user_id','category','status','revision','previous_application_id','decision_reason'];
 const selectApplication = [...applicationFields.map(field => 'a.' + field), ...dateFields.map(field => `CAST(a.${field} AS CHAR) AS ${field}`)].join(', ');
@@ -31,7 +32,7 @@ export function createEligibilityQueries(database, service) {
             await passenger(actorId);
             const [[profile]] = await database.execute('SELECT declared_category, current_application_id, active_application_id FROM passenger_eligibility WHERE user_id = ?', [actorId]);
             return { declared_category: profile?.declared_category || 'regular', current_application_id: profile?.current_application_id || null,
-                effective: await service.getEligibility(actorId) };
+                effective: await service.getEligibility(actorId), activation:await passengerActivation(database,{id:actorId,role:'passenger'}) };
         },
         async list(actorId, query, reviewer = false) {
             if (reviewer) await requireReviewer(database, actorId); else await passenger(actorId);
@@ -61,6 +62,7 @@ export function createEligibilityQueries(database, service) {
                 FROM eligibility_events WHERE application_id = ? ORDER BY id`, [row.id]);
             return { application: { ...applicationPublic(row), ...(reviewer ? { passenger: { id: row.user_id, name: row.passenger_name } } : {}) },
                 documents: documents.map(doc => ({ id:doc.id,mime_type:doc.mime_type,byte_size:doc.byte_size,width:doc.width,height:doc.height,validation_status:doc.validation_status,expires_at:stamp(doc.expires_at) })),
+                activation:await passengerActivation(database,{id:row.user_id,role:'passenger'}),
                 events: events.map(event => ({ event_type:event.event_type,from_status:event.from_status,to_status:event.to_status,reason:event.reason,created_at:stamp(event.created_at) })) };
         }
     };

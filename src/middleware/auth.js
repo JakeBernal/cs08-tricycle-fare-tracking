@@ -7,6 +7,8 @@
 import jwt from 'jsonwebtoken';
 import pool from '../db/pool.js';
 import { blockedDemoIdentity } from '../config/security.js';
+import { eligibilityConfig } from '../config/eligibility.js';
+import { passengerActivation, activationAccess } from '../services/passengerActivation.js';
 
 export async function authenticate(req, res, next) {
     const authorization = req.headers.authorization;
@@ -60,8 +62,8 @@ export async function authenticate(req, res, next) {
         }
 
         req.user = rows[0];
-
-        next();
+        req.user.activation = await passengerActivation(pool,req.user,{enabled:eligibilityConfig().enabled});
+        activationAccess(req,res,next);
 
     } catch (error) {
         next(error);

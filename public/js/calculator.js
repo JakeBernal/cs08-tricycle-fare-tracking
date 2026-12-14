@@ -67,6 +67,7 @@ form.addEventListener('submit', async event => {
 saveButton.addEventListener('click', async () => {
     if (busy || !preview || !submitted) return;
     if (!readSession()) { window.location.assign('/login.html'); return; }
+    if (readSession().user.activation?.status === 'pending_verification') { setStatus(saveStatus,'Complete Discount Verification in your passenger dashboard before saving fares.'); return; }
     const key = fingerprint(submitted); if (attempts.has(key)) return;
     attempts.set(key, 'pending'); busy = true; saving = true; syncControls();
     const before = preview;

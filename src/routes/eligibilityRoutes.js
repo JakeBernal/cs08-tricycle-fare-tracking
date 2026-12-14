@@ -45,7 +45,7 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
     const gate = async (req, res, next) => {
         try {
             if (!config().enabled) throw new EligibilityError('Discount verification is disabled outside the synthetic test environment.', 503);
-            const [[version]] = await database.execute(config().provider === 'database' ? "SELECT version FROM schema_migrations_tidb_v1 WHERE version = 3 AND status = 'applied'" : "SELECT version FROM schema_migrations WHERE version = 2 AND status = 'applied'");
+            const [[version]] = await database.execute(config().provider === 'database' ? "SELECT version FROM schema_migrations_tidb_v1 WHERE version = 4 AND status = 'applied'" : "SELECT version FROM schema_migrations WHERE version = 4 AND status = 'applied'");
             if (!version) throw new Error('Missing schema');
             if (config().staging) {
                 // Staging has no public enrollment: only operator-created synthetic

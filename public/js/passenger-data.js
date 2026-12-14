@@ -61,11 +61,12 @@ export function historicalAmounts(fare) {
     return [['Base fare',amount('base_fare')],['Additional charge',amount('additional_charge')],
         ['Subtotal',amount('subtotal')],['Discount amount',amount('discount_amount')],['Saved estimated total',amount('total_fare')]];
 }
-export async function requirePassenger() {
+export async function requirePassenger({allowPending=false}={}) {
     const requestedId = readSession()?.user.id;
     const user = await verifySession(); if (!user) return null;
     if (user.role !== 'passenger') { window.location.replace(landingPage(user.role)); return null; }
     if (user.id !== requestedId) throw new Error('The verified account did not match your session. Please log in again.');
+    if (!allowPending && user.activation?.status === 'pending_verification') { window.location.replace('/dashboard.html#discount-verification'); return null; }
     window.dispatchEvent(new Event('session-updated'));
     return user;
 }

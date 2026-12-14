@@ -6,11 +6,16 @@ const status = document.getElementById('form-status');
 const category = form.elements.passenger_category, categoryHelp = document.getElementById('category-help');
 let verificationConfig;
 function categoryInstructions() {
-    categoryHelp.textContent = (verificationConfig?.requirements[category.value] || 'Regular registration remains available.') + ' Selecting a category never grants approval. Synthetic documents only in the enabled development environment.';
+    categoryHelp.textContent = (verificationConfig?.requirements[category.value] || 'Regular registration remains available.') + (category.value==='regular'?' Your account activates immediately.':' Your account starts with limited access until a designated reviewer approves your evidence.');
 }
 category.addEventListener('change', categoryInstructions);
 apiRequest('/api/eligibility/config').then(config => {
     verificationConfig = config; category.disabled = !config.enabled;
+    const synthetic=config.registration?.syntheticOnly===true;
+    document.getElementById('synthetic-registration').hidden=!synthetic;
+    form.elements.synthetic_acknowledgement.required=synthetic;
+    if(synthetic){form.elements.name.placeholder='Synthetic Passenger';form.elements.email.placeholder='Operator-approved staging email';}
+    if(config.registration?.enabled===false){form.querySelector('[type="submit"]').disabled=true;setStatus(status,'Synthetic registration is closed. Ask the operator to approve your staging email.');}
     categoryInstructions(); if (!config.enabled) categoryHelp.textContent = config.message + ' Register as Regular; you can apply later when verification is enabled.';
 }).catch(() => { categoryHelp.textContent = 'Category verification is unavailable. Regular registration remains available.'; });
 form.addEventListener('submit', async event => {
@@ -28,8 +33,8 @@ form.addEventListener('submit', async event => {
     const button = form.querySelector('[type="submit"]'); if (button.disabled) return;
     button.disabled = true; button.textContent = 'Creating account...'; form.setAttribute('aria-busy', 'true'); setStatus(status, 'Creating your passenger account...', 'loading');
     try {
-        await apiRequest('/api/auth/register', { method: 'POST', body: { name, email, password, passenger_category } });
-        form.reset(); setStatus(status, 'Account created. Taking you to login...', 'success'); window.location.replace('/login.html?registered=1');
+        const result=await apiRequest('/api/auth/register', { method: 'POST', body: { name, email, password, passenger_category, synthetic_acknowledgement:form.elements.synthetic_acknowledgement.checked } });
+        form.reset(); setStatus(status, 'Account created. Taking you to login...', 'success'); window.location.replace('/login.html?registered=1'+(result.activation?.status==='pending_verification'?'&verification=required':''));
     } catch (error) { setStatus(status, error.message); status.focus(); button.disabled = false; button.textContent = 'Create passenger account'; }
     finally { form.removeAttribute('aria-busy'); }
 });

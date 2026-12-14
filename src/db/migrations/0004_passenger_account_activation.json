@@ -1,0 +1,16 @@
+{
+  "version": 4,
+  "name": "passenger_account_activation",
+  "credit": "CS-08 | ELEC 3 - Node.js | JesseZero2 | December 14, 2026",
+  "tables": [{
+    "name": "passenger_account_activation",
+    "columns": {
+      "user_id": { "type": "INT UNSIGNED", "nullable": false },
+      "verification_required": { "type": "BOOLEAN", "nullable": false, "default": 0 },
+      "created_at": { "type": "DATETIME(3)", "nullable": false }
+    },
+    "primary": ["user_id"],
+    "foreignKeys": [{ "columns": ["user_id"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" }],
+    "checks": ["verification_required IN (0,1)"]
+  }]
+}

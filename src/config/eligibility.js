@@ -1,6 +1,7 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
 import { documentLimits } from '../services/documentStorage.js';
 import { stagingRuntimePolicy, stagingDocumentLimits, syntheticFixtureHashes } from './syntheticStaging.js';
+import { syntheticRegistrationEmails } from './stagingRegistration.js';
 export const evidenceRequirements = Object.freeze({
     regular: 'No eligibility document is needed for Regular. You may apply for another category from your profile later.',
     student: 'Current school ID or accepted current enrollment evidence. Include the enrollment end date for review.',
@@ -17,12 +18,14 @@ export function eligibilityConfig(env = process.env) {
         if (env[variable] !== undefined && env[variable] !== '') overrides[field] = Number(env[variable]);
     }
     return { enabled: enabled || staging, staging, provider: staging ? 'database' : 'local', syntheticOnly: true,
+        registration: {enabled: !staging || syntheticRegistrationEmails(env).length>0,syntheticOnly:staging},
         syntheticHashes: staging ? syntheticFixtureHashes(env.TRIKE_SYNTHETIC_IMAGE_SHA256) : null,
         environment: staging ? 'synthetic-staging' : env.NODE_ENV, root: env.ELIGIBILITY_STORAGE_ROOT || null,
         limits: staging ? stagingDocumentLimits : documentLimits(overrides), requirements: evidenceRequirements };
 }
 export function publicEligibilityConfig(config) {
     return { enabled: config.enabled, syntheticOnly: true, uploadsAvailable: config.enabled && (config.provider === 'database' || Boolean(config.root)),
+        registration: config.registration || {enabled:true,syntheticOnly:false},
         limits: config.limits, requirements: config.requirements, retentionDays: config.provider === 'database' ? 7 : null,
         message: config.enabled ? 'Synthetic evidence only. Cloud staging accepts operator-provided fixture files. TRIKE review is not government certification.' : 'Discount verification is disabled here. Existing account and fare features remain available.' };
 }

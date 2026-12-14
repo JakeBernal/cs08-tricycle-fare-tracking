@@ -17,7 +17,7 @@ import { verifyInterruptedRecovery, recoveryDiagnostic, safeRecoveryReason, reco
 import { STAGING, stagingConfig, stagingOptions, openStagingConnection, verifyStagingTarget,
     runStagingMigrations, withStagingMaintenance, withStagingWorker, foreignKeyFailure } from '../src/db/stagingMigrations.js';
 
-const resetOrder = ['eligibility_document_payloads','eligibility_storage_quota','eligibility_events','eligibility_documents','passenger_eligibility','eligibility_applications','eligibility_reviewers',
+const resetOrder = ['passenger_account_activation','eligibility_document_payloads','eligibility_storage_quota','eligibility_events','eligibility_documents','passenger_eligibility','eligibility_applications','eligibility_reviewers',
     'fare_calculations','route_history','fare_settings','activity_logs','users',stagingLedger.name,'schema_migrations'];
 const legacyTables = ['users','fare_settings','route_history','fare_calculations','activity_logs'];
 export async function resetSyntheticTables(fixture,policy) {

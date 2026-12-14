@@ -14,9 +14,23 @@ const input={name:'Synthetic passenger',email:'registration@synthetic.test',pass
 test('explicit cloud synthetic staging blocks public registration before any database call',async()=>{
     const values={NODE_ENV:'production',TRIKE_DEPLOYMENT:'synthetic-staging',TRIKE_SYNTHETIC_IMAGE_SHA256:'a'.repeat(64),DB_HOST:'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',DB_PORT:'4000',DB_NAME:'trike_v2_staging',DB_SSL:'true',DB_USER:'testprefix.v2_app',DB_PASSWORD:'synthetic-offline-password-only',
         TRIKE_STAGING_PREFIX:'testprefix',TRIKE_STAGING_MARKER:'a'.repeat(64),TRIKE_STAGING_ACK:'synthetic-only-zero-spend',TRIKE_STAGING_HOST:'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',TRIKE_STAGING_PORT:'4000',TRIKE_STAGING_DATABASE:'trike_v2_staging',TRIKE_STAGING_INSTANCE:'trike-v2-staging',ELIGIBILITY_STORAGE_PROVIDER:'database'};
+    values.TRIKE_STAGING_REGISTRATION_EMAILS='';
     const previous=Object.fromEntries(Object.keys(values).map(key=>[key,process.env[key]]));
     Object.assign(process.env,values);pool.execute=pool.getConnection=noDatabase;
-    try{for(const passenger_category of ['regular','student','senior','pwd'])assert.equal((await run({...input,passenger_category})).statusCode,403);}
+    try{
+        for(const passenger_category of ['regular','student','senior','pwd'])assert.equal((await run({...input,passenger_category})).statusCode,403);
+        process.env.TRIKE_STAGING_REGISTRATION_EMAILS='staging201@synthetic.test';
+        const synthetic={...input,name:'Synthetic Passenger',email:'staging201@synthetic.test',synthetic_acknowledgement:true};
+        for(const tamper of [{email:'human@example.test'},{email:'staging202@synthetic.test'},{name:'Real Person'},{synthetic_acknowledgement:false}])assert.equal((await run({...synthetic,...tamper})).statusCode,403);
+        for(const passenger_category of ['regular','student','senior','pwd']){
+            let activation;
+            pool.execute=async()=>[[]];pool.getConnection=async()=>({async beginTransaction(){},async execute(sql,args){if(sql.includes('passenger_account_activation'))activation=args;return[{insertId:15}];},async commit(){},async rollback(){},release(){}});
+            const result=await run({...synthetic,passenger_category,role:'admin',activation:{status:'active'},verification_required:false});
+            assert.equal(result.statusCode,201);assert.equal(result.body.user.role,'passenger');
+            assert.deepEqual(activation,[15,passenger_category!=='regular']);
+            assert.equal(result.body.activation.status,passenger_category==='regular'?'active':'pending_verification');
+        }
+    }
     finally{for(const [key,value]of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
 });
 test('Registration handler supports four categories without creating approvals or tokens',async()=>{
@@ -27,6 +41,7 @@ test('Registration handler supports four categories without creating approvals o
         assert.equal(res.statusCode,201);assert.equal(committed,true);assert.equal(res.body.user.role,'passenger');assert.equal(res.body.user.passenger_category,category);
         assert.equal(res.body.eligibility.status,'unverified');assert.equal(res.body.token,undefined);assert.equal(statements[0].args[3],'passenger');
         assert.ok(await bcrypt.compare(input.password,statements[0].args[2]));assert.deepEqual(statements[1].args,[11,category]);
+        assert.deepEqual(statements[2].args,[11,category!=='regular']);
         assert.ok(!statements.some(statement=>/eligibility_applications|active_application_id/.test(statement.sql)));
     }
     pool.execute=pool.getConnection=noDatabase;

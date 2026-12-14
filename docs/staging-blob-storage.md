@@ -160,8 +160,10 @@ controlled fixture provisioning helper; 104 remains undesignated. Before browser
 testing, verify these exact synthetic rows privately. You personally assign
 fresh test-only password hashes to the selected accounts. No public account or
 reviewer creation endpoint is added. Eligibility access requires an existing
-email matching `staging<number>@synthetic.test`; registration is disabled for
-the cloud staging runtime, including Regular registrations.
+email matching `staging<number>@synthetic.test`. Controlled NEW registrations
+are now supported through an operator email allowlist and migration 0004; follow
+[the registration/activation correction](passenger-activation-staging.md) for
+the narrow additional grant, activation rules and exact deployment sequence.
 
 One private hash-generation command per chosen password (PowerShell):
 
