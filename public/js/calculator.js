@@ -1,7 +1,7 @@
 // CS-08 Tricycle Fare Tracking System | ELEC 3 - Node.js
 // Contributor: JesseZero2 | Date: December 9, 2026
 import { apiRequest } from './api.js';
-import { readSession, setStatus } from './auth.js';
+import { readSession, verifySession, setStatus } from './auth.js';
 import { createRouteMap } from './map.js';
 import { notifyRecordsChanged } from './passenger-ui.js';
 import { initializeLocationAutocomplete } from './location-autocomplete.js';
@@ -15,6 +15,7 @@ const resetButton = document.getElementById('reset');
 const differences = document.getElementById('saved-differences');
 const routeDescription = document.getElementById('route-description');
 const context = document.getElementById('fare-context');
+const categoryLabels = { none:'Regular', student:'Student', senior:'Senior citizen', pwd:'PWD' };
 const attempts = new Map();
 let preview = null, submitted = null, busy = false, saving = false, revision = 0;
 let routeMap = { clear() {}, show() {} };
@@ -22,6 +23,14 @@ function fingerprint(input) { return JSON.stringify([readSession()?.user.id ?? '
 function syncControls() {
     calculateButton.disabled = busy; resetButton.disabled = saving;
     for (const control of form.querySelectorAll('input,select')) control.disabled = saving;
+    // Signed-in categories are selected by the server. The selector is only a
+    // hypothetical guest estimate, never an entitlement control.
+    const signedIn = Boolean(readSession());
+    document.getElementById('discount-field').hidden = signedIn;
+    form.elements.discount_type.disabled = saving || signedIn;
+    document.getElementById('discount-help').textContent = signedIn
+        ? 'Your current approved passenger discount is applied automatically. Accounts awaiting approval can preview the regular fare; saving requires activation.'
+        : 'Guest category selections are hypothetical DEMO estimates. Saving uses only your current approved account eligibility.';
     saveButton.disabled = busy || !preview || attempts.has(fingerprint(submitted));
     const attempt = submitted && attempts.get(fingerprint(submitted));
     saveButton.textContent = saving ? 'Saving...' : attempt === 'saved' ? 'Saved' : attempt === 'uncertain' ? 'Save unconfirmed' : 'Save Fare';
@@ -37,7 +46,8 @@ function clearResult() {
 function render(data, saved = false) {
     const values = displayValues(data);
     for (const [key, value] of Object.entries(values)) document.getElementById('fare-' + key).textContent = value;
-    context.textContent = (saved ? 'Saved fare' : 'Preview') + ' - ' + form.elements.discount_type.selectedOptions[0].textContent;
+    const source = data.discount_source === 'verified_passenger' ? 'Verified passenger discount' : data.discount_source === 'guest_estimate' ? 'Guest estimate only - eligibility not verified' : 'Regular fare';
+    context.textContent = (saved ? 'Saved fare' : 'DEMO preview') + ' - ' + categoryLabels[data.fare.discount_type] + ' - ' + source;
     routeDescription.textContent = 'A: ' + data.route.origin.name + ' \u2192 B: ' + data.route.destination.name;
     routeDescription.hidden = false; routeMap.show(data.route);
 }
@@ -51,12 +61,15 @@ form.addEventListener('reset', () => {
 });
 form.addEventListener('submit', async event => {
     event.preventDefault(); if (busy) return;
-    const input = inputSnapshot(form); const error = validateInput(input);
+    const input = inputSnapshot(form); if (readSession()) input.discount_type = 'none';
+    const error = validateInput(input);
     if (error) { clearResult(); setStatus(status, error); status.focus(); return; }
     const current = ++revision; clearResult(); busy = true; syncControls(); calculateButton.textContent = 'Calculating...';
     setStatus(status, 'Finding locations and calculating the road route. This may take a moment...', 'loading');
     try {
-        const data = validateCalculation(await apiRequest('/api/routes/calculate', { method: 'POST', body: input, timeoutMs: 60000 }));
+        const user = readSession() ? await verifySession() : null;
+        const authenticated = Boolean(user && user.activation?.status !== 'pending_verification');
+        const data = validateCalculation(await apiRequest('/api/routes/calculate', { method: 'POST', body: input, authenticated, timeoutMs: 60000 }));
         if (current !== revision) return;
         preview = data; submitted = input; render(data);
         setStatus(status, 'Route and DEMO fare calculated. Check the matched locations on the map.', 'success');
@@ -67,7 +80,6 @@ form.addEventListener('submit', async event => {
 saveButton.addEventListener('click', async () => {
     if (busy || !preview || !submitted) return;
     if (!readSession()) { window.location.assign('/login.html'); return; }
-    if (readSession().user.activation?.status === 'pending_verification') { setStatus(saveStatus,'Complete Discount Verification in your passenger dashboard before saving fares.'); return; }
     const key = fingerprint(submitted); if (attempts.has(key)) return;
     attempts.set(key, 'pending'); busy = true; saving = true; syncControls();
     const before = preview;
@@ -103,8 +115,12 @@ saveButton.addEventListener('click', async () => {
             setStatus(saveStatus, 'The server saved this fare, but its details could not be displayed. Do not save it again.');
         } else if ([400,401,403,404,422,429,502,503,504].includes(error.status)) {
             attempts.delete(key); setStatus(saveStatus, calculationError(error));
+            if (error.status === 403) {
+                const link = document.createElement('a'); link.href='/dashboard.html#discount-verification'; link.textContent='Open Passenger Verification';
+                saveStatus.append(document.createElement('br'),link);
+            }
         } else {
-            attempts.set(key, 'uncertain'); setStatus(saveStatus, 'The save outcome could not be confirmed. To avoid a duplicate, saving this trip is blocked for this page session. Ask the developer to check the saved records before retrying. ' + error.message);
+            attempts.set(key, 'uncertain'); setStatus(saveStatus, 'We could not confirm whether this fare was saved. Check your fare history before trying again. Saving this trip is paused on this page to prevent a duplicate.');
         }
     } finally { busy = false; saving = false; syncControls(); }
 });

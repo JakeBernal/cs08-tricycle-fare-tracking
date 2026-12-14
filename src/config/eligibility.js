@@ -1,7 +1,7 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
 import { documentLimits } from '../services/documentStorage.js';
 import { stagingRuntimePolicy, stagingDocumentLimits, syntheticFixtureHashes } from './syntheticStaging.js';
-import { syntheticRegistrationEmails } from './stagingRegistration.js';
+import { registrationPolicy } from './stagingRegistration.js';
 export const evidenceRequirements = Object.freeze({
     regular: 'No eligibility document is needed for Regular. You may apply for another category from your profile later.',
     student: 'Current school ID or accepted current enrollment evidence. Include the enrollment end date for review.',
@@ -18,7 +18,7 @@ export function eligibilityConfig(env = process.env) {
         if (env[variable] !== undefined && env[variable] !== '') overrides[field] = Number(env[variable]);
     }
     return { enabled: enabled || staging, staging, provider: staging ? 'database' : 'local', syntheticOnly: true,
-        registration: {enabled: !staging || syntheticRegistrationEmails(env).length>0,syntheticOnly:staging},
+        registration: registrationPolicy(env),
         syntheticHashes: staging ? syntheticFixtureHashes(env.TRIKE_SYNTHETIC_IMAGE_SHA256) : null,
         environment: staging ? 'synthetic-staging' : env.NODE_ENV, root: env.ELIGIBILITY_STORAGE_ROOT || null,
         limits: staging ? stagingDocumentLimits : documentLimits(overrides), requirements: evidenceRequirements };

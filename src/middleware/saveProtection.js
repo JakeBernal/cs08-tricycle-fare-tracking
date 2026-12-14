@@ -7,7 +7,8 @@ export function protectFareSave(handler, { now = Date.now, ttlMs = 600000, maxEn
         if (header && !/^[A-Za-z0-9_-]{16,128}$/.test(header)) return res.status(400).json({ error: 'Bad Request', message: 'Invalid Idempotency-Key.', statusCode: 400 });
         const body = req.body || {};
         const normalized = [body.origin, body.destination].map(value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').toLowerCase() : null);
-        normalized.push(body.discount_type ?? 'none');
+        // Client categories no longer affect a saved fare. Changing them must
+        // not bypass duplicate protection for the same authenticated trip.
         const fingerprint = createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
         // Content guard also catches accidental retries with a newly generated key.
         const key = req.user.id + ':' + fingerprint;

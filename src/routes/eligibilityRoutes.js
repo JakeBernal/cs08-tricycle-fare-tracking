@@ -48,14 +48,12 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
             const [[version]] = await database.execute(config().provider === 'database' ? "SELECT version FROM schema_migrations_tidb_v1 WHERE version = 4 AND status = 'applied'" : "SELECT version FROM schema_migrations WHERE version = 4 AND status = 'applied'");
             if (!version) throw new Error('Missing schema');
             if (config().staging) {
-                // Staging has no public enrollment: only operator-created synthetic
-                // identities may use verification, even with a valid JWT.
-                const [[identity]] = await database.execute('SELECT email FROM users WHERE id = ?', [req.user.id]);
-                if (!/^staging[0-9]+@synthetic\.test$/.test(identity?.email || '')) throw new Error('Synthetic identity required');
+                // Ordinary accounts may apply. Uploads still require exact approved
+                // fixture hashes, synthetic acknowledgement and private BLOB storage.
                 await cleanup();
             }
             next();
-        } catch { res.status(503).json({ error: 'Service Unavailable', message: 'Synthetic verification is disabled or its database is not ready.', statusCode: 503 }); }
+        } catch { res.status(503).json({ error: 'Service Unavailable', message: 'Verification is temporarily unavailable. Please try again later.', statusCode: 503 }); }
     };
     const storage = async () => {
         const options = config();

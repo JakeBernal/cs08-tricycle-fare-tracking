@@ -12,6 +12,8 @@ import { searchLocations } from '../services/nominatimService.js';
 import { getRoute } from '../services/osrmService.js';
 import { calculateFare } from '../services/fareService.js';
 import { publishActivity } from '../utils/eventBus.js';
+import { eligibilityConfig } from '../config/eligibility.js';
+import { fareEligibility } from '../services/fareEligibility.js';
 
 // Create errors compatible with existing middleware.
 function requestError(message, statusCode) {
@@ -205,6 +207,8 @@ export async function createFare(req, res, next) {
 
         await connection.beginTransaction();
 
+        const eligibility = await fareEligibility(connection, req.user, { enabled: eligibilityConfig().enabled, lock: true });
+
         // Retrieve active fare settings.
         const [settingsRows] = await connection.execute(
             `SELECT * FROM fare_settings
@@ -226,7 +230,7 @@ export async function createFare(req, res, next) {
         const fare = calculateFare(
             route.distance_km,
             settings,
-            discount_type
+            eligibility.discountType
         );
 
         // Save route history.
@@ -329,6 +333,7 @@ export async function createFare(req, res, next) {
             fare_id: fareId,
             route_id: routeId,
             fare_setting_id: settings.id,
+            discount_source: eligibility.source,
             route,
             fare: {
                 ...fare,

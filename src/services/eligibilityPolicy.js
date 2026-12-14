@@ -1,5 +1,5 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
-// Eligibility rules only; deliberately not connected to fare calculation yet.
+// Shared validity rules for activation, review and automatic fare discounts.
 export class EligibilityError extends Error {
     constructor(message, statusCode = 400) { super(message); this.statusCode = statusCode; }
 }

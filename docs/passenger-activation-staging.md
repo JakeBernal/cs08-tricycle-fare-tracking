@@ -1,5 +1,10 @@
 # Passenger registration and activation correction
 
+Historical migration-0004 handoff. **0001–0004 are already applied. Do not repeat
+the migration/grant sequence below for Batch 4.** The synthetic account restriction
+and unchanged-discount statements below describe the earlier checkpoint and are
+superseded by [Batch 4 registration, discounts and deployment](batch4-automatic-discounts.md).
+
 CS-08 | ELEC 3 - Node.js | JesseZero2 | December 14, 2026
 
 Regular registrations activate immediately. New Student, PWD and Senior

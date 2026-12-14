@@ -1,7 +1,7 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
 import { apiRequest } from './api.js';
 import { setStatus } from './auth.js';
-import { el, button } from './passenger-ui.js';
+import { el, button, dateNode } from './passenger-ui.js';
 import { categoryLabels, statusLabels, phtInstant, renderApplication, renderDocuments, documentPreview } from './eligibility-ui.js';
 export function initializeAdminEligibility() {
     const get = id => document.getElementById(id), status = get('review-status'), form = get('review-decision');
@@ -55,6 +55,7 @@ export function initializeAdminEligibility() {
                 const row = el('article',undefined,'eligibility-history-row');
                 row.append(el('p','#' + app.id + ' · ' + app.passenger.name + ' · ' + categoryLabels[app.category] + ' · ' + statusLabels[app.status]),
                     button('Review application #' + app.id, () => show(app.id).catch(error => { clear(); setStatus(status,error.message); })));
+                const submitted=el('p','Submitted: '); submitted.append(app.submitted_at ? dateNode(app.submitted_at) : el('span','Not submitted')); row.append(submitted);
                 queue.append(row);
             }
             if (!list.applications.length) queue.append(el('p','No applications match these filters.','empty-state'));

@@ -62,6 +62,7 @@ export function initializePassengerEligibility() {
         values(target,[['Account access',summary.activation?.status==='pending_verification'?'Pending verification — limited access':'Active'],['Declared category',categoryLabels[summary.declared_category]],['Current effective eligibility', categoryLabels[summary.effective.category] + ' · ' + statusLabels[summary.effective.status]]]);
         instructions();
         const current = list.applications.find(app => app.id === summary.current_application_id);
+        create.querySelector('[type="submit"]').textContent = current && ['rejected','revoked','withdrawn'].includes(current.status) ? 'Create a new application to resubmit' : 'Create application';
         create.hidden = current ? ['draft','submitted'].includes(current.status) : false;
         if (!current && summary.current_application_id) {
             const data = await verificationRequest('/applications/' + summary.current_application_id);

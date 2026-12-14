@@ -6,7 +6,7 @@ const status = document.getElementById('form-status');
 const category = form.elements.passenger_category, categoryHelp = document.getElementById('category-help');
 let verificationConfig;
 function categoryInstructions() {
-    categoryHelp.textContent = (verificationConfig?.requirements[category.value] || 'Regular registration remains available.') + (category.value==='regular'?' Your account activates immediately.':' Your account starts with limited access until a designated reviewer approves your evidence.');
+    categoryHelp.textContent = (category.value==='regular'?'Your account activates immediately. No supporting document is required.':(verificationConfig?.requirements[category.value] || '') + ' Your account has limited access until a designated reviewer approves your application. This demonstration accepts only operator-provided synthetic documents; do not upload real identification.');
 }
 category.addEventListener('change', categoryInstructions);
 apiRequest('/api/eligibility/config').then(config => {
@@ -15,7 +15,7 @@ apiRequest('/api/eligibility/config').then(config => {
     document.getElementById('synthetic-registration').hidden=!synthetic;
     form.elements.synthetic_acknowledgement.required=synthetic;
     if(synthetic){form.elements.name.placeholder='Synthetic Passenger';form.elements.email.placeholder='Operator-approved staging email';}
-    if(config.registration?.enabled===false){form.querySelector('[type="submit"]').disabled=true;setStatus(status,'Synthetic registration is closed. Ask the operator to approve your staging email.');}
+    if(config.registration?.enabled===false){form.querySelector('[type="submit"]').disabled=true;setStatus(status,'New registrations are temporarily closed. Please try again later.');}
     categoryInstructions(); if (!config.enabled) categoryHelp.textContent = config.message + ' Register as Regular; you can apply later when verification is enabled.';
 }).catch(() => { categoryHelp.textContent = 'Category verification is unavailable. Regular registration remains available.'; });
 form.addEventListener('submit', async event => {
@@ -25,7 +25,7 @@ form.addEventListener('submit', async event => {
     const password = form.elements.password.value;
     const passenger_category = category.disabled ? 'regular' : category.value;
     let message, field;
-    if (!name || name.length > 100) { message = 'Enter your name using up to 100 characters.'; field = 'name'; }
+    if (!name || name.length > 100 || /[\x00-\x1f\x7f]/.test(name)) { message = 'Enter your name using up to 100 characters without control characters.'; field = 'name'; }
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150) { message = 'Enter a valid email address of up to 150 characters.'; field = 'email'; }
     else if (password.length < 8 || new TextEncoder().encode(password).length > 72) { message = 'Password must have at least 8 characters and no more than 72 UTF-8 bytes.'; field = 'password'; }
     else if (password !== form.elements['confirm-password'].value) { message = 'The passwords do not match.'; field = 'confirm-password'; }

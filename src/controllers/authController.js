@@ -13,7 +13,7 @@ import { recordAccountActivity } from '../utils/eventBus.js';
 import { blockedDemoIdentity, runtimeConfig } from '../config/security.js';
 import { eligibilityConfig } from '../config/eligibility.js';
 import { registerPassenger } from '../services/passengerRegistration.js';
-import { requireSyntheticRegistration } from '../config/stagingRegistration.js';
+import { requireRegistration } from '../config/stagingRegistration.js';
 import { passengerActivation } from '../services/passengerActivation.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -41,7 +41,7 @@ export async function register(req, res, next) {
         const { name, email, password, passenger_category = 'regular' } = req.body || {};
         if (!['regular', 'student', 'senior', 'pwd'].includes(passenger_category)) return sendError(res, 400, 'Invalid passenger category.');
         const verificationEnabled = eligibilityConfig().enabled;
-        if (!verificationEnabled && passenger_category !== 'regular') return sendError(res, 503, 'Discount category registration is available only in the synthetic verification environment. Register as Regular and apply later.');
+        if (!verificationEnabled && passenger_category !== 'regular') return sendError(res, 503, 'Category verification is currently unavailable. You can register as Regular.');
 
         if (
             typeof name !== 'string' ||
@@ -53,14 +53,14 @@ export async function register(req, res, next) {
 
         const cleanName = name.trim();
         const cleanEmail = email.trim().toLowerCase();
-        if (eligibilityConfig().staging) {
-            try { requireSyntheticRegistration({name:cleanName,email:cleanEmail,acknowledged:req.body.synthetic_acknowledgement}); }
+        {
+            try { requireRegistration({name:cleanName,email:cleanEmail,acknowledged:req.body.synthetic_acknowledgement}); }
             catch(error) { if(error.statusCode===403)return sendError(res,403,error.message);throw error; }
         }
 
         if (blockedDemoIdentity(cleanEmail)) return sendError(res, 400, 'This email domain is reserved for demonstration accounts.');
 
-        if (!cleanName || cleanName.length > 100) {
+        if (!cleanName || cleanName.length > 100 || /[\x00-\x1f\x7f]/.test(cleanName)) {
             return sendError(res, 400, 'Invalid name.');
         }
 

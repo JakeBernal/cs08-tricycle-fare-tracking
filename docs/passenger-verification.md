@@ -1,6 +1,10 @@
 <!-- CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026 -->
 # Batch 3: passenger registration and verification
 
+Historical Batch 3 checkpoint. [Batch 4](batch4-automatic-discounts.md) now derives
+authenticated fare discounts from approval and permits ordinary registration
+inputs on synthetic-document staging. Document safety restrictions remain active.
+
 Starting checkpoint: `feature/passenger-verification`, `55e30da`, clean tree.
 Batch 2's committed manifests remain immutable. No production access, deployment,
 existing-database migration, fare-formula change or provider integration change is

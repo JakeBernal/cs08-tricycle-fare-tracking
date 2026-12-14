@@ -10,6 +10,12 @@ import { blockedDemoIdentity } from '../config/security.js';
 import { eligibilityConfig } from '../config/eligibility.js';
 import { passengerActivation, activationAccess } from '../services/passengerActivation.js';
 
+// Invalid supplied credentials must never silently downgrade to a guest request.
+export function optionalAuthenticate(req, res, next) {
+    if (req.headers.authorization === undefined) return next();
+    return authenticate(req, res, next);
+}
+
 export async function authenticate(req, res, next) {
     const authorization = req.headers.authorization;
 

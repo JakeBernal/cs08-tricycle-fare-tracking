@@ -95,7 +95,7 @@ async function viewFare(record,trigger) {
         const [fare]=ownedRecords([data?.fare],user.id);if(fare.id!==record.id)throw new Error('The returned fare did not match the selected record.');
         if(version!==detailVersion)return;get('detail-status').hidden=true;
         addDetails([['Origin',fare.origin_name],['Destination',fare.destination_name],['Distance',distance(fare.distance_km)],
-            ['Category',categories[fare.discount_type]||'Not recorded'],['Saved at',dateNode(fare.created_at)],
+            ['Applied fare category',categories[fare.discount_type]||'Not recorded'],['Saved at',dateNode(fare.created_at)],
             ...historicalAmounts(fare).map(([label,value])=>[label,value===null?'Not recorded':money(value)]),
             ['Minimum fare applied',[true,1,'1'].includes(fare.minimum_fare_applied)?'Yes':[false,0,'0'].includes(fare.minimum_fare_applied)?'No':'Not recorded']]);
         get('detail-values').append(el('p','Historical values only. Discount rate and minimum-fare amount were not stored in this record. Current settings are not used.','loaded-note'));

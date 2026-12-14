@@ -14,6 +14,8 @@ test('explicit production staging uses fixed limits and private TLS runtime acco
     assert.equal(config.enabled,true);assert.equal(config.environment,'synthetic-staging');assert.equal(config.provider,'database');assert.deepEqual(config.limits,stagingDocumentLimits);
     assert.equal(policy.connection.user,env.DB_USER);assert.equal(policy.connection.ssl.rejectUnauthorized,true);assert.equal(policy.connection.ssl.verifyIdentity,true);
     assert.equal(publicEligibilityConfig(config).uploadsAvailable,true);assert.doesNotMatch(JSON.stringify(publicEligibilityConfig(config)),/testprefix|marker|password|storage_key/);
+    assert.deepEqual(publicEligibilityConfig(config).registration,{enabled:true,syntheticOnly:false});
+    const closed=eligibilityConfig({...env,TRIKE_REGISTRATION_MODE:'closed'});assert.equal(closed.registration.enabled,false);assert.equal(publicEligibilityConfig(closed).uploadsAvailable,true);
 });
 test('ordinary production and incomplete or wrong cloud staging stay disabled or fail closed',()=>{
     assert.equal(eligibilityConfig({...env,TRIKE_DEPLOYMENT:undefined}).enabled,false);

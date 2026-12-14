@@ -94,6 +94,7 @@ export function errorHandler(error, req, res, next) {
 
         message,
 
-        statusCode
+        statusCode,
+        ...(error.code === 'ACCOUNT_VERIFICATION_REQUIRED' ? {code:error.code} : {})
     });
 }

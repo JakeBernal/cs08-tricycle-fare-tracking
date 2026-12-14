@@ -2,7 +2,7 @@
 // Contributor: JesseZero2 | Date: December 9, 2026
 import { requirePassenger, loadFares, summarize, loadedScope, selectRecords, recordError } from './passenger-data.js';
 import { renderSummary, fareTable, profile, watchRecordsChanged } from './passenger-ui.js';
-import { setStatus } from './auth.js';
+import { readSession, saveSession, setStatus } from './auth.js';
 import { initializePassengerEligibility } from './eligibility.js';
 const status = document.getElementById('account-status');
 const recordsStatus = document.getElementById('records-status');
@@ -25,9 +25,10 @@ refresh.addEventListener('click',load);
 window.addEventListener('activation-updated',event=>{
     if(!user||!event.detail)return;
     const changed=user.activation?.status!==event.detail.status;user.activation=event.detail;
+    const session=readSession();if(session)saveSession(session.token,user);
     const pending=event.detail.status==='pending_verification';
     for(const node of document.querySelectorAll('[data-full-account]'))node.hidden=pending;
-    setStatus(document.getElementById('activation-status'),pending?'Account pending verification. Submit your evidence or correct and resubmit a rejected application.':'Your passenger account is active.','success');
+    setStatus(document.getElementById('activation-status'),pending?'Your category needs approval. Use the synthetic documents supplied by the operator, check the review status below, or create a new application after rejection.':'Your passenger account is active. Current approved discounts apply automatically in the calculator.',pending?'loading':'success');
     if(changed&&!pending)load();
 });
 (async()=>{

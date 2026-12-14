@@ -15,13 +15,13 @@ import {
 } from '../controllers/routeController.js';
 
 import {
-    authenticate
+    authenticate, optionalAuthenticate
 } from '../middleware/auth.js';
 
 const router = Router();
 
 // Public route and fare calculation.
-router.post('/calculate', calculationLimit, calculateRoute);
+router.post('/calculate', calculationLimit, optionalAuthenticate, calculateRoute);
 
 // Protected route history.
 router.get('/', authenticate, listRoutes);

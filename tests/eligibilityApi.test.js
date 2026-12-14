@@ -52,10 +52,15 @@ test('cloud BLOB provider supports existing passenger preview and reviewer UI co
     assert.equal(decision.status,200);
 });
 
-test('cloud verification rejects identities outside operator-created synthetic accounts',async t=>{
+test('cloud verification accepts ordinary account emails while keeping fixture-only uploads',async t=>{
     const f=await setup(t,{provider:'database',staging:true,environment:'synthetic-staging',limits:stagingDocumentLimits}),execute=f.database.execute;
     f.database.execute=async(sql,params)=>sql.startsWith('SELECT email FROM users')?[[{email:'human@example.invalid'}]]:execute(sql,params);
-    assert.equal((await f.request(f.root+'/me')).status,503);assert.equal(f.database.state.payloads.length,0);
+    assert.equal((await f.request(f.root+'/me')).status,200);
+    const app=await f.draft();assert.equal((await f.upload(app)).status,201);
+    const different=await sharp({create:{width:8,height:8,channels:3,background:'#ffffff'}}).png().toBuffer();
+    const loaded=await f.request(f.root+'/applications/'+app.id);
+    assert.equal((await f.request(f.root+'/applications/'+app.id+'/documents',{method:'POST',revision:loaded.data.application.revision,raw:different,headers:{'Content-Type':'image/png','X-Document-Name':'synthetic.png','X-Synthetic-Evidence':'true'}})).status,400);
+    assert.equal(f.database.state.payloads.length,1);
 });
 
 test('pending BLOB applicant can reject/resubmit/approve through HTTP while protected fare access stays gated',async t=>{

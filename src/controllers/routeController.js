@@ -7,6 +7,8 @@
 // Date: December 7, 2026
 
 import pool from '../db/pool.js';
+import { eligibilityConfig } from '../config/eligibility.js';
+import { fareEligibility } from '../services/fareEligibility.js';
 
 import {
     searchLocations
@@ -115,11 +117,14 @@ export async function calculateRoute(req, res, next) {
             destinationLocation
         );
 
+        // Authenticated discounts come only from current approval. Guest category
+        // selection is a hypothetical estimate and never establishes entitlement.
+        const eligibility = await fareEligibility(pool, req.user, { enabled: eligibilityConfig().enabled });
         // Calculate the estimated fare.
         const fare = calculateFare(
             route.distance_km,
             settings,
-            discount_type
+            req.user ? eligibility.discountType : discount_type
         );
 
         // Return the result without saving it.
@@ -128,6 +133,7 @@ export async function calculateRoute(req, res, next) {
             disclaimer:
                 'DEMO fares for academic purposes only.',
             fare_setting_id: settings.id,
+            discount_source: eligibility.source,
             route,
             fare
         });
