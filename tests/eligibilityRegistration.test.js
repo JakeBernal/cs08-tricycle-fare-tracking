@@ -11,6 +11,14 @@ const {register}=await import('../src/controllers/authController.js');
 const response=()=>({statusCode:200,status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}});
 async function run(body){const res=response();await register({body},res,error=>{throw error;});return res;}
 const input={name:'Synthetic passenger',email:'registration@synthetic.test',password:'synthetic-test-password'};
+test('explicit cloud synthetic staging blocks public registration before any database call',async()=>{
+    const values={NODE_ENV:'production',TRIKE_DEPLOYMENT:'synthetic-staging',TRIKE_SYNTHETIC_IMAGE_SHA256:'a'.repeat(64),DB_HOST:'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',DB_PORT:'4000',DB_NAME:'trike_v2_staging',DB_SSL:'true',DB_USER:'testprefix.v2_app',DB_PASSWORD:'synthetic-offline-password-only',
+        TRIKE_STAGING_PREFIX:'testprefix',TRIKE_STAGING_MARKER:'a'.repeat(64),TRIKE_STAGING_ACK:'synthetic-only-zero-spend',TRIKE_STAGING_HOST:'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',TRIKE_STAGING_PORT:'4000',TRIKE_STAGING_DATABASE:'trike_v2_staging',TRIKE_STAGING_INSTANCE:'trike-v2-staging',ELIGIBILITY_STORAGE_PROVIDER:'database'};
+    const previous=Object.fromEntries(Object.keys(values).map(key=>[key,process.env[key]]));
+    Object.assign(process.env,values);pool.execute=pool.getConnection=noDatabase;
+    try{for(const passenger_category of ['regular','student','senior','pwd'])assert.equal((await run({...input,passenger_category})).statusCode,403);}
+    finally{for(const [key,value]of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
+});
 test('Registration handler supports four categories without creating approvals or tokens',async()=>{
     for(const category of ['regular','student','senior','pwd']){
         const statements=[];let committed=false;

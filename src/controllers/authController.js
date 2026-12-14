@@ -36,6 +36,7 @@ function sendError(res, statusCode, message) {
 // Register a new passenger
 export async function register(req, res, next) {
     try {
+        if (eligibilityConfig().staging) return sendError(res, 403, 'Synthetic staging accounts are provisioned privately by the operator.');
         const { name, email, password, passenger_category = 'regular' } = req.body || {};
         if (!['regular', 'student', 'senior', 'pwd'].includes(passenger_category)) return sendError(res, 400, 'Invalid passenger category.');
         const verificationEnabled = eligibilityConfig().enabled;

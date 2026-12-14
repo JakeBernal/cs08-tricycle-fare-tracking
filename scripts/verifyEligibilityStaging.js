@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { loadMigrations } from '../src/db/migrationRunner.js';
 import { stagingLedger } from '../src/db/stagingCompatibilityV1.js';
 import { createEligibilityService } from '../src/services/eligibilityService.js';
+import { createDatabasePrivateStore } from '../src/services/databaseDocumentStorage.js';
 import { normalizeImage } from '../src/services/documentStorage.js';
 import { provisionReviewer } from '../src/db/provisionEligibilityReviewer.js';
 import { verifiedServiceDatabase, verifyConcurrentDecisions, concurrencyDiagnostic } from './stagingConcurrency.js';
@@ -16,7 +17,7 @@ import { verifyInterruptedRecovery, recoveryDiagnostic, safeRecoveryReason, reco
 import { STAGING, stagingConfig, stagingOptions, openStagingConnection, verifyStagingTarget,
     runStagingMigrations, withStagingMaintenance, withStagingWorker, foreignKeyFailure } from '../src/db/stagingMigrations.js';
 
-const resetOrder = ['eligibility_events','eligibility_documents','passenger_eligibility','eligibility_applications','eligibility_reviewers',
+const resetOrder = ['eligibility_document_payloads','eligibility_storage_quota','eligibility_events','eligibility_documents','passenger_eligibility','eligibility_applications','eligibility_reviewers',
     'fare_calculations','route_history','fare_settings','activity_logs','users',stagingLedger.name,'schema_migrations'];
 const legacyTables = ['users','fare_settings','route_history','fare_calculations','activity_logs'];
 export async function resetSyntheticTables(fixture,policy) {
@@ -47,9 +48,15 @@ async function legacyFixtures(connection) {
     await connection.execute("INSERT INTO fare_calculations (id,user_id,route_id,fare_setting_id,discount_type,base_fare,additional_charge,subtotal,discount_amount,total_fare) VALUES (801,101,501,701,'student',15,10,25,5,20)");
     await connection.execute("INSERT INTO activity_logs (user_id,action,description) VALUES (101,'STAGING_SYNTHETIC_FIXTURE','Isolated preservation fixture; DEMO rates.')");
 }
+export function serviceVerificationPolicy(migrationPolicy,fixturePolicy,{blobOnly=false}={}) {
+    if(migrationPolicy?.purpose!=='migration'||fixturePolicy?.purpose!=='verification')throw new Error('Dedicated verification policies required.');
+    // BLOB removal/retention belongs to the approved disposable fixture account.
+    // Never broaden migration grants to accommodate verification-only writes.
+    return blobOnly?fixturePolicy:migrationPolicy;
+}
 export async function verifyCompatibility(migrationPolicy,fixturePolicy,options) {
     // Library callers also require the same explicit reset authorization as CLI.
-    if(options?.apply!==true || options.resetSynthetic!==true || [options.recoveryOnly,options.remainingOnly,options.concurrencyOnly].filter(Boolean).length>1)throw new Error('Explicit synthetic reset authorization and one verification mode required.');
+    if(options?.apply!==true || options.resetSynthetic!==true || [options.recoveryOnly,options.remainingOnly,options.concurrencyOnly,options.blobOnly].filter(Boolean).length>1)throw new Error('Explicit synthetic reset authorization and one verification mode required.');
     let migration,fixture,second,pool,owner,stage='TLS and target verification';
     const passed=[],mark=name=>{passed.push(name);console.log('PASS: '+name);};
     try {
@@ -74,7 +81,7 @@ export async function verifyCompatibility(migrationPolicy,fixturePolicy,options)
             };
             if(options.recoveryOnly){await recover();return{passed,version:identity.version};}
             let preserved;
-            if(options.remainingOnly||options.concurrencyOnly){
+            if(options.remainingOnly||options.concurrencyOnly||options.blobOnly){
                 stage='remaining checks fixture setup';await resetSyntheticTables(fixture,fixturePolicy);await legacyFixtures(fixture);
                 preserved=await snapshot(fixture);await runStagingMigrations(migration,migrationPolicy,{apply:true,migrations});
                 assert.deepEqual(await snapshot(fixture),preserved);
@@ -94,8 +101,8 @@ export async function verifyCompatibility(migrationPolicy,fixturePolicy,options)
             const queries=await recordMigrationStatements(migration,()=>runStagingMigrations(migration,migrationPolicy,{migrations}));
             assert.ok(queries.every(sql=>/^(SELECT|SHOW)\b/.test(sql)));mark('default migration plan performs read-only SQL');
             await runStagingMigrations(migration,migrationPolicy,{apply:true,migrations});
-            assert.equal(Number((await fixture.execute('SELECT COUNT(*) AS total FROM '+stagingLedger.name+" WHERE status = 'applied'"))[0][0].total),2);
-            mark('fresh installation creates and verifies both migrations');
+            assert.equal(Number((await fixture.execute('SELECT COUNT(*) AS total FROM '+stagingLedger.name+" WHERE status = 'applied'"))[0][0].total),migrations.length);
+            mark('fresh installation creates and verifies all numbered migrations');
             stage='repeated execution';await runStagingMigrations(migration,migrationPolicy,{apply:true,migrations});mark('repeat execution verifies ledger and schema without duplicate DDL');
             stage='legacy preservation';await resetSyntheticTables(fixture,fixturePolicy);await legacyFixtures(fixture);const before=await snapshot(fixture);
             await runStagingMigrations(migration,migrationPolicy,{apply:true,migrations});assert.deepEqual(await snapshot(fixture),before);
@@ -112,10 +119,11 @@ export async function verifyCompatibility(migrationPolicy,fixturePolicy,options)
             }mark('actual CHECK constraints reject invalid revision, attempts, dates and self-approval');
             }
             stage='reviewer setup';await provisionReviewer(fixture,{reviewerId:103,grantorId:104});
-            const {default:mysql}=await import('mysql2/promise');pool=mysql.createPool({...migrationPolicy.connection,connectionLimit:2,queueLimit:4,waitForConnections:true});
-            const database=verifiedServiceDatabase(pool,migrationPolicy,verifyStagingTarget);
+            const servicePolicy=serviceVerificationPolicy(migrationPolicy,fixturePolicy,options);
+            const {default:mysql}=await import('mysql2/promise');pool=mysql.createPool({...servicePolicy.connection,connectionLimit:2,queueLimit:4,waitForConnections:true});
+            const database=verifiedServiceDatabase(pool,servicePolicy,verifyStagingTarget);
             // Evidence stays in process memory: no BLOB adapter or cloud storage.
-            const objects=new Map(),storage={put:async input=>{assert.equal(input.synthetic,true);const image=await normalizeImage(input);
+            const objects=new Map(),storage=options.blobOnly?createDatabasePrivateStore():{put:async input=>{assert.equal(input.synthetic,true);const image=await normalizeImage(input);
                 const key=randomBytes(32).toString('hex');objects.set(key,image.bytes);const{bytes,...metadata}=image;return{key,...metadata};},
                 read:async key=>{if(!objects.has(key))throw new Error('Missing synthetic image');return objects.get(key);},remove:async key=>{objects.delete(key);}};
             const service=createEligibilityService({database,storage,environment:'test',syntheticOnly:true});
@@ -161,6 +169,39 @@ export async function verifyCompatibility(migrationPolicy,fixturePolicy,options)
             assert.equal((await fixture.execute('SELECT status FROM eligibility_applications WHERE id = ?',[app.id]))[0][0].status,'approved');
             assert.equal((await fixture.execute('SELECT status FROM eligibility_applications WHERE id = ?',[replacement.id]))[0][0].status,'submitted');
             mark('real SQL rollback restores prior approval when audit insertion fails');
+            if(options.blobOnly){
+                stage='BLOB atomic upload rollback';
+                const storageState=async()=>({
+                    quota:(await fixture.execute('SELECT payload_count, payload_bytes FROM eligibility_storage_quota WHERE id = 1'))[0],
+                    documents:(await fixture.execute('SELECT id FROM eligibility_documents ORDER BY id'))[0],
+                    payloads:(await fixture.execute('SELECT document_id, byte_size FROM eligibility_document_payloads ORDER BY document_id'))[0],
+                    events:(await fixture.execute('SELECT id FROM eligibility_events ORDER BY id'))[0]});
+                const before=await storageState();
+                await assert.rejects(failingService.addDocument({actorId:102,applicationId:other.id,expectedRevision:other.revision,bytes:image,filename:'synthetic.png',mimeType:'image/png',synthetic:true}));
+                assert.deepEqual(await storageState(),before,'BLOB_UPLOAD_ROLLBACK');
+                const upload=()=>service.addDocument({actorId:102,applicationId:other.id,expectedRevision:other.revision,bytes:image,filename:'synthetic.png',mimeType:'image/png',synthetic:true});
+                stage='BLOB quota boundaries';
+                for(const [field,value]of[['payload_count',200],['payload_bytes',104857600]]){
+                    const original=Number(before.quota[0][field]);
+                    try{
+                        // Controlled capacity fixture only; restored even on failure.
+                        await fixture.execute('UPDATE eligibility_storage_quota SET '+field+' = ? WHERE id = 1',[value]);
+                        await assert.rejects(upload(),error=>error.statusCode===413);
+                    }finally{await fixture.execute('UPDATE eligibility_storage_quota SET '+field+' = ? WHERE id = 1',[original]);}
+                    assert.deepEqual(await storageState(),before,'BLOB_QUOTA_ROLLBACK');
+                }
+                stage='BLOB transactional draft removal';const doc=await upload();
+                await service.removeDocument({actorId:102,applicationId:other.id,documentId:doc.id,expectedRevision:doc.revision});
+                assert.deepEqual((await storageState()).quota,before.quota,'BLOB_REMOVE_QUOTA');
+                stage='BLOB retention';
+                await fixture.execute('UPDATE eligibility_document_payloads SET created_at = DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 7 DAY), retain_until = DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 SECOND)');
+                await assert.rejects(service.readDocument({actorId:103,documentId:app.documentId}),error=>error.statusCode===404);
+                assert.ok(await service.cleanupStorage()>0);
+                const state=await storageState();assert.equal(state.payloads.length,0,'BLOB_RETENTION_PAYLOADS');
+                assert.equal(Number(state.quota[0].payload_count),0,'BLOB_RETENTION_COUNT');assert.equal(Number(state.quota[0].payload_bytes),0,'BLOB_RETENTION_BYTES');
+                assert.equal((await service.getEligibility(101)).applicationId,app.id,'BLOB_RETENTION_PRESERVES_APPROVAL');
+                mark('BLOB upload/audit rollback, quota boundaries, removal and seven-day retention are atomic');
+            }
             stage='historical preservation';const after=await snapshot(fixture);
             for(const table of legacyTables.filter(table=>table!=='activity_logs'))assert.deepEqual(after[table],preserved[table]);
             for(const row of preserved.activity_logs)assert.deepEqual(after.activity_logs.find(item=>item.id===row.id),row);
@@ -174,12 +215,13 @@ export function verificationOptions(args){
     const recoveryOnly=args.includes('--recovery-only');
     const remainingOnly=args.includes('--remaining-only');
     const concurrencyOnly=args.includes('--concurrency-only');
-    const modeFlags=['--recovery-only','--remaining-only','--concurrency-only'];
+    const blobOnly=args.includes('--blob-only');
+    const modeFlags=['--recovery-only','--remaining-only','--concurrency-only','--blob-only'];
     const modes=args.filter(arg=>modeFlags.includes(arg));
     if(modes.length>1)throw new Error('One verification mode required.');
     const options=stagingOptions(args.filter(arg=>!modeFlags.includes(arg)),true);
     if(modes.length&&!options.apply)throw new Error('Isolated modes require explicit verify/reset confirmations.');
-    return{...options,recoveryOnly,remainingOnly,concurrencyOnly};
+    return{...options,recoveryOnly,remainingOnly,concurrencyOnly,blobOnly};
 }
 export async function main(args=process.argv.slice(2),env=process.env){
     let connection;
@@ -188,8 +230,8 @@ export async function main(args=process.argv.slice(2),env=process.env){
         if(!options.apply){connection=await openStagingConnection(migration);await runStagingMigrations(connection,migration);
             console.log('Read-only compatibility plan: explicit --verify and synthetic reset confirmations are required for actual checks.');return true;}
         const fixture=stagingConfig(env,'verification');
-        const result=await verifyCompatibility(migration,fixture,{apply:true,resetSynthetic:true,recoveryOnly:options.recoveryOnly,remainingOnly:options.remainingOnly,concurrencyOnly:options.concurrencyOnly});
-        console.log('Verified '+result.passed.length+' checks on '+result.version+'. Synthetic tables retained; in-memory images discarded. No BLOB storage or account/database deletion.');return true;
+        const result=await verifyCompatibility(migration,fixture,{apply:true,resetSynthetic:true,recoveryOnly:options.recoveryOnly,remainingOnly:options.remainingOnly,concurrencyOnly:options.concurrencyOnly,blobOnly:options.blobOnly});
+        console.log('Verified '+result.passed.length+' checks on '+result.version+'. Synthetic tables retained; temporary images discarded. '+(options.blobOnly?'BLOB retention verified.':'In-memory evidence mode.')+' No account/database deletion.');return true;
     }catch(error){console.error(error.message.startsWith('Staging verification failed at ')?error.message:'Staging verification stopped before execution; inspect configuration privately.');return false;}
     finally{if(connection)await connection.end().catch(()=>{});}
 }

@@ -8,9 +8,9 @@ import { EligibilityError, requireId, requireTransition, instant, sqlDate, decis
 const applicationSelect = `SELECT a.*, CAST(a.valid_from AS CHAR) AS valid_from, CAST(a.valid_until AS CHAR) AS valid_until,
     CAST(a.enrollment_ends_at AS CHAR) AS enrollment_ends_at FROM eligibility_applications a`;
 const documentsSelect = `SELECT d.*, CAST(d.expires_at AS CHAR) AS expires_at FROM eligibility_documents d`;
-export function createEligibilityService({ database, storage, environment = 'disabled', syntheticOnly = false, now = Date.now, limits: overrides } = {}) {
+export function createEligibilityService({ database, storage, environment = 'disabled', syntheticOnly = false, staging = false, now = Date.now, limits: overrides } = {}) {
     const limits = documentLimits(overrides || storage?.limits);
-    const gate = () => requireSyntheticMode(environment, syntheticOnly);
+    const gate = () => requireSyntheticMode(environment, syntheticOnly, staging);
     async function transaction(action, { storageLock = false } = {}) {
         gate();
         const connection = await database.getConnection();
@@ -114,18 +114,22 @@ export function createEligibilityService({ database, storage, environment = 'dis
                 return { id: result.insertId, status: 'draft', revision: 1 };
             });
         },
-        addDocument({ actorId, applicationId, expectedRevision, bytes, filename, mimeType, synthetic, expiresAt = null }) {
+        async addDocument({ actorId, applicationId, expectedRevision, bytes, filename, mimeType, synthetic, expiresAt = null }) {
+            gate();
             if (expiresAt != null && (!Number.isFinite(instant(expiresAt)) || instant(expiresAt) <= now())) throw new EligibilityError('Invalid evidence expiry.');
             if (!storage) throw new EligibilityError('Private storage is unavailable.', 503);
+            const prepared = storage.transactional ? await storage.prepare({bytes,filename,mimeType,synthetic}) : null;
             return transaction(async (connection, createdKeys) => {
                 const { accounts, person, app } = await context(connection, actorId, applicationId);
                 requireOwner(accounts, app, actorId); revision(app, expectedRevision);
                 if (app.status !== 'draft' || person.current_application_id !== app.id) throw new EligibilityError('Only the current draft accepts evidence.', 409);
                 const rows = await documents(connection, app.id);
                 if (rows.length >= limits.maxFiles) throw new EligibilityError('Application document limit reached.', 413);
-                const stored = await storage.put({ bytes, filename, mimeType, synthetic }); createdKeys.push(stored.key);
+                const stored = prepared || await storage.put({ bytes, filename, mimeType, synthetic });
+                if (!storage.transactional) createdKeys.push(stored.key);
                 const [result] = await connection.execute(`INSERT INTO eligibility_documents (application_id, user_id, storage_key, mime_type, byte_size, width, height, sha256, validation_status, expires_at, created_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)`, [app.id, actorId, stored.key, stored.mimeType, stored.byteSize, stored.width, stored.height, stored.sha256, expiresAt == null ? null : sqlDate(instant(expiresAt)), sqlDate(now())]);
+                if (storage.transactional) await storage.write(connection, result.insertId, stored);
                 await connection.execute('UPDATE eligibility_applications SET revision = revision + 1 WHERE id = ?', [app.id]);
                 await event(connection, app, actorId, 'document_added', app.status, app.status, null, result.insertId);
                 return { id: result.insertId, revision: app.revision + 1 };
@@ -143,6 +147,7 @@ export function createEligibilityService({ database, storage, environment = 'dis
                 let dates = { validFrom: app.valid_from, validUntil: app.valid_until };
                 if (['submitted', 'approved'].includes(to)) {
                     const rows = await documents(connection, app.id); readyEvidence(rows);
+                    if (storage?.transactional) await storage.validateEvidence(connection, rows);
                     if (to === 'approved') dates = approvalDates(app, rows, { validFrom, validUntil }, now());
                 }
                 if (to === 'approved' && person.active_application_id) {
@@ -171,6 +176,7 @@ export function createEligibilityService({ database, storage, environment = 'dis
                 const rows = await documents(connection, app.id);
                 const document = rows.find(row => row.id === requireId(documentId) && row.user_id === actorId);
                 if (!document) throw new EligibilityError('Document not found.', 404);
+                if (storage.transactional) await storage.remove(connection, document.storage_key);
                 await connection.execute("UPDATE eligibility_documents SET validation_status = 'purged', purged_at = ? WHERE id = ?", [sqlDate(now()), document.id]);
                 await connection.execute('UPDATE eligibility_applications SET revision = revision + 1 WHERE id = ?', [app.id]);
                 // The immutable Batch 2 event enum has no document_removed value.
@@ -181,12 +187,13 @@ export function createEligibilityService({ database, storage, environment = 'dis
             }, { storageLock: true });
             // Metadata has committed. A failed physical unlink is reconciled later;
             // a lost commit reply never reaches this deletion.
-            await storage.remove(removed.key).catch(() => {});
+            if (!storage.transactional) await storage.remove(removed.key).catch(() => {});
             return { revision: removed.revision };
         },
-        cleanupStorage({ olderThanMs }) {
+        cleanupStorage({ olderThanMs } = {}) {
             if (!storage) throw new EligibilityError('Private storage is unavailable.', 503);
             return transaction(async connection => {
+                if (storage.transactional) return storage.cleanup(connection);
                 const [rows] = await connection.execute('SELECT storage_key FROM eligibility_documents WHERE purged_at IS NULL');
                 return storage.cleanup({ olderThanMs, referencedKeys: new Set(rows.map(row => row.storage_key)) });
             }, { storageLock: true });
@@ -204,11 +211,16 @@ export function createEligibilityService({ database, storage, environment = 'dis
                 if (row.user_id !== app.user_id || row.application_id !== app.id) throw new EligibilityError('Document owner mismatch.', 403);
                 if (actorId === app.user_id) requireOwner(accounts, app, actorId);
                 else await requireReviewer(connection, actorId, app.user_id, { lock: true });
+                let bytes;
+                if (storage.transactional) {
+                    bytes = await storage.read(connection, row.storage_key);
+                    if (createHash('sha256').update(bytes).digest('hex') !== row.sha256 || bytes.length !== row.byte_size) throw new EligibilityError('Document integrity check failed.', 503);
+                }
                 // Commit the authorized-read audit BEFORE releasing any bytes.
                 await event(connection, app, actorId, 'document_read', app.status, app.status, null, row.id);
-                return row;
+                return { ...row, ...(bytes ? { privateBytes: bytes } : {}) };
             });
-            const bytes = await storage.read(document.storage_key);
+            const bytes = document.privateBytes || await storage.read(document.storage_key);
             if (createHash('sha256').update(bytes).digest('hex') !== document.sha256 || bytes.length !== document.byte_size) throw new EligibilityError('Document integrity check failed.', 503);
             return { bytes, mimeType: document.mime_type };
         }

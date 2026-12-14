@@ -6,14 +6,16 @@
 
 import mysql from 'mysql2/promise';
 import { dbConfig } from '../config/env.js';
+import { stagingRuntimePolicy, verifiedRuntimePool } from '../config/syntheticStaging.js';
 
 // Create reusable database connections
-const pool = mysql.createPool({
-    ...dbConfig,
+const stagingPolicy = stagingRuntimePolicy();
+const rawPool = mysql.createPool({
+    ...(stagingPolicy?.connection || dbConfig),
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: stagingPolicy ? 2 : 10,
     queueLimit: 50,
     connectTimeout: 10000
 });
 
-export default pool;
+export default stagingPolicy ? verifiedRuntimePool(rawPool, stagingPolicy) : rawPool;

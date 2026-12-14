@@ -58,7 +58,7 @@ function database({ populated = false } = {}) {
 }
 const run = (db, apply = true) => runMigrations(db, config, { apply, migrations, inspect: async (connection, schema, name) => structuredClone(connection.tables.get(name) || null) });
 test('Migration files are contiguous, checksummed and strictly CREATE-only', () => {
-    assert.deepEqual(migrations.map(item => item.version), [1, 2]);
+    assert.deepEqual(migrations.map(item => item.version), [1, 2, 3]);
     for (const migration of migrations) {
         assert.match(migration.checksum, /^[a-f0-9]{64}$/);
         for (const table of migration.tables) { assert.match(table.sql, /^CREATE TABLE IF NOT EXISTS /); assert.doesNotMatch(table.sql, /(^|;)\s*(DROP|DELETE|TRUNCATE|INSERT|UPDATE)\b/); }
@@ -110,9 +110,9 @@ test('Actual server identity, grants, FK checks and TiDB CHECK enforcement fail 
 });
 test('Plan is read-only and fresh installation creates all required structures', async () => {
     const db = database(); const plan = await run(db, false);
-    assert.equal(plan.length, 10); assert.equal(db.tables.size, 0); assert.equal(db.rows.length, 0);
+    assert.equal(plan.length, 12); assert.equal(db.tables.size, 0); assert.equal(db.rows.length, 0);
     assert.ok(db.queries.every(sql => sql.startsWith('SELECT') || sql === 'SHOW GRANTS'));
-    await run(db); assert.equal(db.tables.size, 11); assert.ok(db.rows.every(row => row.status === 'applied'));
+    await run(db); assert.equal(db.tables.size, 13); assert.ok(db.rows.every(row => row.status === 'applied'));
     const created = db.queries.filter(sql => sql.startsWith('CREATE')).length;
     await run(db); assert.equal(db.queries.filter(sql => sql.startsWith('CREATE')).length, created);
 });

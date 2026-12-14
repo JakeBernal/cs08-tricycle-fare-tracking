@@ -1,5 +1,9 @@
 # Batch 3.1A: operator-run TiDB staging migrations
 
+For migration 0003, transactional BLOB storage and the consolidated Render Free
+operator sequence, use [Batch 3.1B](staging-blob-storage.md). Earlier compatibility
+results below apply to migrations 0001/0002; version 3 needs its operator-run check.
+
 CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
 
 Only the separate trike-v2-staging Starter instance is authorized. Keep its

@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "name": "private_document_payloads",
+  "credit": "CS-08 | ELEC 3 - Node.js | JesseZero2 | December 14, 2026",
+  "tables": [
+    {
+      "name": "eligibility_storage_quota",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false },
+        "payload_count": { "type": "INT UNSIGNED", "nullable": false, "default": 0 },
+        "payload_bytes": { "type": "INT UNSIGNED", "nullable": false, "default": 0 }
+      },
+      "primary": ["id"],
+      "checks": ["id = 1", "payload_count <= 200", "payload_bytes <= 104857600"]
+    },
+    {
+      "name": "eligibility_document_payloads",
+      "columns": {
+        "document_id": { "type": "INT UNSIGNED", "nullable": false },
+        "payload": { "type": "MEDIUMBLOB", "nullable": false },
+        "byte_size": { "type": "INT UNSIGNED", "nullable": false },
+        "created_at": { "type": "DATETIME(3)", "nullable": false },
+        "retain_until": { "type": "DATETIME(3)", "nullable": false }
+      },
+      "primary": ["document_id"],
+      "indexes": [["retain_until","document_id"]],
+      "foreignKeys": [{ "columns": ["document_id"], "table": "eligibility_documents", "references": ["id"], "onDelete": "RESTRICT" }],
+      "checks": ["byte_size > 0 AND byte_size <= 524288", "OCTET_LENGTH(payload) = byte_size", "retain_until > created_at", "retain_until <= DATE_ADD(created_at, INTERVAL 7 DAY)"]
+    }
+  ]
+}

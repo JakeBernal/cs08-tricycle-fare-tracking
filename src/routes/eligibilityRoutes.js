@@ -2,6 +2,7 @@
 import { Router, raw } from 'express';
 import { eligibilityConfig, publicEligibilityConfig } from '../config/eligibility.js';
 import { createLocalPrivateStore } from '../services/documentStorage.js';
+import { createDatabasePrivateStore } from '../services/databaseDocumentStorage.js';
 import { createEligibilityService } from '../services/eligibilityService.js';
 import { createEligibilityQueries } from '../services/eligibilityQueries.js';
 import { EligibilityError, requireId } from '../services/eligibilityPolicy.js';
@@ -23,19 +24,42 @@ const revision = req => {
 export function createEligibilityRouters({ database, authenticate, getConfig = () => eligibilityConfig(), storageFactory = createLocalPrivateStore } = {}) {
     const passenger = Router(), admin = Router(); let storagePromise, storageRoot, activeUploads = 0;
     const config = () => getConfig();
-    const service = (storage = null) => createEligibilityService({ database, storage, environment: config().environment, syntheticOnly: config().enabled, limits: config().limits });
+    const databaseStorage = createDatabasePrivateStore({allowedInputHashes: config().staging ? config().syntheticHashes || [] : null});
+    const service = (storage = null) => createEligibilityService({ database, storage: storage || (config().provider === 'database' ? databaseStorage : null), environment: config().environment, syntheticOnly: config().enabled, staging: config().staging === true, limits: config().limits });
+    let nextCleanup = 0, cleanupPromise;
+    const cleanup = () => {
+        if (!cleanupPromise && Date.now() >= nextCleanup) {
+            cleanupPromise = service().cleanupStorage().then(() => { nextCleanup = Date.now() + 60000; }).finally(() => { cleanupPromise = null; });
+        }
+        return cleanupPromise;
+    };
+    if (config().staging && config().provider === 'database') {
+        // No paid cron or persistent disk: catch up on startup, while awake,
+        // and before protected requests. Expired reads are denied independently.
+        cleanup()?.catch(() => {});
+        const timer = setInterval(() => { cleanup()?.catch(() => {}); }, 60000);
+        timer.unref();
+    }
     const queries = () => createEligibilityQueries(database, service());
     const asyncHandler = handler => async (req, res, next) => { try { await handler(req, res); } catch (error) { next(error); } };
     const gate = async (req, res, next) => {
         try {
             if (!config().enabled) throw new EligibilityError('Discount verification is disabled outside the synthetic test environment.', 503);
-            const [[version]] = await database.execute("SELECT version FROM schema_migrations WHERE version = 2 AND status = 'applied'");
+            const [[version]] = await database.execute(config().provider === 'database' ? "SELECT version FROM schema_migrations_tidb_v1 WHERE version = 3 AND status = 'applied'" : "SELECT version FROM schema_migrations WHERE version = 2 AND status = 'applied'");
             if (!version) throw new Error('Missing schema');
+            if (config().staging) {
+                // Staging has no public enrollment: only operator-created synthetic
+                // identities may use verification, even with a valid JWT.
+                const [[identity]] = await database.execute('SELECT email FROM users WHERE id = ?', [req.user.id]);
+                if (!/^staging[0-9]+@synthetic\.test$/.test(identity?.email || '')) throw new Error('Synthetic identity required');
+                await cleanup();
+            }
             next();
         } catch { res.status(503).json({ error: 'Service Unavailable', message: 'Synthetic verification is disabled or its database is not ready.', statusCode: 503 }); }
     };
     const storage = async () => {
         const options = config();
+        if (options.enabled && options.provider === 'database') return databaseStorage;
         if (!options.enabled || !options.root) throw new EligibilityError('Private synthetic storage is not configured.', 503);
         if (!storagePromise || storageRoot !== options.root) {
             storageRoot = options.root;
@@ -56,7 +80,7 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
         res.json({ application: await service().transition({ actorId: req.user.id, applicationId: id(req), expectedRevision: revision(req), to }) })));
     // A single raw JPEG/PNG body avoids multipart parsing and another dependency.
     passenger.post('/applications/:id/documents', writes, async (req, res, next) => {
-        if (activeUploads >= 2) return res.status(503).json({ error: 'Service Unavailable', message: 'Document processing is busy.', statusCode: 503 });
+        if (activeUploads >= (config().staging ? 1 : 2)) return res.status(503).json({ error: 'Service Unavailable', message: 'Document processing is busy.', statusCode: 503 });
         activeUploads++;
         try {
             const expectedRevision = revision(req), applicationId = id(req);

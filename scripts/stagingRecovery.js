@@ -27,7 +27,7 @@ export function safeRecoveryReason(error){
         ['Another staging maintenance operation is active.','MAINTENANCE_BUSY']]);
     const message=String(error?.message||'');
     const schema=/^Schema drift in ([a-z0-9_]+); inspect privately before resuming\.$/.exec(message);
-    const tables=[...historyTables,'schema_migrations','schema_migrations_tidb_v1','eligibility_applications','eligibility_reviewers','passenger_eligibility','eligibility_documents','eligibility_events'];
+    const tables=[...historyTables,'schema_migrations','schema_migrations_tidb_v1','eligibility_applications','eligibility_reviewers','passenger_eligibility','eligibility_documents','eligibility_events','eligibility_document_payloads','eligibility_storage_quota'];
     const reason=schema&&tables.includes(schema[1])?'SCHEMA_DRIFT_'+schema[1].toUpperCase():fixed.get(message)||
         (message==='Can\'t add new command when connection is in closed state'?'CONNECTION_CLOSED':error?.name==='TypeError'?'TYPE_ERROR':'UNCLASSIFIED_MESSAGE');
     return 'reason='+reason+' name='+(['Error','TypeError','RangeError','AssertionError'].includes(error?.name)?error.name:'OTHER')+
@@ -74,7 +74,7 @@ export async function verifyInterruptedRecovery({migration,fixture,migrations,mi
     assert.doesNotThrow(()=>validateHistory(compatible,partial),'RECOVERY_PARTIAL_LEDGER_HISTORY');
     const failed=partial.find(row=>row.version===2);
     const step=compatible[1].tables.findIndex(item=>item.name==='eligibility_applications');
-    assert.ok(partial.length===compatible.length&&partial[0].status==='applied'&&failed?.status==='applying'&&failed.completed_steps===step,'RECOVERY_PARTIAL_CHECKPOINT');
+    assert.ok(partial.length===2&&partial[0].status==='applied'&&failed?.status==='applying'&&failed.completed_steps===step,'RECOVERY_PARTIAL_CHECKPOINT');
     const afterInterruption=await snapshot();
     for(const name of historyTables)assert.deepEqual(afterInterruption[name],before[name],'RECOVERY_INTERRUPTED_'+name.toUpperCase());
     await migrate();const resumed=await readLedger();

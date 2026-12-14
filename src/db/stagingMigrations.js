@@ -9,6 +9,7 @@ import { stagingCompatibilityV1, stagingLedger } from './stagingCompatibilityV1.
 export const STAGING = Object.freeze({host:'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',port:4000,
     database:'trike_v2_staging',instance:'trike-v2-staging',guard:'trike_staging_guard'});
 const privileges = ['SELECT','INSERT','UPDATE','CREATE','ALTER','INDEX','REFERENCES'];
+export const runtimeWritableTables = Object.freeze(['users','fare_settings','route_history','fare_calculations','activity_logs','passenger_eligibility','eligibility_applications','eligibility_documents','eligibility_events','eligibility_document_payloads','eligibility_storage_quota']);
 const maintenance = new WeakSet();
 export async function withStagingWorker(owner,worker,action){
     if(owner===worker||!maintenance.has(owner)||maintenance.has(worker))throw new Error('Active independent staging maintenance owner required.');
@@ -58,6 +59,24 @@ export async function openStagingConnection(policy) {
     catch(error) { await connection.end(); throw error; }
 }
 export function verifyStagingGrants(rows, purpose) {
+    if(purpose==='runtime'){
+        const found=new Set();
+        for(const row of rows){
+            const grant=/^GRANT (.+) ON (.+) TO /i.exec(Object.values(row)[0]);
+            if(!grant||/WITH GRANT OPTION/i.test(Object.values(row)[0]))throw new Error('Restricted staging runtime grants required.');
+            const scope=grant[2].replaceAll('`','');
+            if(grant[1]==='USAGE'&&scope==='*.*')continue;
+            if(grant[1]==='SELECT'&&scope==='trike\\_v2\\_staging.*'){found.add('SELECT');continue;}
+            const table=scope.startsWith('trike_v2_staging.')?scope.slice('trike_v2_staging.'.length):'';
+            if(!runtimeWritableTables.includes(table))throw new Error('Restricted staging runtime table grants required.');
+            for(const privilege of grant[1].split(',').map(value=>value.trim())){
+                if(!['INSERT','UPDATE','DELETE'].includes(privilege))throw new Error('Restricted staging runtime writes required.');
+                found.add(table+':'+privilege);
+            }
+        }
+        if(!found.has('SELECT')||runtimeWritableTables.some(table=>['INSERT','UPDATE',...(table==='eligibility_storage_quota'?[]:['DELETE'])].some(privilege=>!found.has(table+':'+privilege))))throw new Error('Required staging runtime grants missing.');
+        return;
+    }
     const allowed = purpose === 'verification' ? [...privileges,'DELETE','DROP'] : privileges;
     const found = new Set();
     if (!rows.length) throw new Error('Missing staging grants.');

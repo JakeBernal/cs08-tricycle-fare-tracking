@@ -18,7 +18,8 @@ export function documentLimits(overrides = {}) {
     if (limits.maxBytes > 20 * 1024 * 1024 || limits.maxWidth > 8192 || limits.maxHeight > 8192 || limits.maxPixels > 24000000 || limits.maxFiles > 10) throw new DocumentError('Document limit exceeds development safety ceiling.');
     return Object.freeze(limits);
 }
-export function requireSyntheticMode(environment, syntheticOnly) {
+export function requireSyntheticMode(environment, syntheticOnly, staging = false) {
+    if (environment === 'synthetic-staging' && syntheticOnly === true && staging === true) return;
     if (!['development', 'test'].includes(environment) || syntheticOnly !== true || process.env.NODE_ENV === 'production') {
         throw new DocumentError('Eligibility collection is disabled outside synthetic development/testing.', 503);
     }

@@ -7,13 +7,17 @@ import { createHash } from 'node:crypto';
 import express from 'express';
 import sharp from 'sharp';
 import { eligibilityDatabase } from './helpers/eligibilityDatabase.js';
+import { blobDatabase } from './helpers/blobDatabase.js';
+import { stagingDocumentLimits } from '../src/config/syntheticStaging.js';
 import { createEligibilityRouters } from '../src/routes/eligibilityRoutes.js';
 import { eligibilityConfig, publicEligibilityConfig } from '../src/config/eligibility.js';
 import { normalizeImage, documentLimits } from '../src/services/documentStorage.js';
 import { registerPassenger } from '../src/services/passengerRegistration.js';
 process.env.NODE_ENV = 'test';
 async function setup(t, changes = {}) {
-    const database = eligibilityDatabase(), objects = new Map(); let keySequence = 0;
+    const image = await sharp({create:{width:8,height:8,channels:3,background:'#50356d'}}).png().toBuffer();
+    if(changes.staging)changes={...changes,syntheticHashes:[createHash('sha256').update(image).digest('hex')]};
+    const database = changes.provider === 'database' ? blobDatabase() : eligibilityDatabase(), objects = new Map(); let keySequence = 0;
     const config = { ...eligibilityConfig({NODE_ENV:'test',DB_HOST:'127.0.0.1',DB_NAME:'trike_v2_test',ELIGIBILITY_ENABLED:'true',ELIGIBILITY_SYNTHETIC_ONLY:'true'}),root:'synthetic-test-root',limits:documentLimits({maxBytes:2048,maxWidth:64,maxHeight:64,maxPixels:4096,maxFiles:1}), ...changes };
     const storage = { limits:config.limits,
         async put(input) { const normalized = await normalizeImage(input,config.limits); const key = String(++keySequence).padStart(64,'0');objects.set(key,normalized.bytes);return {key,...normalized}; },
@@ -30,11 +34,27 @@ async function setup(t, changes = {}) {
     }
     const root = '/api/eligibility', admin = '/api/admin/eligibility';
     async function draft() { const result = await request(root+'/applications',{method:'POST',body:{category:'student',enrollment_ends_at:new Date(Date.now()+20*86400000).toISOString()}});assert.equal(result.status,201);return result.data.application; }
-    const image = await sharp({create:{width:8,height:8,channels:3,background:'#50356d'}}).png().toBuffer();
     async function upload(app, user=1, extra={}) { return request(root+'/applications/'+app.id+'/documents',{user,method:'POST',revision:app.revision,raw:image,headers:{'Content-Type':'image/png','X-Document-Name':'synthetic.png','X-Synthetic-Evidence':'true',...extra}}); }
     async function submitted() { const app=await draft(), doc=await upload(app);assert.equal(doc.status,201);const result=await request(root+'/applications/'+app.id+'/submit',{method:'POST',revision:doc.data.document.revision});assert.equal(result.status,200);return {...result.data.application,documentId:doc.data.document.id}; }
     return {database,objects,config,request,root,admin,draft,upload,submitted,image};
 }
+
+test('cloud BLOB provider supports existing passenger preview and reviewer UI contracts without payload JSON',async t=>{
+    const f=await setup(t,{provider:'database',staging:true,environment:'synthetic-staging',limits:stagingDocumentLimits}),app=await f.submitted();
+    const detail=await f.request(f.root+'/applications/'+app.id);assert.equal(detail.status,200);
+    assert.doesNotMatch(JSON.stringify(detail.data),/payload|privateBytes|storage_key|sha256/);
+    const preview=await f.request(f.root+'/documents/'+app.documentId+'/content',{user:3});assert.equal(preview.status,200);
+    assert.equal(preview.response.headers.get('cache-control'),'private, no-store');assert.equal(f.database.state.payloads.length,1);
+    for(const user of [2,4])assert.equal((await f.request(f.root+'/documents/'+app.documentId+'/content',{user})).status,403);
+    const decision=await f.request(f.admin+'/applications/'+app.id+'/decision',{user:3,method:'POST',revision:app.revision,body:{decision:'approved',valid_from:new Date(Date.now()-60000).toISOString(),valid_until:new Date(Date.now()+86400000).toISOString()}});
+    assert.equal(decision.status,200);
+});
+
+test('cloud verification rejects identities outside operator-created synthetic accounts',async t=>{
+    const f=await setup(t,{provider:'database',staging:true,environment:'synthetic-staging',limits:stagingDocumentLimits}),execute=f.database.execute;
+    f.database.execute=async(sql,params)=>sql.startsWith('SELECT email FROM users')?[[{email:'human@example.invalid'}]]:execute(sql,params);
+    assert.equal((await f.request(f.root+'/me')).status,503);assert.equal(f.database.state.payloads.length,0);
+});
 test('Public configuration exposes limits/instructions but never paths or credentials',()=>{
     const config=eligibilityConfig({NODE_ENV:'production',DB_HOST:'127.0.0.1',DB_NAME:'trike_v2_test',ELIGIBILITY_ENABLED:'true',ELIGIBILITY_SYNTHETIC_ONLY:'true',ELIGIBILITY_STORAGE_ROOT:'private-root'});
     const response=publicEligibilityConfig(config);assert.equal(response.enabled,false);assert.equal(response.uploadsAvailable,false);assert.doesNotMatch(JSON.stringify(response),/private-root|password|DB_NAME/);

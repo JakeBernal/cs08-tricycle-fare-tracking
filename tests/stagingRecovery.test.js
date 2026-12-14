@@ -15,9 +15,10 @@ function simulation(){
         assert.ok(sql.includes('FROM '+stagingLedger.name+' ORDER BY version'));return[structuredClone(state.rows)];
     }};
     const migrate=async()=>{state.calls++;state.ledger=true;
-        state.rows=compatible.map((item,index)=>({version:item.version,name:item.name,checksum:item.checksum,status:index===0?'applied':'applying',completed_steps:index===0?item.tables.length:1}));
+        state.rows=compatible.slice(0,2).map((item,index)=>({version:item.version,name:item.name,checksum:item.checksum,status:index===0?'applied':'applying',completed_steps:index===0?item.tables.length:1}));
         if(!state.table)await migration.execute(compatible[1].tables.find(table=>table.name==='eligibility_applications').sql);
         state.rows[1].status='applied';state.rows[1].completed_steps=compatible[1].tables.length;
+        for(const item of compatible.slice(2))state.rows.push({version:item.version,name:item.name,checksum:item.checksum,status:'applied',completed_steps:item.tables.length});
     };
     return{state,migration,fixture,migrations,migrate,snapshot:async()=>structuredClone(state.history)};
 }
@@ -80,14 +81,14 @@ test('cleanup error masking a successfully injected fault retains the driver cod
 });
 test('recovery-only mode requires the same instance, database and destructive-reset confirmations',()=>{
     const args=['--verify','--confirm=trike_v2_staging','--confirm-instance=trike-v2-staging','--reset-synthetic-tables','--recovery-only'];
-    assert.deepEqual(verificationOptions(args),{apply:true,recoveryOnly:true,remainingOnly:false,concurrencyOnly:false});
+    assert.deepEqual(verificationOptions(args),{apply:true,recoveryOnly:true,remainingOnly:false,concurrencyOnly:false,blobOnly:false});
     for(const flag of args.filter(arg=>arg!=='--recovery-only'))assert.throws(()=>verificationOptions(args.filter(arg=>arg!==flag)));
     assert.throws(()=>verificationOptions([...args,'--recovery-only']));
-    assert.deepEqual(verificationOptions([]),{apply:false,recoveryOnly:false,remainingOnly:false,concurrencyOnly:false});
+    assert.deepEqual(verificationOptions([]),{apply:false,recoveryOnly:false,remainingOnly:false,concurrencyOnly:false,blobOnly:false});
 });
 test('remaining-only mode is independently explicit and cannot combine verification modes',()=>{
     const args=['--verify','--confirm=trike_v2_staging','--confirm-instance=trike-v2-staging','--reset-synthetic-tables','--remaining-only'];
-    assert.deepEqual(verificationOptions(args),{apply:true,recoveryOnly:false,remainingOnly:true,concurrencyOnly:false});
+    assert.deepEqual(verificationOptions(args),{apply:true,recoveryOnly:false,remainingOnly:true,concurrencyOnly:false,blobOnly:false});
     assert.throws(()=>verificationOptions([...args,'--recovery-only']));
     assert.throws(()=>verificationOptions(args.filter(arg=>arg!=='--reset-synthetic-tables')));
 });

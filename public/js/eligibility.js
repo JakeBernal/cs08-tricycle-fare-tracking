@@ -10,7 +10,7 @@ export function initializePassengerEligibility() {
         const category = create.elements.category.value;
         get('eligibility-requirements').textContent = config.requirements[category];
         get('enrollment-field').hidden = category !== 'student'; create.elements.enrollment_end.required = category === 'student';
-        get('upload-limits').textContent = `Synthetic JPEG/PNG only; ${Math.floor(config.limits.maxBytes / 1024)} KiB maximum, ${config.limits.maxWidth} × ${config.limits.maxHeight} pixels, ${config.limits.maxPixels.toLocaleString()} total pixels, ${config.limits.maxFiles} files per application. Use a simple filename. No real identity or medical documents.`;
+        get('upload-limits').textContent = `Synthetic JPEG/PNG only; ${Math.floor(config.limits.maxBytes / 1024)} KiB maximum, ${config.limits.maxWidth} × ${config.limits.maxHeight} pixels, ${config.limits.maxPixels.toLocaleString()} total pixels, ${config.limits.maxFiles} files per application. Use a simple filename. No real identity or medical documents.` + (config.retentionDays ? ` Use operator-provided fixture files unchanged. Synthetic previews are available for ${config.retentionDays} days after upload.` : '');
     }
     function controls(disabled) {
         for (const node of get('discount-verification').querySelectorAll('button,input,select')) if (!node.matches('[data-close-preview]')) node.disabled = disabled;

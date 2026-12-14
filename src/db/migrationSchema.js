@@ -21,7 +21,7 @@ const names = values => values.map(identifier).join(', ');
 const literal = value => typeof value === 'number' ? String(value) : "'" + value.replaceAll("'", "''") + "'";
 export function createTableSQL(table) {
     const parts = Object.entries(table.columns).map(([name, column]) => {
-        if (!/^(INT UNSIGNED|BOOLEAN|VARCHAR\(\d+\)|CHAR\(\d+\)|TEXT|JSON|TIMESTAMP|DATETIME\(3\)|DECIMAL\(\d+,\d+\)|ENUM\('[a-z_/]+'(?:,'[a-z_/]+')*\))$/.test(column.type)) throw new Error('Unsupported migration column type.');
+        if (!/^(INT UNSIGNED|BOOLEAN|VARCHAR\(\d+\)|CHAR\(\d+\)|TEXT|MEDIUMBLOB|JSON|TIMESTAMP|DATETIME\(3\)|DECIMAL\(\d+,\d+\)|ENUM\('[a-z_/]+'(?:,'[a-z_/]+')*\))$/.test(column.type)) throw new Error('Unsupported migration column type.');
         if (column.generated) return `${identifier(name)} ${column.type} GENERATED ALWAYS AS (${column.generated}) STORED`;
         return `${identifier(name)} ${column.type} ${column.nullable === false ? 'NOT NULL' : 'NULL'}` +
             (column.default === undefined ? '' : ' DEFAULT ' + (column.default === 'CURRENT_TIMESTAMP' ? 'CURRENT_TIMESTAMP' : literal(column.default))) +

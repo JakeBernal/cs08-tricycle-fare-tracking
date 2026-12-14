@@ -14,7 +14,7 @@ const env={NODE_ENV:'test',TRIKE_STAGING_ACK:'synthetic-only-zero-spend',TRIKE_S
     TRIKE_STAGING_FIXTURE_USER:'syntheticprefix.v2_fixture',TRIKE_STAGING_FIXTURE_PASSWORD:'synthetic-fixture-only-password',TRIKE_STAGING_MARKER:'a'.repeat(64)};
 const policy=stagingConfig(env),migrations=await loadMigrations();
 test('committed migration manifests and compiled DDL retain checkpoint checksums',()=>{
-    assert.deepEqual(migrations.map(item=>item.checksum),[
+    assert.deepEqual(migrations.slice(0,2).map(item=>item.checksum),[
         'cd51496f7d9d0d19e817e6885bfad1f839a6295fec8f5a9b02e44f1a025ec54f',
         'b5fb745ad7b6fe3bfdc4498a0ccb8a14ce1764dff79000d3531605bc224b3d00'
     ]);

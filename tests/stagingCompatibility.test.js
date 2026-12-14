@@ -18,7 +18,7 @@ function metadata(table){return{database:STAGING.database,engine:'InnoDB',
     checks:(table.checks||[]).map(check=>({CHECK_CLAUSE:check,ENFORCED:'YES'}))};}
 function partial(){
     const definitions=[stagingLedger,...compatible.flatMap(migration=>migration.tables)];
-    const oldRows=sources.map((migration,index)=>({version:migration.version,name:migration.name,checksum:migration.checksum,
+    const oldRows=sources.slice(0,2).map((migration,index)=>({version:migration.version,name:migration.name,checksum:migration.checksum,
         status:index===0?'applied':'applying',completed_steps:index===0?migration.tables.length:1}));
     const tables=new Map([ledger,...sources[0].tables,sources[1].tables[0]].map(table=>[table.name,metadata(table)]));
     return{tables,oldRows,rows:[],queries:[],failAfterCreate:false,

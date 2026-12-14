@@ -17,7 +17,7 @@ import { privateTestAcl } from './privateTestFiles.js';
 import { databaseAuthenticationOptions } from '../src/config/databaseAuthentication.js';
 
 const databaseName = 'trike_v2_test';
-const resetOrder = ['eligibility_events','eligibility_documents','passenger_eligibility','eligibility_applications','eligibility_reviewers',
+const resetOrder = ['eligibility_document_payloads','eligibility_storage_quota','eligibility_events','eligibility_documents','passenger_eligibility','eligibility_applications','eligibility_reviewers',
     'fare_calculations','route_history','fare_settings','activity_logs','users','schema_migrations'];
 export async function readTestConfig(filename) {
     if (!path.isAbsolute(filename) || path.basename(filename) !== 'test-config.json' || !path.basename(path.dirname(filename)).startsWith('trike-v2-test-')) throw new Error('Unexpected test configuration path.');
@@ -84,7 +84,7 @@ const options = {
         pool = mysql.createPool({...migrationConfig,connectionLimit:4});
         await guard();await verifyMigrationTarget(migration,migrationConfig);const migrations=await loadMigrations();
         stage='fresh installation';await reset();await runMigrations(migration,migrationConfig,{apply:true,migrations});
-        const [[count]]=await fixture.execute('SELECT COUNT(*) AS total FROM schema_migrations WHERE status = ?',['applied']);assert.equal(Number(count.total),2);mark('fresh installation from empty disposable schema');
+        const [[count]]=await fixture.execute('SELECT COUNT(*) AS total FROM schema_migrations WHERE status = ?',['applied']);assert.equal(Number(count.total),migrations.length);mark('fresh installation from empty disposable schema');
         stage='repeat execution';await runMigrations(migration,migrationConfig,{apply:true,migrations});mark('repeat execution verifies existing schema');
         stage='legacy preservation';await reset();await legacySchema();await seed();const before=await snapshot();
         await runMigrations(migration,migrationConfig,{apply:true,migrations});assert.deepEqual(await snapshot(),before);
