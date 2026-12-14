@@ -15,20 +15,20 @@ export async function getDashboard(req, res, next) {
             [activityLogs]
         ] = await Promise.all([
 
-            pool.query(`
+            pool.execute(`
                 SELECT role, COUNT(*) AS total
                 FROM users
                 GROUP BY role
             `),
 
-            pool.query(`
+            pool.execute(`
                 SELECT
                     COUNT(*) AS total_calculations,
                     COALESCE(SUM(total_fare), 0) AS estimated_fares
                 FROM fare_calculations
             `),
 
-            pool.query(`
+            pool.execute(`
                 SELECT
                     f.id,
                     u.name AS passenger,
@@ -45,7 +45,7 @@ export async function getDashboard(req, res, next) {
                 LIMIT 50
             `),
 
-            pool.query(`
+            pool.execute(`
                 SELECT
                     a.id,
                     a.user_id,
