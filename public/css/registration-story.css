@@ -1,0 +1,58 @@
+/* CS-08 | ELEC 3 - Node.js | JesseZero2 | December 15, 2026
+   Registration information panel only. Form and login styles stay independent. */
+body[data-page="register"] .auth-layout { align-items:start; }
+body[data-page="register"] .registration-story {
+  align-self:start; justify-content:flex-start; gap:clamp(22px,2.3vw,30px);
+  padding:clamp(22px,2.8vw,34px); border-radius:22px;
+  background:linear-gradient(155deg,#f0e7fa 0%,#f7eff8 55%,#fbeef4 100%);
+  box-shadow:0 12px 40px #50356d0a;
+}
+body[data-page="register"] .registration-story-brand {
+  display:flex; flex-direction:column; align-items:flex-start; gap:9px;
+  padding:18px 22px; background:#1b3264; border-radius:14px;
+}
+body[data-page="register"] .registration-story-brand img { display:block; width:164px; max-width:100%; height:auto; }
+body[data-page="register"] .registration-story-brand p { margin:0; color:#e8e0f2; font-size:11px; line-height:1.5; letter-spacing:.02em; }
+body[data-page="register"] .registration-story-intro .eyebrow { margin:0 0 12px; font-size:10px; letter-spacing:.14em; }
+body[data-page="register"] .registration-story-intro h1 { font-size:clamp(29px,2.9vw,40px); line-height:1.16; letter-spacing:-.04em; margin:0 0 16px; color:#1b3264; text-wrap:balance; }
+body[data-page="register"] .registration-story-intro h1 em { color:#b63770; font-style:normal; }
+body[data-page="register"] .registration-story-intro>p:last-child { margin:0; font-size:13px; line-height:1.8; color:#5e5870; }
+body[data-page="register"] .registration-route-art { border:1px solid #e2d7e9; border-radius:18px; padding:4px; background:#f7f1fa; }
+body[data-page="register"] .registration-route-art svg { width:100%; height:auto; }
+body[data-page="register"] .registration-feature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+body[data-page="register"] .registration-feature { min-width:0; padding:17px; border:1px solid #e4dbea; border-radius:14px; background:#ffffffd9; box-shadow:0 4px 12px #50356d04; }
+body[data-page="register"] .registration-feature-icon { display:inline-flex; padding:8px; border-radius:10px; background:#f1e9f6; color:#85376b; margin-bottom:13px; }
+body[data-page="register"] .registration-feature-icon svg { width:21px; height:21px; }
+body[data-page="register"] .registration-feature h2 { font-size:13px; line-height:1.45; color:#1b3264; margin:0 0 7px; letter-spacing:-.01em; }
+body[data-page="register"] .registration-feature p { margin:0; font-size:12px; line-height:1.7; color:#625d72; }
+body[data-page="register"] .registration-categories h2 { font-size:15px; color:#1b3264; margin:0 0 14px; line-height:1.5; }
+body[data-page="register"] .registration-categories ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; list-style:none; padding:0; margin:0; }
+body[data-page="register"] .registration-categories li { display:flex; gap:10px; align-items:center; min-width:0; padding:12px; border-radius:10px; background:#ffffffb3; border:1px solid #e4dbea; color:#50356d; font-size:12px; font-weight:600; }
+body[data-page="register"] .registration-categories svg { width:21px; height:21px; flex:0 0 auto; }
+body[data-page="register"] .registration-verification-note { display:grid; grid-template-columns:25px minmax(0,1fr); gap:12px; padding:20px; border-radius:14px; background:#1b3264; color:#eee7f6; }
+body[data-page="register"] .registration-verification-note>svg { width:25px; height:25px; color:#efb7d3; }
+body[data-page="register"] .registration-verification-note h2 { font-size:13px; line-height:1.5; margin:0 0 8px; color:white; }
+body[data-page="register"] .registration-verification-note p { font-size:12px; line-height:1.8; margin:0; }
+body[data-page="register"] .registration-story-footer { border-top:1px solid #ddcfe5; padding-top:21px; color:#50356d; }
+body[data-page="register"] .registration-story-footer strong { font-size:15px; line-height:1.5; color:#1b3264; }
+body[data-page="register"] .registration-story-footer p { font-size:11px; margin:9px 0 5px; line-height:1.6; }
+body[data-page="register"] .registration-story-footer small { font-size:10px; line-height:1.6; }
+@media (min-width:801px) and (max-width:1000px) {
+  body[data-page="register"] .registration-feature { padding:13px; }
+  body[data-page="register"] .registration-categories li { padding:10px; gap:8px; }
+}
+@media (max-width:800px) {
+  body[data-page="register"] .registration-story { display:flex; gap:16px; padding:22px; border-radius:18px; }
+  body[data-page="register"] .registration-story-brand { flex-direction:row; align-items:center; gap:14px; padding:12px 16px; border-radius:10px; }
+  body[data-page="register"] .registration-story-brand img { width:105px; }
+  body[data-page="register"] .registration-story-brand p { font-size:10px; }
+  body[data-page="register"] .registration-story-intro h1 { font-size:clamp(26px,5.6vw,32px); margin-bottom:10px; }
+  body[data-page="register"] .registration-story-intro h1 br { display:none; }
+  body[data-page="register"] .registration-story-intro .eyebrow { font-size:9px; margin-bottom:8px; }
+  body[data-page="register"] .registration-story-intro>p:last-child { font-size:12px; line-height:1.65; }
+  body[data-page="register"] :is(.registration-route-art,.registration-feature-grid,.registration-categories,.registration-verification-note,.registration-story-footer) { display:none; }
+}
+@media (max-width:390px) {
+  body[data-page="register"] .registration-story { padding:18px; gap:14px; }
+  body[data-page="register"] .registration-story-brand { flex-wrap:wrap; gap:5px 12px; }
+}
