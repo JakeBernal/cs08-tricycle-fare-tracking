@@ -1,5 +1,5 @@
-// CS-08 | ELEC 3 - Node.js | JesseZero2 | December 14, 2026
-import { effectiveEligibility } from './eligibilityPolicy.js';
+// CS-08 | ELEC 3 - Node.js | JesseZero2 | December 15, 2026
+import { eligibilityWithRecovery } from './approvalLookup.js';
 export async function passengerActivation(database,user,{enabled=true,now=Date.now()}={}){
     const active={status:'active',verification_required:false,reason:null};
     if(!enabled||user.role!=='passenger')return active;
@@ -9,7 +9,9 @@ export async function passengerActivation(database,user,{enabled=true,now=Date.n
         LEFT JOIN eligibility_applications a ON a.id = p.active_application_id AND a.user_id = r.user_id WHERE r.user_id = ?`,[user.id]);
     // Missing rows belong to existing accounts: no inferred verification/backfill.
     if(!row||Number(row.verification_required)!==1)return active;
-    const effective=effectiveEligibility(row,now);
+    // A lost or stale pointer is repaired read-only; superseded, revoked and
+    // future-dated approvals are still refused by effectiveEligibility.
+    const effective=await eligibilityWithRecovery(database,user.id,row,now);
     return {status:effective.status==='approved'?'active':'pending_verification',verification_required:true,reason:effective.status==='approved'?null:effective.status};
 }
 export function limitedPassengerRoute(req){

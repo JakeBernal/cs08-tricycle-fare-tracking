@@ -1,7 +1,7 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
 import { setStatus } from './auth.js';
 import { el, button } from './passenger-ui.js';
-import { categoryLabels, statusLabels, validityEnd, validateUpload, values, renderApplication, renderDocuments, documentPreview, verificationRequest, withdrawalConfirmation } from './eligibility-ui.js';
+import { categoryLabels, statusLabels, validityEnd, validateUpload, values, renderApplication, renderDocuments, documentPreview, verificationRequest, withdrawalConfirmation, activationSummary } from './eligibility-ui.js';
 import { sampleDocuments } from './demo-documents.js';
 export function initializePassengerEligibility() {
     const get = id => document.getElementById(id), status = get('verification-status');
@@ -73,7 +73,7 @@ export function initializePassengerEligibility() {
         window.dispatchEvent(new CustomEvent('activation-updated',{detail:summary.activation}));
         if (!categoryInitialized) { create.elements.category.value = summary.declared_category === 'regular' ? 'student' : summary.declared_category; categoryInitialized = true; }
         const target = get('verification-summary'); target.replaceChildren();
-        values(target,[['Account access',summary.activation?.status==='pending_verification'?'Pending verification — limited access':'Active'],['Declared category',categoryLabels[summary.declared_category]],['Current effective eligibility', categoryLabels[summary.effective.category] + ' · ' + statusLabels[summary.effective.status]]]);
+        values(target,[['Account access',activationSummary(summary.activation)],['Declared category',categoryLabels[summary.declared_category]],['Current effective eligibility', categoryLabels[summary.effective.category] + ' · ' + statusLabels[summary.effective.status]]]);
         instructions();
         const current = list.applications.find(app => app.id === summary.current_application_id);
         create.querySelector('[type="submit"]').textContent = current && ['rejected','revoked','withdrawn'].includes(current.status) ? 'Create a new application to resubmit' : 'Create application';

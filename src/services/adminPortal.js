@@ -1,17 +1,23 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 14, 2026
 import { EligibilityError, requireId } from './eligibilityPolicy.js';
 import { epochIso, utcIso } from '../utils/timestamps.js';
-const approved="a.status = 'approved' AND a.valid_from <= UTC_TIMESTAMP(3) AND a.valid_until > UTC_TIMESTAMP(3)";
+const live = alias => `${alias}.status = 'approved' AND ${alias}.valid_from <= UTC_TIMESTAMP(3) AND ${alias}.valid_until > UTC_TIMESTAMP(3)`;
+const ended = alias => `${alias}.status = 'approved' AND ${alias}.valid_until <= UTC_TIMESTAMP(3)`;
+// `v` is the unique approved application (generated approved_user_id). It keeps
+// this directory consistent with the account access the passenger actually has,
+// including an approval whose active_application_id pointer was lost.
+const approved = `(${live('a')} OR ${live('v')})`;
 const accountSelect=`SELECT u.id,u.name,u.email,u.role,COALESCE(p.declared_category,'regular') AS passenger_category,
     UNIX_TIMESTAMP(u.created_at) AS registered_epoch, l.last_login_epoch,
     CASE WHEN u.role='admin' OR COALESCE(r.verification_required,0)=0 OR (${approved}) THEN 'active' ELSE 'pending_verification' END AS activation_status,
     CASE WHEN u.role='admin' THEN 'not_applicable' WHEN ${approved} THEN 'verified'
-        WHEN a.status='approved' AND a.valid_until<=UTC_TIMESTAMP(3) THEN 'expired'
+        WHEN ${ended('a')} OR ${ended('v')} THEN 'expired'
         WHEN c.status='submitted' THEN 'pending' WHEN c.status='rejected' THEN 'rejected'
         WHEN c.status='revoked' THEN 'revoked' WHEN c.status='draft' THEN 'draft' ELSE 'unverified' END AS verification_status
     FROM users u LEFT JOIN passenger_eligibility p ON p.user_id=u.id
     LEFT JOIN passenger_account_activation r ON r.user_id=u.id
     LEFT JOIN eligibility_applications a ON a.id=p.active_application_id AND a.user_id=u.id
+    LEFT JOIN eligibility_applications v ON v.approved_user_id=u.id
     LEFT JOIN eligibility_applications c ON c.id=p.current_application_id AND c.user_id=u.id
     LEFT JOIN (SELECT user_id,MAX(UNIX_TIMESTAMP(created_at)) AS last_login_epoch FROM activity_logs WHERE action='USER_LOGIN' GROUP BY user_id) l ON l.user_id=u.id`;
 export function portalPage(query={}){

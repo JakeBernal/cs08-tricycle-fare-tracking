@@ -62,7 +62,7 @@ export function eligibilityDatabase() {
         if (sql.startsWith('UPDATE passenger_eligibility SET declared_category')) {
             Object.assign(state.profiles.find(profile => profile.user_id === values[2]), { declared_category: values[0], current_application_id: values[1] }); return [{}];
         }
-        if (sql.startsWith('UPDATE passenger_eligibility SET active_application_id')) { state.profiles.find(profile => profile.user_id === values[1]).active_application_id = values[0]; return [{}]; }
+        if (sql.startsWith('UPDATE passenger_eligibility SET active_application_id')) { state.profiles.find(profile => profile.user_id === values[1]).active_application_id = values[0]; return [{ affectedRows: 1 }]; }
         if (sql.startsWith('SELECT d.*, CAST')) return [structuredClone(state.documents.filter(document => document.application_id === values[0]))];
         if (sql.startsWith('INSERT INTO eligibility_documents')) {
             const id = state.documents.length + 1;
@@ -84,7 +84,24 @@ export function eligibilityDatabase() {
         if (sql.startsWith('SELECT storage_key FROM eligibility_documents')) return [structuredClone(state.documents.filter(document => !document.purged_at))];
         if (sql.startsWith('SELECT a.id, a.category')) {
             const profile = state.profiles.find(person => person.user_id === values[0]);
-            return [structuredClone(state.applications.filter(app => app.id === profile?.active_application_id && app.user_id === values[0]))];
+            if (!profile) return [[]];
+            const app = state.applications.find(row => row.id === profile.active_application_id && row.user_id === values[0]);
+            return [structuredClone([app || { id: null, category: null, status: null, valid_from: null, valid_until: null }])];
+        }
+        // Mirrors users LEFT JOIN passenger_eligibility LEFT JOIN activation
+        // LEFT JOIN the pointed application: always one row per existing user.
+        if (sql.startsWith('SELECT p.user_id, r.verification_required')) {
+            const profile = state.profiles.find(person => person.user_id === values[0]);
+            const app = state.applications.find(row => row.id === profile?.active_application_id && row.user_id === values[0]);
+            const { user_id: owner, ...application } = app || {};
+            const activation = state.activations.find(row => row.user_id === values[0]);
+            return [[{ user_id: profile?.user_id ?? null, verification_required: activation?.verification_required ?? null, ...application }]];
+        }
+        // Mirrors eligibility_applications.approved_user_id: the unique approved
+        // application per passenger, if any.
+        if (sql.startsWith('SELECT id, category, status')) {
+            const approved = state.applications.filter(app => app.user_id === values[0] && app.status === 'approved');
+            return [structuredClone(approved.slice(0, 1))];
         }
         throw new Error('Unhandled eligibility SQL double query');
     };

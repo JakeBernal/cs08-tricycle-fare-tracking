@@ -461,6 +461,7 @@ body[data-page="calculator"] .site-header{position:relative;z-index:1100}
 .eligibility-check input{width:20px;height:20px;flex:0 0 20px;margin-top:3px}
 .eligibility-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dfd3e0;padding:12px 0;min-width:0}
 .eligibility-history-row p{min-width:0;overflow-wrap:anywhere}
+.review-block{margin:16px 0;min-width:0}.review-block h4{margin:0 0 6px;color:var(--purple);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
 .eligibility-documents{padding-left:20px}.eligibility-documents li{margin:12px 0;line-height:2.5}
 .eligibility-documents button{margin:4px}.eligibility-counts{display:flex;flex-wrap:wrap;gap:12px}.eligibility-counts p{margin:4px 0}
 .eligibility-preview{max-width:min(92vw,760px);max-height:90vh;overflow:auto;padding:20px;border:1px solid #c7bccd;border-radius:14px;background:var(--card,#fff);color:var(--ink,#1b2440)}

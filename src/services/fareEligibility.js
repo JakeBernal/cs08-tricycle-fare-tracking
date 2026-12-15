@@ -1,5 +1,6 @@
-// CS-08 | ELEC 3 - Node.js | JesseZero2 | December 14, 2026
-import { effectiveEligibility, EligibilityError } from './eligibilityPolicy.js';
+// CS-08 | ELEC 3 - Node.js | JesseZero2 | December 15, 2026
+import { EligibilityError } from './eligibilityPolicy.js';
+import { eligibilityWithRecovery } from './approvalLookup.js';
 
 // Lock the same account row as reviewer decisions before reading approval during
 // a save. Recheck after slow route requests so revocation cannot race a save.
@@ -16,7 +17,10 @@ export async function fareEligibility(database, user, { enabled, lock = false, n
         LEFT JOIN passenger_account_activation r ON r.user_id = u.id
         LEFT JOIN eligibility_applications a ON a.id = p.active_application_id AND a.user_id = u.id
         WHERE u.id = ?${lock ? ' FOR UPDATE' : ''}`, [user.id]);
-    const effective = effectiveEligibility(row, typeof now === 'function' ? now() : now);
+    // The account row is locked above, so a recovery read stays inside the same
+    // decision boundary and cannot outlive a concurrent revocation. A passenger
+    // with no eligibility profile row keeps the existing "no eligibility" rule.
+    const effective = await eligibilityWithRecovery(database, user.id, row, typeof now === 'function' ? now() : now, { recover: row?.user_id != null });
     if (Number(row?.verification_required) === 1 && effective.status !== 'approved') {
         const error = new EligibilityError('Your category requires approval. Open Passenger Verification in your dashboard to check your application.', 403);
         error.code = 'ACCOUNT_VERIFICATION_REQUIRED';

@@ -3,7 +3,8 @@
 import { createHash } from 'node:crypto';
 import { requireReviewer } from '../middleware/eligibilityAccess.js';
 import { requireSyntheticMode, documentLimits } from './documentStorage.js';
-import { EligibilityError, requireId, requireTransition, instant, sqlDate, decisionReason, approvalDates, effectiveEligibility } from './eligibilityPolicy.js';
+import { EligibilityError, requireId, requireTransition, instant, sqlDate, decisionReason, approvalDates } from './eligibilityPolicy.js';
+import { eligibilityWithRecovery } from './approvalLookup.js';
 import { evidenceType, registrationEnrollmentEnd } from './registrationEvidence.js';
 
 const applicationSelect = `SELECT a.*, CAST(a.valid_from AS CHAR) AS valid_from, CAST(a.valid_until AS CHAR) AS valid_until,
@@ -94,7 +95,7 @@ export function createEligibilityService({ database, storage, environment = 'dis
             if (users.length !== 1) throw new EligibilityError('Passenger account not found.', 404);
             const [rows] = await database.execute(`SELECT a.id, a.category, a.status, CAST(a.valid_from AS CHAR) AS valid_from, CAST(a.valid_until AS CHAR) AS valid_until
                 FROM passenger_eligibility p LEFT JOIN eligibility_applications a ON a.id = p.active_application_id AND a.user_id = p.user_id WHERE p.user_id = ?`, [userId]);
-            return effectiveEligibility(rows[0], now());
+            return eligibilityWithRecovery(database, userId, rows[0], now(), { recover: rows.length === 1 });
         },
         createApplication({ actorId, category, enrollmentEndsAt = null }) {
             if (!['student', 'senior', 'pwd'].includes(category)) throw new EligibilityError('A discount category is required.');
@@ -164,7 +165,12 @@ export function createEligibilityService({ database, storage, environment = 'dis
                     submitted_at = CASE WHEN ? = 'submitted' THEN ? ELSE submitted_at END,
                     decided_at = CASE WHEN ? IN ('approved','rejected','revoked') THEN ? ELSE decided_at END WHERE id = ?`,
                 [to, reviewer || null, cleanReason, dates.validFrom, dates.validUntil, to, sqlDate(now()), to, sqlDate(now()), app.id]);
-                if (['approved', 'revoked'].includes(to)) await connection.execute('UPDATE passenger_eligibility SET active_application_id = ?, revision = revision + 1 WHERE user_id = ?', [to === 'approved' ? app.id : null, app.user_id]);
+                if (['approved', 'revoked'].includes(to)) {
+                    // Never report a decision that the account cannot see. The
+                    // revision bump guarantees this always matches one row.
+                    const [linked] = await connection.execute('UPDATE passenger_eligibility SET active_application_id = ?, revision = revision + 1 WHERE user_id = ?', [to === 'approved' ? app.id : null, app.user_id]);
+                    if (Number(linked?.affectedRows) !== 1) throw new EligibilityError('The decision could not be linked to the passenger account. Reload and try again.', 503);
+                }
                 await event(connection, app, actorId, to, app.status, to, cleanReason);
                 return { id: app.id, status: to, revision: app.revision + 1 };
             });

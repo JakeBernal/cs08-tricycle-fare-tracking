@@ -125,6 +125,25 @@ are unchanged. Account activation is separate from the later automatic-discount
 batch. Existing production registration remains Regular-only while verification
 is disabled there; no real-document production rollout is enabled by this change.
 
+## Approval visibility and pointer recovery
+
+Approval is read in two steps. `passenger_eligibility.active_application_id` is
+still the primary pointer, and a decision only reports success when the pointer
+update affects exactly one row inside the same transaction. If that pointer is
+missing or stale, activation, the passenger summary, the admin account directory
+and fare-discount resolution fall back to the passenger's single approved
+application (`eligibility_applications.approved_user_id`, a generated column with
+a unique index). The fallback cannot widen access: revoked, superseded, rejected,
+withdrawn, expired and future-dated approvals are all still refused by the shared
+validity rules, and a missing `passenger_eligibility` row still grants nothing.
+
+To check a staging account that still reports limited access after approval, log
+in as the applicant and open Passenger Verification: the Account access row now
+names the reason (no current approval, validity ended, validity starts in the
+future). If the reviewer's decision form reported an error, the approval was not
+committed and the queue still shows the application as pending review; recheck the
+queue before deciding again.
+
 Offline checks do not establish actual TiDB execution or browser rendering.
 Share sanitized results only; do not share passwords, JWTs, fixture config files
 or database connection details.
@@ -134,6 +153,6 @@ Affected offline checks used for this correction:
 ```powershell
 $env:RUN_FARE_API_INTEGRATION = '0'
 Remove-Item Env:DB_SERVER_PUBLIC_KEY_PATH -ErrorAction SilentlyContinue
-node --test tests/passengerActivation.test.js tests/eligibilityRegistration.test.js tests/eligibilityApi.test.js tests/eligibilityService.test.js tests/eligibilityFrontend.test.js tests/eligibilityMigrations.test.js tests/stagingCompatibility.test.js tests/syntheticStaging.test.js tests/databaseDocumentStorage.test.js tests/securityDeployment.test.js
+node --test tests/passengerActivation.test.js tests/approvalRecovery.test.js tests/verificationReviewUi.test.js tests/eligibilityRegistration.test.js tests/eligibilityApi.test.js tests/eligibilityService.test.js tests/eligibilityFrontend.test.js tests/eligibilityMigrations.test.js tests/stagingCompatibility.test.js tests/syntheticStaging.test.js tests/databaseDocumentStorage.test.js tests/securityDeployment.test.js
 git diff --check
 ```

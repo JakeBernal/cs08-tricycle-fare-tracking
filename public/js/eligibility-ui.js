@@ -5,6 +5,12 @@ import { el, button, dateNode } from './passenger-ui.js';
 export const categoryLabels = { regular: 'Regular', student: 'Student', senior: 'Senior citizen', pwd: 'PWD' };
 export const documentLabels={school_id:'School ID',school_registration:'School Registration Form',pwd_id:'PWD ID',birth_certificate:'PSA Birth Certificate',senior_id:'Senior Citizen ID',government_dob_id:'Government ID showing date of birth'};
 export const statusLabels = { draft:'Draft', submitted:'Pending review', approved:'Approved', rejected:'Rejected — correct evidence and resubmit', withdrawn:'Withdrawn', revoked:'Revoked', superseded:'Superseded', expired:'Expired', unverified:'Unverified', not_yet_valid:'Not yet valid' };
+export const activationReasonLabels = { not_yet_valid: 'the recorded validity starts in the future', expired: 'the recorded validity has ended', unverified: 'no current approval is recorded', revoked: 'the approval was revoked', superseded: 'the approval was replaced' };
+export function activationSummary(activation) {
+    if (activation?.status !== 'pending_verification') return 'Active — full passenger features and any approved discount are available.';
+    const reason = activationReasonLabels[activation.reason];
+    return 'Pending verification — limited access' + (reason ? ' (' + reason + ')' : '') + '.';
+}
 export function validityEnd(date) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error('Choose a valid date.');
     const start = Date.parse(date + 'T00:00:00+08:00');
@@ -30,15 +36,24 @@ export function values(target, rows) {
     }
     target.append(dl);
 }
+function detailBlock(target, heading, rows) {
+    if (!rows.length) return;
+    const section = el('section', undefined, 'review-block');
+    section.append(el('h4', heading));
+    values(section, rows);
+    target.append(section);
+}
 export function renderApplication(target, detail) {
     const app = detail.application;
-    if(detail.activation)values(target,[['Passenger account access',detail.activation.status==='pending_verification'?'Pending verification — approval required for full access':'Active']]);
-    values(target, [...(app.passenger?[['Applicant',app.passenger.name],['Email',app.passenger.email||'Not recorded']]:[]),['Application', '#' + app.id], ['Category',categoryLabels[app.category]], ['Status',statusLabels[app.status]],
-        ['Current validity',statusLabels[app.effective_status || app.status]],
+    // Grouped blocks keep the applicant, decision and validity window readable
+    // without adding another page or hiding any existing history.
+    detailBlock(target, 'Applicant', [...(app.passenger?[['Applicant',app.passenger.name],['Email',app.passenger.email||'Not recorded']]:[]),['Application', '#' + app.id], ['Category',categoryLabels[app.category]]]);
+    if(detail.activation)detailBlock(target, 'Account access', [['Passenger account access',activationSummary(detail.activation)]]);
+    detailBlock(target, 'Decision', [['Recorded status',statusLabels[app.status]], ['Current validity',statusLabels[app.effective_status || app.status]],
         ['Submitted', app.submitted_at ? dateNode(app.submitted_at) : 'Not submitted'], ['Decision date', app.decided_at ? dateNode(app.decided_at) : 'Not decided'],
-        ['Valid from',app.valid_from ? dateNode(app.valid_from) : 'Not approved'], ['Valid until (exclusive)',app.valid_until ? dateNode(app.valid_until) : 'Not approved'],
-        ...(app.category==='student'?[['Stated enrollment end (exclusive)',app.enrollment_ends_at ? dateNode(app.enrollment_ends_at) : 'Not recorded']]:[]),
         ['Decision / correction reason',app.decision_reason || 'None'], ['Previous application',app.previous_application_id ? '#' + app.previous_application_id : 'None']]);
+    detailBlock(target, 'Validity window (PHT)', [['Valid from',app.valid_from ? dateNode(app.valid_from) : 'Not approved'], ['Valid until (exclusive)',app.valid_until ? dateNode(app.valid_until) : 'Not approved'],
+        ...(app.category==='student'?[['Stated enrollment end (exclusive)',app.enrollment_ends_at ? dateNode(app.enrollment_ends_at) : 'Not recorded']]:[])]);
     const history = el('details'), summary = el('summary','Application history'); history.append(summary);
     for (const event of detail.events) {
         const line = el('p'); line.append(dateNode(event.created_at), el('span', ' — ' + event.event_type.replaceAll('_',' ') + (event.reason ? ': ' + event.reason : ''))); history.append(line);
