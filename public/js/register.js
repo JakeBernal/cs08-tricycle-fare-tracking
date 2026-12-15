@@ -41,8 +41,12 @@ form.addEventListener('submit', async event => {
     if(passenger_category!=='regular'){
         try{
             const file=document.getElementById('registration-document').files[0];validateUpload(file,verificationConfig,document.getElementById('registration-synthetic').checked);
+            const enrollmentDate=passenger_category==='student'?document.getElementById('registration-enrollment').value:undefined;
+            if(passenger_category==='student'){
+                try{validityEnd(enrollmentDate);}catch{throw new Error('Enter a valid enrollment end date in YYYY-MM-DD format.');}
+            }
             const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(new Error('The image could not be read. Choose it again.'));reader.readAsDataURL(file);});
-            evidence={document_type:form.elements.document_type.value,mime_type:file.type,filename:file.name,data,synthetic:true,enrollment_ends_at:passenger_category==='student'?validityEnd(document.getElementById('registration-enrollment').value):undefined};
+            evidence={document_type:form.elements.document_type.value,mime_type:file.type,filename:file.name,data,synthetic:true,enrollment_ends_at:enrollmentDate};
         }catch(error){setStatus(status,error.message);return;}
     }
     const button = form.querySelector('[type="submit"]'); if (button.disabled) return;
