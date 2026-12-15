@@ -7,8 +7,13 @@ export function initializePassengerEligibility() {
     const get = id => document.getElementById(id), status = get('verification-status');
     const create = get('eligibility-create'), upload = get('eligibility-upload'), preview = documentPreview(get('eligibility-preview'));
     let config, summary, detail, page = 1, selectedId, busy = false, version = 0, categoryInitialized = false, samples;
+    let choicesContext;
     function documentChoices(category){
-        const types=get('eligibility-document-type');types.replaceChildren();for(const [value,label]of Object.entries(config.documentTypes?.[category]||{})){const option=el('option',label);option.value=value;types.append(option);}samples?.refresh();
+        const context=String(detail?.application?.id||'new')+':'+category;
+        const types=get('eligibility-document-type'),previous=types.value;
+        types.replaceChildren();for(const [value,label]of Object.entries(config.documentTypes?.[category]||{})){const option=el('option',label);option.value=value;types.append(option);}
+        if(context===choicesContext&&config.documentTypes?.[category]?.[previous])types.value=previous;
+        choicesContext=context;samples?.refresh();
     }
     function instructions() {
         const category = create.elements.category.value;
@@ -60,7 +65,7 @@ export function initializePassengerEligibility() {
     async function load() {
         config ||= await verificationRequest('/config');
         if (!config.enabled) { get('verification-content').hidden = true; setStatus(status,config.message,'loading'); return; }
-        if(!samples&&config.sampleDocuments?.length)samples=sampleDocuments(config,{container:get('eligibility-samples'),fileInput:get('eligibility-file'),typeInput:get('eligibility-document-type')});
+        if(!samples&&config.sampleDocuments?.length)samples=sampleDocuments(config,{container:get('eligibility-samples'),fileInput:get('eligibility-file'),typeInput:get('eligibility-document-type'),getCategory:()=>detail?.application?.category||create.elements.category.value,getContext:()=>String(detail?.application?.id||'new')+':'+(detail?.application?.category||create.elements.category.value)});
         const [loadedSummary, list] = await Promise.all([verificationRequest('/me'),verificationRequest('/applications?page=' + page)]);
         summary = loadedSummary; lastList = list;
         window.dispatchEvent(new CustomEvent('activation-updated',{detail:summary.activation}));

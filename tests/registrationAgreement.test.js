@@ -63,6 +63,15 @@ test('accepting the agreement cannot reopen operator-disabled registration',asyn
     const f=await mount(t,{closed:true});f.agree();assert.equal(f.button.disabled,true);
     await f.submit();f.form.submit();assert.equal(f.requests.length,0);
 });
+
+test('document type or category changes during image reading cannot submit mismatched evidence',async t=>{
+    const f=await mount(t,{category:'student',manualRead:true});f.agree();
+    const reading=f.submit();f.form.elements.document_type.value='school_registration';f.readers[0].finish();await reading;
+    assert.equal(f.requests.length,0);assert.match(f.status.textContent,/supporting document selection changed/);assert.equal(f.button.disabled,false);
+    const second=f.submit();f.category.value='pwd';f.readers[1].finish();await second;
+    assert.equal(f.requests.length,0);assert.match(f.status.textContent,/supporting document selection changed/);
+    f.agree(false);assert.equal(f.button.disabled,true);
+});
 test('network and server errors allow retry while consent remains accepted',async t=>{
     const f=await mount(t);f.agree();
     f.response=async()=>{throw new Error('Offline network failure');};await f.submit();

@@ -58,13 +58,14 @@ form.addEventListener('submit', async event => {
     try {
         let evidence;
         if(passenger_category!=='regular'){
-            const file=document.getElementById('registration-document').files[0];validateUpload(file,verificationConfig,document.getElementById('registration-synthetic').checked);
+            const fileInput=document.getElementById('registration-document'),file=fileInput.files[0],documentType=form.elements.document_type.value;validateUpload(file,verificationConfig,document.getElementById('registration-synthetic').checked);
             const enrollmentDate=passenger_category==='student'?document.getElementById('registration-enrollment').value:undefined;
             if(passenger_category==='student'){
                 try{validityEnd(enrollmentDate);}catch{throw new Error('Enter a valid enrollment end date in YYYY-MM-DD format.');}
             }
             const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(new Error('The image could not be read. Choose it again.'));reader.readAsDataURL(file);});
-            evidence={document_type:form.elements.document_type.value,mime_type:file.type,filename:file.name,data,synthetic:true,enrollment_ends_at:enrollmentDate};
+            if(category.value!==passenger_category||form.elements.document_type.value!==documentType||fileInput.files[0]!==file)throw new Error('Your supporting document selection changed. Review it and create your account again.');
+            evidence={document_type:documentType,mime_type:file.type,filename:file.name,data,synthetic:true,enrollment_ends_at:enrollmentDate};
         }
         // Consent may have been withdrawn while FileReader was processing.
         if (!agreement.checked) { setStatus(status,'Read and accept the Declaration and Agreement.'); return; }
