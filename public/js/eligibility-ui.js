@@ -37,7 +37,7 @@ export function renderApplication(target, detail) {
         ['Current validity',statusLabels[app.effective_status || app.status]],
         ['Submitted', app.submitted_at ? dateNode(app.submitted_at) : 'Not submitted'], ['Decision date', app.decided_at ? dateNode(app.decided_at) : 'Not decided'],
         ['Valid from',app.valid_from ? dateNode(app.valid_from) : 'Not approved'], ['Valid until (exclusive)',app.valid_until ? dateNode(app.valid_until) : 'Not approved'],
-        ['Stated enrollment end (exclusive)',app.enrollment_ends_at ? dateNode(app.enrollment_ends_at) : 'Not recorded'],
+        ...(app.category==='student'?[['Stated enrollment end (exclusive)',app.enrollment_ends_at ? dateNode(app.enrollment_ends_at) : 'Not recorded']]:[]),
         ['Decision / correction reason',app.decision_reason || 'None'], ['Previous application',app.previous_application_id ? '#' + app.previous_application_id : 'None']]);
     const history = el('details'), summary = el('summary','Application history'); history.append(summary);
     for (const event of detail.events) {
@@ -45,6 +45,17 @@ export function renderApplication(target, detail) {
     }
     if (!detail.events.length) history.append(el('p','No application events recorded.'));
     target.append(history);
+}
+export function withdrawalConfirmation(dialog) {
+    const keep=dialog.querySelector('[data-keep-application]'),confirm=dialog.querySelector('[data-confirm-withdrawal]');
+    let pending;
+    keep.addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{pending=null;});
+    confirm.addEventListener('click',()=>{
+        if(!dialog.open||!pending)return;
+        const action=pending;pending=null;dialog.close();action();
+    });
+    return {open(action){if(dialog.open)return;pending=action;dialog.showModal();keep.focus();}};
 }
 export function documentPreview(dialog) {
     const image = dialog.querySelector('img'), caption = dialog.querySelector('[data-preview-caption]');
@@ -83,7 +94,7 @@ export function renderDocuments(target, documents, preview, onRemove) {
     for (const doc of documents) {
         const item = el('li'); item.append(el('span', (documentLabels[doc.document_type]||'Document type not recorded')+' · Evidence #' + doc.id + ' · ' + doc.mime_type + ' · ' + Math.ceil(doc.byte_size / 1024) + ' KiB '),
             button('Preview evidence #' + doc.id, () => preview.open(doc.id)));
-        if (onRemove) item.append(button('Remove evidence #' + doc.id, () => onRemove(doc.id), 'button button-outline'));
+        if (onRemove) item.append(button('Remove evidence #' + doc.id, () => onRemove(doc.id), 'button button-danger'));
         list.append(item);
     }
     target.append(list);

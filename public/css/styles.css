@@ -362,8 +362,10 @@ body[data-page="calculator"] .site-header{position:relative;z-index:1100}
 .record-amount{font-size:14px;color:var(--pink)}
 .record-actions{display:flex;gap:8px;flex-wrap:wrap}
 .record-actions .button,.records-table .button{min-height:44px;padding:10px 14px;gap:0;font-size:12px;max-width:100%}
-.button-danger{color:#952b4e;background:#fff3f5;border:1px solid #e9aebe}
-.button-danger:hover{color:#7e203d;background:#fbe2e9}
+.button.button-danger{color:#9f2345;background:#fff;border:1px solid #9f2345}
+.button.button-danger:hover:not(:disabled){color:#801b37;background:#fff0f3;border-color:#801b37}
+.button.button-danger:focus-visible{outline:3px solid #9f2345;outline-offset:3px}
+.button.button-danger:disabled{color:#625d69;background:#eee7f0;border-color:#a89fae;opacity:1;cursor:not-allowed;transform:none}
 #refresh-records{margin-top:16px}
 .card-toolbar #refresh-records{margin-top:0}
 .empty-state{padding:28px 12px;color:var(--muted);font-size:14px;line-height:1.8}

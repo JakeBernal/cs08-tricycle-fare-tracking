@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile}from'node:fs/promises';
-import {validityEnd,phtInstant,validateUpload,renderApplication,documentPreview}from'../public/js/eligibility-ui.js';
+import {validityEnd,phtInstant,validateUpload,renderApplication,documentPreview,withdrawalConfirmation,renderDocuments}from'../public/js/eligibility-ui.js';
 import {apiRequest,SESSION_KEY}from'../public/js/api.js';
 test('PHT dates have explicit exclusive boundaries and reject invalid calendar input',()=>{
     assert.equal(validityEnd('2026-12-13'),'2026-12-13T16:00:00.000Z');
@@ -19,6 +19,7 @@ class Element{
     constructor(tag='div'){this.tag=tag;this.nodeType=1;this.children=[];this.events={};this.attrs={};this.open=false;this.textContent='';}
     append(...items){this.children.push(...items);}addEventListener(name,fn){this.events[name]=fn;}setAttribute(k,v){this.attrs[k]=v;}removeAttribute(k){delete this.attrs[k];}
     showModal(){this.open=true;}close(){this.open=false;this.events.close?.();}
+    focus(){this.focused=true;}
     set src(value){this.attrs.src=value;}get src(){return this.attrs.src;}
     set innerHTML(value){throw new Error('Unsafe HTML');}
 }
@@ -27,6 +28,48 @@ test('Decision reasons and history render as text with no reviewer identity or H
     try{const root=new Element();renderApplication(root,{application:{id:1,category:'student',status:'rejected',decision_reason:'<script>synthetic</script>'},events:[{event_type:'rejected',created_at:'2026-12-13T00:00:00Z',reason:'<img onerror=alert(1)>'}]});
         const text=node=>[node.textContent,...node.children.filter(child=>child?.nodeType).flatMap(text)].join(' ');assert.match(text(root),/<script>synthetic<\/script>/);assert.match(text(root),/<img onerror/);
     }finally{globalThis.document=previous;}
+});
+
+test('withdrawal requires explicit confirmation; Keep, Escape, and repeated clicks never duplicate the action',()=>{
+    const dialog=new Element('dialog'),keep=new Element('button'),confirm=new Element('button');let requests=0;
+    dialog.querySelector=selector=>selector==='[data-keep-application]'?keep:confirm;
+    const withdrawal=withdrawalConfirmation(dialog);
+    confirm.events.click();assert.equal(requests,0);
+    withdrawal.open(()=>requests++);assert.equal(dialog.open,true);assert.equal(keep.focused,true);assert.equal(requests,0);
+    keep.events.click();confirm.events.click();assert.equal(requests,0);
+    withdrawal.open(()=>requests++);dialog.close(); // Native Escape closes a modal dialog.
+    confirm.events.click();assert.equal(requests,0);
+    withdrawal.open(()=>requests++);withdrawal.open(()=>requests+=100);confirm.events.click();confirm.events.click();
+    assert.equal(requests,1);assert.equal(dialog.open,false);
+});
+
+test('enrollment details appear only for students; evidence removal has a readable destructive-action style',()=>{
+    const saved=globalThis.document;globalThis.document={createElement:tag=>new Element(tag)};
+    const text=node=>[node.textContent,...node.children.filter(child=>child?.nodeType).map(text)].join(' ');
+    try{
+        for(const category of ['student','pwd','senior','regular']){
+            const target=new Element();renderApplication(target,{application:{id:1,category,status:'draft'},events:[]});
+            assert.equal(text(target).includes('Stated enrollment end'),category==='student');
+        }
+        const docs=new Element();renderDocuments(docs,[{id:1}],{open(){}},()=>{});
+        const descendants=node=>node.children.flatMap(child=>[child,...descendants(child)]);
+        const buttons=descendants(docs).filter(child=>child.tag==='button');
+        assert.ok(buttons.some(node=>node.className==='button button-danger'&&node.textContent==='Remove evidence #1'));
+        assert.ok(buttons.every(node=>!node.className.includes('button-outline')));
+    }finally{globalThis.document=saved;}
+});
+
+test('withdrawal dialog has accessible labels, safe initial focus and explicit button states',async()=>{
+    const html=await readFile(new URL('../public/dashboard.html',import.meta.url),'utf8');
+    assert.match(html,/<dialog id="withdrawal-dialog"[^>]*aria-labelledby="withdrawal-title"[^>]*aria-describedby="withdrawal-description"/);
+    assert.match(html,/Withdraw your application\?/);assert.match(html,/Your current verification request will be cancelled\. Your account and previous verification history will remain unchanged\./);
+    assert.match(html,/<button data-keep-application[^>]*type="button" autofocus>Keep application/);
+    assert.match(html,/<button data-confirm-withdrawal[^>]*class="button button-danger"[^>]*type="button">Withdraw application/);
+    const source=await readFile(new URL('../public/js/eligibility.js',import.meta.url),'utf8');
+    assert.doesNotMatch(source,/window\.confirm\('Withdraw/);assert.match(source,/Application withdrawn\. Your account and previous verification history remain unchanged\./);
+    const css=await readFile(new URL('../public/css/styles.css',import.meta.url),'utf8');
+    assert.match(css,/\.button\.button-danger\{color:#9f2345;background:#fff;border:1px solid #9f2345/);
+    for(const state of [':hover:not(:disabled)',':focus-visible',':disabled'])assert.ok(css.includes('.button.button-danger'+state));
 });
 test('Raw uploads preserve Bearer and revision headers and never JSON/base64 encode documents',async()=>{
     const saved={fetch:globalThis.fetch,sessionStorage:globalThis.sessionStorage,window:globalThis.window};let request;

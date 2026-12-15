@@ -1,11 +1,12 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
 import { setStatus } from './auth.js';
 import { el, button } from './passenger-ui.js';
-import { categoryLabels, statusLabels, validityEnd, validateUpload, values, renderApplication, renderDocuments, documentPreview, verificationRequest } from './eligibility-ui.js';
+import { categoryLabels, statusLabels, validityEnd, validateUpload, values, renderApplication, renderDocuments, documentPreview, verificationRequest, withdrawalConfirmation } from './eligibility-ui.js';
 import { sampleDocuments } from './demo-documents.js';
 export function initializePassengerEligibility() {
     const get = id => document.getElementById(id), status = get('verification-status');
     const create = get('eligibility-create'), upload = get('eligibility-upload'), preview = documentPreview(get('eligibility-preview'));
+    const withdrawal=withdrawalConfirmation(get('withdrawal-dialog'));
     let config, summary, detail, page = 1, selectedId, busy = false, version = 0, categoryInitialized = false, samples;
     let choicesContext;
     function documentChoices(category){
@@ -56,8 +57,9 @@ export function initializePassengerEligibility() {
         if (draft && !config.uploadsAvailable) docs.append(el('p','Private synthetic storage is not configured. Uploads are unavailable.'));
         if (draft) get('eligibility-actions').append(button('Submit for review', () => mutate(() => verificationRequest('/applications/' + app.id + '/submit', { method:'POST', expectedRevision:app.revision }), 'Application submitted for review.')));
         if (['draft','submitted'].includes(app.status)) get('eligibility-actions').append(button('Withdraw application', () => {
-            if (window.confirm('Withdraw this application? Previous decisions remain in history.')) mutate(() => verificationRequest('/applications/' + app.id + '/withdraw', { method:'POST', expectedRevision:app.revision }), 'Application withdrawn.');
-        }, 'button button-outline'));
+            if(busy)return;
+            withdrawal.open(()=>mutate(() => verificationRequest('/applications/' + app.id + '/withdraw', { method:'POST', expectedRevision:app.revision }), 'Application withdrawn. Your account and previous verification history remain unchanged.'));
+        }, 'button button-danger'));
         get('eligibility-detail').hidden = false;
         if (focus) get('eligibility-detail-title').focus();
         if (busy) controls(true);
