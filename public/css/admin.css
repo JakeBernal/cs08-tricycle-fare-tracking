@@ -32,6 +32,7 @@
 .admin-page .records-table{table-layout:auto;}.admin-page .records-table th:nth-child(2){width:auto;}
 .admin-page #admin-fares-list,.admin-page #admin-routes-list,.admin-page #admin-recent-fares{max-width:100%;overflow-x:auto;}
 .preview-viewport img{max-height:none;margin:0;}
+#register-form .submit-button:disabled{background:#e4e5e9;border-color:#d0d2d8;color:#626773;opacity:.75;cursor:not-allowed;box-shadow:none;transform:none;}
 @media(min-width:1200px){.portal-filters{grid-template-columns:minmax(180px,1.5fr) repeat(3,minmax(120px,1fr));}.portal-filters .button{grid-column:1 / -1;}}
 @media(max-width:1100px){.admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.overview-columns{grid-template-columns:1fr;}.admin-page .passenger-layout{padding:24px 18px;}}
 @media(max-width:760px){#admin-content{grid-template-columns:minmax(0,1fr);gap:18px;}.admin-page .admin-section-nav{position:static;grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap;padding:10px;gap:4px;}.admin-page .admin-section-nav .button{font-size:.75rem;min-height:40px;padding:8px 10px;}.admin-page .admin-section,.admin-page .record-details,.admin-page .academic-note{grid-column:1;}.admin-page .passenger-card{padding:18px;}.admin-page .estimate-note{display:block;}.admin-page .section-heading{align-items:flex-start;}.admin-page .section-heading .button{font-size:.78rem;}.admin-page .stat-card{padding:16px;}.admin-page .stat-card strong{font-size:1.7rem;}.account-dialog .profile-details{grid-template-columns:1fr;}}

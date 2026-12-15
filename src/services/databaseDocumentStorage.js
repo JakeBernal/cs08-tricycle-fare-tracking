@@ -4,9 +4,10 @@ import { randomBytes, createHash } from 'node:crypto';
 import { DocumentError, normalizeImage } from './documentStorage.js';
 import { sqlDate } from './eligibilityPolicy.js';
 import { stagingDocumentLimits, stagingStorageLimits } from '../config/syntheticStaging.js';
+import { demoSampleForHash } from './demoDocuments.js';
 let processing=0;
 const keyPattern=/^[a-f0-9]{64}$/;
-export function createDatabasePrivateStore({now=Date.now,allowedInputHashes=null}={}) {
+export function createDatabasePrivateStore({now=Date.now,allowedInputHashes=null,allowDemoSamples=false}={}) {
     if(allowedInputHashes!==null&&(!Array.isArray(allowedInputHashes)||!allowedInputHashes.length||allowedInputHashes.some(hash=>!/^[a-f0-9]{64}$/.test(hash))))throw new DocumentError('Approved synthetic fixture hashes required.',503);
     const requireConnection=connection=>{if(!connection?.execute)throw new DocumentError('A private document transaction is required.',503);};
     async function quota(connection){
@@ -29,15 +30,18 @@ export function createDatabasePrivateStore({now=Date.now,allowedInputHashes=null
         transactional:true,limits:stagingDocumentLimits,
         async prepare(input){
             if(input.synthetic!==true)throw new DocumentError('Synthetic evidence acknowledgement is required.');
-            if(allowedInputHashes&&!allowedInputHashes.includes(Buffer.isBuffer(input.bytes)?createHash('sha256').update(input.bytes).digest('hex'):''))throw new DocumentError('Cloud staging accepts only operator-provided synthetic fixture files.',400);
-            if(processing>=1)throw new DocumentError('Private image processing is busy.',503);
+            const hash=Buffer.isBuffer(input.bytes)?createHash('sha256').update(input.bytes).digest('hex'):'';
+            const sample=allowDemoSamples?demoSampleForHash(hash):null;
+            if(sample&&input.documentType!==sample.document_type)throw new DocumentError('Choose the document type that matches this sample, or select a matching sample from the library.');
+            if(allowedInputHashes&&!allowedInputHashes.includes(hash)&&!sample)throw new DocumentError('Use an unchanged PNG from the sample document library, or an original operator-approved image. Real identification documents and edited samples are not accepted.',400);
+            if(processing>=1)throw new DocumentError('Another image is being processed. Please wait a moment and try again.',503);
             processing++;
             try{return{...await normalizeImage(input,stagingDocumentLimits),key:randomBytes(32).toString('hex')};}
             finally{processing--;}
         },
         async write(connection,documentId,image){
             const row=await quota(connection);
-            if(Number(row.payload_count)>=stagingStorageLimits.maxPayloads||Number(row.payload_bytes)+image.byteSize>stagingStorageLimits.maxBytes)throw new DocumentError('Synthetic private storage quota reached.',413);
+            if(Number(row.payload_count)>=stagingStorageLimits.maxPayloads||Number(row.payload_bytes)+image.byteSize>stagingStorageLimits.maxBytes)throw new DocumentError('Demonstration document storage is full. Ask the administrator to check retention cleanup, then try again.',413);
             const timestamp=now();
             await connection.execute('INSERT INTO eligibility_document_payloads (document_id, payload, byte_size, created_at, retain_until) VALUES (?, ?, ?, ?, ?)',
                 [documentId,image.bytes,image.byteSize,sqlDate(timestamp),sqlDate(timestamp+stagingStorageLimits.retentionMs)]);

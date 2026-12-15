@@ -1,7 +1,7 @@
 // CS-08 | ELEC 3 - Node.js | JesseZero2 | December 13, 2026
 import { Router, raw } from 'express';
 import { eligibilityConfig, publicEligibilityConfig } from '../config/eligibility.js';
-import { createLocalPrivateStore } from '../services/documentStorage.js';
+import { createLocalPrivateStore, DocumentError } from '../services/documentStorage.js';
 import { createDatabasePrivateStore } from '../services/databaseDocumentStorage.js';
 import { createEligibilityService } from '../services/eligibilityService.js';
 import { createEligibilityQueries } from '../services/eligibilityQueries.js';
@@ -25,7 +25,7 @@ const revision = req => {
 export function createEligibilityRouters({ database, authenticate, getConfig = () => eligibilityConfig(), storageFactory = createLocalPrivateStore } = {}) {
     const passenger = Router(), admin = Router(); let storagePromise, storageRoot, activeUploads = 0;
     const config = () => getConfig();
-    const databaseStorage = createDatabasePrivateStore({allowedInputHashes: config().staging ? config().syntheticHashes || [] : null});
+    const databaseStorage = createDatabasePrivateStore({allowedInputHashes: config().staging ? config().syntheticHashes || [] : null,allowDemoSamples:config().staging===true});
     const service = (storage = null) => createEligibilityService({ database, storage: storage || (config().provider === 'database' ? databaseStorage : null), environment: config().environment, syntheticOnly: config().enabled, staging: config().staging === true, limits: config().limits });
     let nextCleanup = 0, cleanupPromise;
     const cleanup = () => {
@@ -51,8 +51,8 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
             const [[version]] = await database.execute(config().provider === 'database' ? "SELECT version FROM schema_migrations_tidb_v1 WHERE version = 4 AND status = 'applied'" : "SELECT version FROM schema_migrations WHERE version = 4 AND status = 'applied'");
             if (!version) throw new Error('Missing schema');
             if (config().staging) {
-                // Ordinary accounts may apply. Uploads still require exact approved
-                // fixture hashes, synthetic acknowledgement and private BLOB storage.
+                // Ordinary accounts may apply. Uploads still require an approved
+                // fixture/catalog fingerprint, acknowledgement and private storage.
                 await cleanup();
             }
             next();
@@ -120,7 +120,9 @@ export function createEligibilityRouters({ database, authenticate, getConfig = (
         if (res.headersSent) return next(error);
         const statusCode = error.type === 'entity.too.large' ? 413 : Number.isInteger(error.statusCode) && error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 503;
         if(statusCode>=500)logRuntimeError(error,{requestId:req.requestId,operation:'eligibility.request'});
-        const message = statusCode === 413 ? 'The document exceeds the configured upload limit.' : statusCode >= 500 ? 'Verification is unavailable. Reload before retrying an uncertain change.' : error.message;
+        let message=error.message;
+        if(error.type==='entity.too.large')message='The image is too large. Choose an unchanged sample from the library.';
+        else if(statusCode>=500&&!(error instanceof DocumentError&&error.message==='Another image is being processed. Please wait a moment and try again.'))message='Verification is temporarily unavailable. Refresh verification to check whether your last change was saved before trying again.';
         res.status(statusCode).json({ error: 'Request Error', message, statusCode });
     };
     passenger.use(errors); admin.use(errors);

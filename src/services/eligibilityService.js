@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { requireReviewer } from '../middleware/eligibilityAccess.js';
 import { requireSyntheticMode, documentLimits } from './documentStorage.js';
 import { EligibilityError, requireId, requireTransition, instant, sqlDate, decisionReason, approvalDates, effectiveEligibility } from './eligibilityPolicy.js';
-import { evidenceType } from './registrationEvidence.js';
+import { evidenceType, registrationEnrollmentEnd } from './registrationEvidence.js';
 
 const applicationSelect = `SELECT a.*, CAST(a.valid_from AS CHAR) AS valid_from, CAST(a.valid_until AS CHAR) AS valid_until,
     CAST(a.enrollment_ends_at AS CHAR) AS enrollment_ends_at FROM eligibility_applications a`;
@@ -98,7 +98,7 @@ export function createEligibilityService({ database, storage, environment = 'dis
         },
         createApplication({ actorId, category, enrollmentEndsAt = null }) {
             if (!['student', 'senior', 'pwd'].includes(category)) throw new EligibilityError('A discount category is required.');
-            if (enrollmentEndsAt != null && (category !== 'student' || !Number.isFinite(instant(enrollmentEndsAt)) || instant(enrollmentEndsAt) <= now())) throw new EligibilityError('Invalid enrollment end date.');
+            if(enrollmentEndsAt!=null){if(category!=='student')throw new EligibilityError('Only Student applications require an enrollment end date.');enrollmentEndsAt=registrationEnrollmentEnd(enrollmentEndsAt,now());}
             return transaction(async connection => {
                 const accounts = await lockAccounts(connection, [actorId]);
                 if (accounts.get(actorId).role !== 'passenger') throw new EligibilityError('Passenger access is required.', 403);
@@ -119,7 +119,7 @@ export function createEligibilityService({ database, storage, environment = 'dis
             gate();
             if (expiresAt != null && (!Number.isFinite(instant(expiresAt)) || instant(expiresAt) <= now())) throw new EligibilityError('Invalid evidence expiry.');
             if (!storage) throw new EligibilityError('Private storage is unavailable.', 503);
-            const prepared = storage.transactional ? await storage.prepare({bytes,filename,mimeType,synthetic}) : null;
+            const prepared = storage.transactional ? await storage.prepare({bytes,filename,mimeType,synthetic,documentType}) : null;
             return transaction(async (connection, createdKeys) => {
                 const { accounts, person, app } = await context(connection, actorId, applicationId);
                 requireOwner(accounts, app, actorId); revision(app, expectedRevision);

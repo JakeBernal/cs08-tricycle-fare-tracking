@@ -1,0 +1,164 @@
+[
+  {
+    "id": "school_id-navy",
+    "document_type": "school_id",
+    "label": "School ID",
+    "theme": "navy",
+    "persona": "Fictional Passenger 001",
+    "url": "/assets/demo-documents/school_id-navy.png",
+    "sha256": "1c10b3f8bd1375a69595820e69be19ff1ee53648231005079ef7d17aa8339704"
+  },
+  {
+    "id": "school_id-purple",
+    "document_type": "school_id",
+    "label": "School ID",
+    "theme": "purple",
+    "persona": "Fictional Passenger 002",
+    "url": "/assets/demo-documents/school_id-purple.png",
+    "sha256": "1974bd48d7f8e16098e54572d8b0677cc5527e4b95587046be8ba16a557ac80f"
+  },
+  {
+    "id": "school_id-magenta",
+    "document_type": "school_id",
+    "label": "School ID",
+    "theme": "magenta",
+    "persona": "Fictional Passenger 003",
+    "url": "/assets/demo-documents/school_id-magenta.png",
+    "sha256": "76bfc8d011845e35f25ddb08e296864108dc293c2f261a4e2450d81143192e6d"
+  },
+  {
+    "id": "school_registration-navy",
+    "document_type": "school_registration",
+    "label": "School Registration Form",
+    "theme": "navy",
+    "persona": "Fictional Passenger 001",
+    "url": "/assets/demo-documents/school_registration-navy.png",
+    "sha256": "e367f02594e58c6e126db313ba4d5bb34b0a2fbb9749e316fea4863a5959554d"
+  },
+  {
+    "id": "school_registration-purple",
+    "document_type": "school_registration",
+    "label": "School Registration Form",
+    "theme": "purple",
+    "persona": "Fictional Passenger 002",
+    "url": "/assets/demo-documents/school_registration-purple.png",
+    "sha256": "348c06000e66bb51a7a7d6959c63a439497f8727deb05d6ecdf3dd04cfc867bf"
+  },
+  {
+    "id": "school_registration-magenta",
+    "document_type": "school_registration",
+    "label": "School Registration Form",
+    "theme": "magenta",
+    "persona": "Fictional Passenger 003",
+    "url": "/assets/demo-documents/school_registration-magenta.png",
+    "sha256": "1a6453f77b33de277a33a014f5aede7ccc8b5ad2d251f5473ec85617634945e0"
+  },
+  {
+    "id": "pwd_id-navy",
+    "document_type": "pwd_id",
+    "label": "PWD ID",
+    "theme": "navy",
+    "persona": "Fictional Passenger 001",
+    "url": "/assets/demo-documents/pwd_id-navy.png",
+    "sha256": "c88ce0e8c5474bbb30567378c6359bfd6792478eff501fb2f519d73a9ddad1a5"
+  },
+  {
+    "id": "pwd_id-purple",
+    "document_type": "pwd_id",
+    "label": "PWD ID",
+    "theme": "purple",
+    "persona": "Fictional Passenger 002",
+    "url": "/assets/demo-documents/pwd_id-purple.png",
+    "sha256": "68107c51b7f1a9c983d374d447eb0ae3e258004b6f016798709ef1ff2d7b05a4"
+  },
+  {
+    "id": "pwd_id-magenta",
+    "document_type": "pwd_id",
+    "label": "PWD ID",
+    "theme": "magenta",
+    "persona": "Fictional Passenger 003",
+    "url": "/assets/demo-documents/pwd_id-magenta.png",
+    "sha256": "0ee83eb68251b3679876c739a5f453ed438246db77ccdec676ff22a8bacafb43"
+  },
+  {
+    "id": "birth_certificate-navy",
+    "document_type": "birth_certificate",
+    "label": "PSA Birth Certificate sample",
+    "theme": "navy",
+    "persona": "Fictional Passenger 001",
+    "url": "/assets/demo-documents/birth_certificate-navy.png",
+    "sha256": "e303ca54abed9f89d98fc811181a429215c7bf0e233d2c1cd787620607e18fab"
+  },
+  {
+    "id": "birth_certificate-purple",
+    "document_type": "birth_certificate",
+    "label": "PSA Birth Certificate sample",
+    "theme": "purple",
+    "persona": "Fictional Passenger 002",
+    "url": "/assets/demo-documents/birth_certificate-purple.png",
+    "sha256": "7f6640c06b19b6964c6b78e0ba108178986a73096bcaade96b8371a3361c3e8e"
+  },
+  {
+    "id": "birth_certificate-magenta",
+    "document_type": "birth_certificate",
+    "label": "PSA Birth Certificate sample",
+    "theme": "magenta",
+    "persona": "Fictional Passenger 003",
+    "url": "/assets/demo-documents/birth_certificate-magenta.png",
+    "sha256": "5147f7cf2a8c510b4cf3a010916ea509435168bae0440a89985ebc3c25976bf0"
+  },
+  {
+    "id": "senior_id-navy",
+    "document_type": "senior_id",
+    "label": "Senior Citizen ID",
+    "theme": "navy",
+    "persona": "Fictional Passenger 001",
+    "url": "/assets/demo-documents/senior_id-navy.png",
+    "sha256": "90a365b052ffc0b7e2f8f2fc468eda21a92f80005d71179f7f35f58318afad60"
+  },
+  {
+    "id": "senior_id-purple",
+    "document_type": "senior_id",
+    "label": "Senior Citizen ID",
+    "theme": "purple",
+    "persona": "Fictional Passenger 002",
+    "url": "/assets/demo-documents/senior_id-purple.png",
+    "sha256": "4de31003de44192c8f715906a4649d81e25e0ea10e7829385aa2af4183f456c2"
+  },
+  {
+    "id": "senior_id-magenta",
+    "document_type": "senior_id",
+    "label": "Senior Citizen ID",
+    "theme": "magenta",
+    "persona": "Fictional Passenger 003",
+    "url": "/assets/demo-documents/senior_id-magenta.png",
+    "sha256": "2147c9b4f0f956c927bac490eb2313696442884ab4123f4bf7385c0dc46aaeea"
+  },
+  {
+    "id": "government_dob_id-navy",
+    "document_type": "government_dob_id",
+    "label": "Government ID with date of birth",
+    "theme": "navy",
+    "persona": "Fictional Passenger 001",
+    "url": "/assets/demo-documents/government_dob_id-navy.png",
+    "sha256": "8469f69ed9b7cd190e56fc79983dff191ee9f8e5b09b59680cf287d4216dae6f"
+  },
+  {
+    "id": "government_dob_id-purple",
+    "document_type": "government_dob_id",
+    "label": "Government ID with date of birth",
+    "theme": "purple",
+    "persona": "Fictional Passenger 002",
+    "url": "/assets/demo-documents/government_dob_id-purple.png",
+    "sha256": "3ba14136af091477f16257304dca7610e2a4de051aff1fe5ac90a2f0118db126"
+  },
+  {
+    "id": "government_dob_id-magenta",
+    "document_type": "government_dob_id",
+    "label": "Government ID with date of birth",
+    "theme": "magenta",
+    "persona": "Fictional Passenger 003",
+    "url": "/assets/demo-documents/government_dob_id-magenta.png",
+    "sha256": "54a4603ca6c332f239b0fe85a1bd54ee9a939f9a6f633b2022e0b204bee7e629"
+  }
+]

@@ -95,6 +95,6 @@ test('cloud fixture allowlist rejects arbitrary images even with synthetic ackno
     const store=createDatabasePrivateStore({allowedInputHashes:[createHash('sha256').update(bytes).digest('hex')]});
     assert.ok((await store.prepare(input)).byteSize>0);
     const other=await sharp({create:{width:8,height:8,channels:3,background:'white'}}).png().toBuffer();
-    await assert.rejects(store.prepare({...input,bytes:other}),/operator-provided synthetic fixture/);
+    await assert.rejects(store.prepare({...input,bytes:other}),/sample document library/);
     assert.throws(()=>createDatabasePrivateStore({allowedInputHashes:[]}),/fixture hashes/);
 });

@@ -31,8 +31,8 @@ export async function prepareRegistrationEvidence(config,category,evidence){
     if(typeof evidence.data!=='string'||evidence.data.length>Math.ceil(config.limits.maxBytes/3)*4||!evidence.data.length||evidence.data.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(evidence.data))throw new EligibilityError('The image is missing, too large, or could not be read.');
     const bytes=Buffer.from(evidence.data,'base64');
     const enrollmentEndsAt=category==='student'?registrationEnrollmentEnd(evidence.enrollment_ends_at):null;
-    const input={bytes,filename:evidence.filename,mimeType:evidence.mime_type,synthetic:true};
-    const storage=config.provider==='database'?createDatabasePrivateStore({allowedInputHashes:config.staging?config.syntheticHashes:null}):await createLocalPrivateStore({...config,syntheticOnly:true});
+    const input={bytes,filename:evidence.filename,mimeType:evidence.mime_type,synthetic:true,documentType:type};
+    const storage=config.provider==='database'?createDatabasePrivateStore({allowedInputHashes:config.staging?config.syntheticHashes:null,allowDemoSamples:config.staging===true}):await createLocalPrivateStore({...config,syntheticOnly:true});
     const image=storage.transactional?await storage.prepare(input):await normalizeImage(input,config.limits);
     return {storage,image,input,type,enrollmentEndsAt};
 }

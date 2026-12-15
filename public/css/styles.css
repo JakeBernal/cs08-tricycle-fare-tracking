@@ -26,6 +26,10 @@ nav>a[aria-current]{color:white;text-decoration:underline;text-decoration-color:
 .button-outline{border-color:#aaaecb;background:transparent}
 .button-outline:hover{background:#ffffff15}
 .button:disabled{opacity:.65;cursor:wait;transform:none}
+.demo-sample-panel{padding:16px;border:1px solid #d7ccdf;border-radius:12px;margin:16px 0;background:#faf7fc;}
+.demo-sample-panel[hidden],.demo-sample-panel [hidden]{display:none!important;}
+.demo-sample-panel label{display:block;margin:12px 0;color:#50356d;}.demo-sample-panel select{display:block;width:100%;margin-top:8px;min-height:44px;}
+.demo-sample-panel .button{margin:4px 12px 4px 0;}.sample-download{display:inline-block;padding:10px 0;color:#85376b;font-weight:600;}
 .menu-toggle{display:none;background:transparent;color:white;border:1px solid #aaaecb;border-radius:8px;min-width:48px;min-height:48px;font-size:24px}
 main{max-width:1280px;margin:auto;padding:0 40px}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;padding:74px 0 70px}

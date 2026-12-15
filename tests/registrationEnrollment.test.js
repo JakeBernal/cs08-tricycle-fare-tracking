@@ -53,15 +53,16 @@ test('an approved synthetic image imposes no enrollment date and unapproved imag
         assert.equal(prepared.enrollmentEndsAt,validityEnd(date));
         assert.equal(prepared.storage.transactional,true);
     }
-    await assert.rejects(prepareRegistrationEvidence(config,'student',{...f.registration('student').evidence,data:Buffer.from('not an approved image').toString('base64')}),/operator-provided synthetic fixture/);
+    await assert.rejects(prepareRegistrationEvidence(config,'student',{...f.registration('student').evidence,data:Buffer.from('not an approved image').toString('base64')}),/sample document library/);
 });
 
 test('the registration form sends the selected YYYY-MM-DD without browser timezone conversion',async()=>{
     const saved={document:globalThis.document,window:globalThis.window,fetch:globalThis.fetch,FileReader:globalThis.FileReader};
     const field=(value='')=>({value,dataset:{},checked:false,addEventListener(){},append(){},replaceChildren(){},focus(){}});
     const handlers={},submit=field(),status=field(),category=field('student'),date='2027-06-30';let payload,redirect;
-    const form={elements:{name:field('Ordinary Student'),email:field('student@valid.test'),password:field('test-password-123'),'confirm-password':field('test-password-123'),passenger_category:category,document_type:field('school_id'),declaration_accepted:{checked:true},synthetic_acknowledgement:{checked:false}},querySelector:()=>submit,addEventListener:(name,fn)=>{handlers[name]=fn;},setAttribute(){},removeAttribute(){},reset(){}};
+    const form={elements:{name:field('Ordinary Student'),email:field('student@valid.test'),password:field('test-password-123'),'confirm-password':field('test-password-123'),passenger_category:category,document_type:field('school_id'),declaration_accepted:{checked:true,addEventListener(){}},synthetic_acknowledgement:{checked:false}},querySelector:()=>submit,addEventListener:(name,fn)=>{handlers[name]=fn;},setAttribute(){},removeAttribute(){},reset(){}};
     const nodes={'register-form':form,'form-status':status,'category-help':field(),'registration-evidence':field(),'registration-document':{files:[{type:'image/png',size:128,name:'synthetic.png'}]},'registration-synthetic':{checked:true},'registration-enrollment-field':field(),'registration-enrollment':field(date),'synthetic-registration':field()};
+    nodes['registration-agreement-help']=field();
     globalThis.document={getElementById:id=>{assert.ok(id in nodes,'Unexpected element '+id);return nodes[id];},querySelectorAll:()=>[],createElement:()=>field()};
     globalThis.window={location:{replace:path=>{redirect=path;}}};
     globalThis.FileReader=class{readAsDataURL(){this.result='data:image/png;base64,c3ludGhldGlj';this.onload();}};

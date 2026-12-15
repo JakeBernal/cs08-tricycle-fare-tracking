@@ -27,6 +27,7 @@ const safeMessages = {
         'Unable to contact the routing provider.'
     ],
     503: [
+        'Another image is being processed. Please wait a moment and try again.',
         'Location service is currently busy.',
         'Routing service is currently busy.',
         'Active fare settings are unavailable.'

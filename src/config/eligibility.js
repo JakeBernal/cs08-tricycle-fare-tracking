@@ -3,6 +3,7 @@ import { documentLimits } from '../services/documentStorage.js';
 import { stagingRuntimePolicy, stagingDocumentLimits, syntheticFixtureHashes } from './syntheticStaging.js';
 import { registrationPolicy } from './stagingRegistration.js';
 import { documentTypes } from '../services/registrationEvidence.js';
+import { publicDemoDocuments } from '../services/demoDocuments.js';
 export const evidenceRequirements = Object.freeze({
     regular: 'No eligibility document is needed for Regular. You may apply for another category from your profile later.',
     student: 'Upload one: valid School ID or current School Registration Form. Include the enrollment end date.',
@@ -27,6 +28,6 @@ export function eligibilityConfig(env = process.env) {
 export function publicEligibilityConfig(config) {
     return { enabled: config.enabled, syntheticOnly: true, uploadsAvailable: config.enabled && (config.provider === 'database' || Boolean(config.root)),
         registration: config.registration || {enabled:true,syntheticOnly:false},
-        limits: config.limits, requirements: config.requirements, documentTypes, retentionDays: config.provider === 'database' ? 7 : null,
-        message: config.enabled ? 'Synthetic evidence only. Cloud staging accepts operator-provided fixture files. TRIKE review is not government certification.' : 'Discount verification is disabled here. Existing account and fare features remain available.' };
+        limits: config.limits, requirements: config.requirements, documentTypes, sampleDocuments: config.enabled&&config.staging ? publicDemoDocuments : [], retentionDays: config.provider === 'database' ? 7 : null,
+        message: config.enabled ? 'Use fictional samples from the document library or original approved images. Never upload real identification. A designated administrator reviews each application; TRIKE does not authenticate documents.' : 'Discount verification is unavailable here. Regular registration and existing fare features remain available.' };
 }

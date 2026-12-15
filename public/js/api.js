@@ -34,6 +34,11 @@ export async function apiRequest(path, { method = 'GET', body, authenticated = f
         try { sessionStorage.removeItem(SESSION_KEY); } catch { /* Storage may be unavailable. */ }
         if (authenticated) window.location.replace('/login.html?reason=expired');
     }
-    if (!response.ok) throw new ApiError(data?.message || 'The request could not be completed. Please try again.', response.status);
+    if (!response.ok) {
+        let message=data?.message || 'The request could not be completed. Please try again.';
+        const retry=response.status===429?response.headers.get('Retry-After'):null;
+        if(response.status===429&&/^\d+$/.test(retry||'')&&Number(retry)>0&&Number(retry)<=86400){const minutes=Math.ceil(Number(retry)/60);message='Too many attempts. Try again in about '+minutes+' '+(minutes===1?'minute.':'minutes.');}
+        throw new ApiError(message,response.status);
+    }
     return data;
 }

@@ -2,16 +2,20 @@
 import { setStatus } from './auth.js';
 import { el, button } from './passenger-ui.js';
 import { categoryLabels, statusLabels, validityEnd, validateUpload, values, renderApplication, renderDocuments, documentPreview, verificationRequest } from './eligibility-ui.js';
+import { sampleDocuments } from './demo-documents.js';
 export function initializePassengerEligibility() {
     const get = id => document.getElementById(id), status = get('verification-status');
     const create = get('eligibility-create'), upload = get('eligibility-upload'), preview = documentPreview(get('eligibility-preview'));
-    let config, summary, detail, page = 1, selectedId, busy = false, version = 0, categoryInitialized = false;
+    let config, summary, detail, page = 1, selectedId, busy = false, version = 0, categoryInitialized = false, samples;
+    function documentChoices(category){
+        const types=get('eligibility-document-type');types.replaceChildren();for(const [value,label]of Object.entries(config.documentTypes?.[category]||{})){const option=el('option',label);option.value=value;types.append(option);}samples?.refresh();
+    }
     function instructions() {
         const category = create.elements.category.value;
         get('eligibility-requirements').textContent = config.requirements[category];
         get('enrollment-field').hidden = category !== 'student'; create.elements.enrollment_end.required = category === 'student';
-        const types=get('eligibility-document-type');types.replaceChildren();for(const [value,label]of Object.entries(config.documentTypes?.[category]||{})){const option=el('option',label);option.value=value;types.append(option);}
-        get('upload-limits').textContent = `Synthetic JPEG/PNG only; ${Math.floor(config.limits.maxBytes / 1024)} KiB maximum, ${config.limits.maxWidth} × ${config.limits.maxHeight} pixels, ${config.limits.maxPixels.toLocaleString()} total pixels, ${config.limits.maxFiles} files per application. Use a simple filename. No real identity or medical documents.` + (config.retentionDays ? ` Use operator-provided fixture files unchanged. Synthetic previews are available for ${config.retentionDays} days after upload.` : '');
+        documentChoices(detail?.application?.category||category);
+        get('upload-limits').textContent = `Fictional JPEG/PNG samples only; ${Math.floor(config.limits.maxBytes / 1024)} KiB maximum, ${config.limits.maxWidth} × ${config.limits.maxHeight} pixels, ${config.limits.maxPixels.toLocaleString()} total pixels, ${config.limits.maxFiles} files per application. Use the library below or an original approved image, unchanged. No real identity or medical documents.` + (config.retentionDays ? ` Private previews are available for ${config.retentionDays} days after upload.` : '');
     }
     function controls(disabled) {
         for (const node of get('discount-verification').querySelectorAll('button,input,select')) if (!node.matches('[data-close-preview]')) node.disabled = disabled;
@@ -35,6 +39,7 @@ export function initializePassengerEligibility() {
         if (current !== version) return;
         detail = loaded; selectedId = id;
         const app = detail.application, draft = app.status === 'draft' && summary.current_application_id === app.id;
+        documentChoices(app.category);
         const target = get('eligibility-detail-values'); target.replaceChildren(); renderApplication(target, detail);
         get('eligibility-detail-title').textContent = 'Application #' + app.id;
         const docs = get('eligibility-documents'); docs.replaceChildren();
@@ -55,6 +60,7 @@ export function initializePassengerEligibility() {
     async function load() {
         config ||= await verificationRequest('/config');
         if (!config.enabled) { get('verification-content').hidden = true; setStatus(status,config.message,'loading'); return; }
+        if(!samples&&config.sampleDocuments?.length)samples=sampleDocuments(config,{container:get('eligibility-samples'),fileInput:get('eligibility-file'),typeInput:get('eligibility-document-type')});
         const [loadedSummary, list] = await Promise.all([verificationRequest('/me'),verificationRequest('/applications?page=' + page)]);
         summary = loadedSummary; lastList = list;
         window.dispatchEvent(new CustomEvent('activation-updated',{detail:summary.activation}));
@@ -85,7 +91,7 @@ export function initializePassengerEligibility() {
     create.addEventListener('submit', event => {
         event.preventDefault(); const category = create.elements.category.value;
         let enrollment_ends_at;
-        try { enrollment_ends_at = category === 'student' ? validityEnd(create.elements.enrollment_end.value) : null; }
+        try { if(category==='student'){validityEnd(create.elements.enrollment_end.value);enrollment_ends_at=create.elements.enrollment_end.value;}else enrollment_ends_at=null; }
         catch (error) { setStatus(status,error.message); return; }
         mutate(async () => { const result = await verificationRequest('/applications',{ method:'POST',body:{category,enrollment_ends_at} }); selectedId = result.application.id; page = 1; }, 'Draft created. Upload synthetic evidence before submitting.');
     });
