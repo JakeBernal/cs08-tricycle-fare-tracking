@@ -19,7 +19,7 @@ async function setup(){
     return{database,storage,service,app,upload,advance:ms=>{clock+=ms;}};
 }
 test('migration 0003 adds bounded private payloads/quota without changing prior checksums',async()=>{
-    const migrations=await loadMigrations();assert.equal(migrations.length,4);
+    const migrations=await loadMigrations();assert.equal(migrations.length,5);
     assert.equal(migrations[0].checksum,'cd51496f7d9d0d19e817e6885bfad1f839a6295fec8f5a9b02e44f1a025ec54f');
     assert.equal(migrations[1].checksum,'b5fb745ad7b6fe3bfdc4498a0ccb8a14ce1764dff79000d3531605bc224b3d00');
     assert.match(migrations[2].tables[1].sql,/MEDIUMBLOB/);assert.match(migrations[2].tables[1].sql,/OCTET_LENGTH/);

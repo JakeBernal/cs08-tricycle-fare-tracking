@@ -8,7 +8,7 @@ import { createRouteMap } from './map.js';
 import { createDetailNavigation } from './detail-navigation.js';
 import { requirePassenger, loadFares, loadRoutes, ownedRecords, summarize, selectRecords, historicalRoute,
     historicalAmounts, categories, recordError, numeric } from './passenger-data.js';
-import { el, button, dateNode, distance, fareTable, notifyRecordsChanged, watchRecordsChanged } from './passenger-ui.js';
+import { el, button, dateNode, distance, fareTable, reportLink, notifyRecordsChanged, watchRecordsChanged } from './passenger-ui.js';
 const get = id => document.getElementById(id);
 const status=get('records-status'), list=get('records-list'), details=get('record-details');
 const detailNavigation=createDetailNavigation(details);
@@ -47,7 +47,7 @@ function render() {
     if(all===null){setStatus(status,'Loading your records...','loading');get('record-count').textContent='';return;}
     status.hidden=true;
     const records=rows();
-    list.append(mode==='fares'?fareTable(records,{onView:viewFare,onDelete:askDelete}):routeTable(records));
+    list.append(mode==='fares'?fareTable(records,{onView:viewFare,onDelete:askDelete,reporting:true}):routeTable(records));
     get('record-count').textContent='Showing '+records.length+' of '+all.length+' loaded '+(mode==='fares'?'saved fares.':'routes.');
     if(fares!==null){const summary=summarize(fares);get('history-summary').textContent='Loaded saved fare summary: '+summary.count+' estimates - '+money(summary.amount)+' estimated total - '+distance(summary.distance)+' represented. Not lifetime totals.';}
 }
@@ -99,6 +99,7 @@ async function viewFare(record,trigger) {
             ...historicalAmounts(fare).map(([label,value])=>[label,value===null?'Not recorded':money(value)]),
             ['Minimum fare applied',[true,1,'1'].includes(fare.minimum_fare_applied)?'Yes':[false,0,'0'].includes(fare.minimum_fare_applied)?'No':'Not recorded']]);
         get('detail-values').append(el('p','Historical values only. Discount rate and minimum-fare amount were not stored in this record. Current settings are not used.','loaded-note'));
+        get('detail-values').append(reportLink(fare.id));
         const route=routes?.find(item=>Number(item.id)===Number(fare.route_id));await showStored(route,version);
     }catch(error){if(version===detailVersion)setStatus(get('detail-status'),recordError(error));}
     finally{revealDetails(version);}
@@ -114,7 +115,7 @@ async function viewRoute(record,trigger) {
 function askDelete(record) {
     if(deleting||!fares?.some(item=>item.id===record.id))return;
     if(uncertainDeletes.has(record.id)){setStatus(get('action-status'),'The previous deletion outcome is uncertain. Use Refresh records before trying again.');return;}
-    pendingDelete=record;get('delete-description').textContent='Delete Fare #'+record.id+' from '+record.origin_name+' to '+record.destination_name+' ('+money(record.total_fare)+')?';
+    pendingDelete=record;get('delete-description').textContent='Delete Fare #'+record.id+' from '+record.origin_name+' to '+record.destination_name+' ('+money(record.total_fare)+')? Existing reports keep their historical fare details.';
     get('delete-status').hidden=true;confirmButton.disabled=false;dialog.showModal();
 }
 cancelButton.addEventListener('click',()=>dialog.close());

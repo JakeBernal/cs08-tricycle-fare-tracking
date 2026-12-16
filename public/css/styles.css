@@ -468,3 +468,62 @@ body[data-page="calculator"] .site-header{position:relative;z-index:1100}
 .eligibility-preview::backdrop{background:#1b2440b8}.eligibility-preview img{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:12px auto}
 .eligibility-preview img:not([src]){display:none}
 @media(max-width:600px){.eligibility-fields{grid-template-columns:minmax(0,1fr)}.eligibility-history-row{align-items:stretch;flex-direction:column}.eligibility-form{padding:12px}.eligibility-panel .card-toolbar{flex-wrap:wrap;gap:12px}}
+/* CS-08 | ELEC 3 - Node.js | JesseZero2 | December 16, 2026 - Fare reporting */
+.report-entry:not(:empty){margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.6}
+.report-entry .button{width:100%;padding:12px}
+.report-panel{overflow-wrap:anywhere;line-height:1.55}
+.report-panel p,.report-panel label,.report-panel .profile-details{font-size:.875rem}
+.report-panel h3{color:var(--navy);margin:20px 0 10px;font-size:1.08rem}
+.report-panel fieldset{min-width:0;border:1px solid var(--border);border-radius:14px;padding:20px;margin:22px 0}
+.report-panel legend{font-weight:700;color:var(--purple);padding:0 8px}
+.report-grid,.report-blocks,.report-counts,.report-comparison{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0}
+.report-grid{align-items:end}
+.report-grid .field{margin:0;min-width:0}
+.report-panel input:not([type=checkbox]),.report-panel select,.report-panel textarea{display:block;font:inherit;font-size:1rem;width:100%;min-width:0;max-width:100%;height:auto;min-height:48px;border:1px solid #a696b3;background:#fdfbfe;border-radius:9px;color:var(--ink);padding:10px}
+.report-panel textarea{resize:vertical;margin:8px 0}
+.report-panel .eligibility-check,.report-panel .record-actions{margin-top:18px;font-size:.9rem}
+.report-panel .record-actions{align-items:center;gap:12px}
+.report-panel .button{white-space:normal;min-height:44px}
+.report-filters,.report-block,.report-comparison{padding:18px;background:#f8f6fb;border:1px solid var(--border);border-radius:14px;min-width:0}
+.report-block h3{margin:8px 0}
+.report-block .profile-details{margin:8px 0}
+.report-block .profile-details>div{padding:9px 0}
+.report-block dd,.report-timeline p{white-space:pre-wrap}
+.report-comparison{grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(115deg,var(--navy),var(--purple));color:white;font-size:.875rem}
+.report-comparison strong{display:block;font-size:1.4rem;margin-top:6px}
+.report-state{display:inline-block;border-radius:16px;font-size:.8rem;color:var(--purple);background:#eee6f5;padding:5px 12px;font-weight:650}
+.report-pending_review{color:#74460d;background:#fff0d6}
+.report-resolved{color:#205938;background:#e6f5eb}
+.report-dismissed{color:#843051;background:#fbe9f0}
+.report-counts{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
+.report-counts:empty{display:none}
+.admin-page .report-counts .stat-card{padding:14px;background:#fbf8fd;border-top:3px solid var(--plum)}
+.admin-page .report-results .records-table th{white-space:normal}
+.admin-page .report-results .records-table td,.admin-page .report-results .records-table th{padding:12px 6px}
+.admin-page .report-results .records-table .button{min-height:44px}
+.report-detail{margin-top:24px;padding-top:24px;border-top:2px solid var(--border)}
+.report-detail h2{scroll-margin-top:24px}
+.report-timeline{list-style:none;padding:0 0 0 14px;border-left:3px solid var(--plum)}
+.report-timeline li{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:baseline;padding:10px 0;font-size:.85rem}
+.report-timeline p{flex-basis:100%;margin:0}
+@media(min-width:801px) and (max-width:1050px){
+    #main-nav:has([data-passenger-reports]){gap:12px;flex-wrap:wrap;justify-content:flex-end}
+    #main-nav:has([data-passenger-reports]) .button{padding-inline:12px}
+}
+@media(min-width:1200px){.report-filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1250px){
+    .admin-page .report-results .records-table,.report-results tbody{display:block}
+    .report-results thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .report-results tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));margin:12px 0;border:1px solid var(--border);border-radius:12px;padding:12px}
+    .admin-page .report-results .records-table td{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;padding:7px 0;border:0;align-items:center}
+    .report-results td::before{content:attr(data-label);font-size:.75rem;color:var(--muted);font-weight:650}
+    .report-results td>*{justify-self:start}
+}
+@media(max-width:1050px){.admin-page .report-blocks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+    .report-grid,.report-blocks,.report-comparison{grid-template-columns:minmax(0,1fr)}
+    .report-comparison>div{display:flex;gap:10px;align-items:center;justify-content:space-between}
+    .report-comparison strong{font-size:1.1rem}
+    .report-block,.report-filters,.report-panel fieldset{padding:12px}
+    .report-panel .record-actions .button{flex:1 1 auto}
+}

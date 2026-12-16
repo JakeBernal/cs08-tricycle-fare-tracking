@@ -12,6 +12,7 @@ import { createRouteMap } from './map.js';
 import { createDetailNavigation } from './detail-navigation.js';
 import { initializeAdminPortal } from './admin-portal.js';
 import { initializeAdminEligibility } from './admin-eligibility.js';
+import { reportWorkspace } from './report-workspace.js';
 const get=id=>document.getElementById(id);
 const resources={users:{data:null,error:null},fares:{data:null,error:null},routes:{data:null,error:null}};
 const details=get('admin-record-details'), detailNavigation=createDetailNavigation(details);
@@ -26,9 +27,12 @@ function deny(error){
 const settings=initializeSettings({onUpdated:refreshOverview,onDenied:deny});
 const verification=initializeAdminEligibility();
 const portal=initializeAdminPortal();
+const reports=reportWorkspace(get('report-workspace'),true);
 function activate(section){
     closeDetails(false);
     verification.clear();
+    reports.clear();
+    if(section==='reports')reports.refresh();
     if(section==='verification')verification.refresh();
     if(section==='users')portal.users();if(section==='activity')portal.activities();if(section==='overview')portal.summary();
     for(const button of document.querySelectorAll('[data-admin-section]')){
@@ -89,7 +93,7 @@ async function loadAll(){
             if(results[index].status==='fulfilled')resources[name].data=results[index].value;
             else{resources[name].error=results[index].reason;if(results[index].reason.status===403)deny(results[index].reason);}
         }
-        if(authorized){renderFares();renderRoutes();await portal.load();if(!get('admin-verification').hidden)await verification.refresh();}
+        if(authorized){renderFares();renderRoutes();await portal.load();if(!get('admin-verification').hidden)await verification.refresh();if(!get('admin-reports').hidden)await reports.refresh();}
     }catch(error){deny(error);}
     finally{busy=false;get('refresh-admin').disabled=false;}
 }

@@ -22,7 +22,10 @@ export function renderSummary(records, summarize, container = document) {
     container.querySelector('[data-stat="amount"]').textContent = money(stats.amount);
     container.querySelector('[data-stat="distance"]').textContent = distance(stats.distance);
 }
-export function fareTable(records, { recent = false, onView, onDelete, ownerName } = {}) {
+export function reportLink(id) {
+    return link('Report a Fare Issue','/reports.html?fare='+encodeURIComponent(id));
+}
+export function fareTable(records, { recent = false, onView, onDelete, ownerName, reporting = false } = {}) {
     if (!records.length) return el('p','No saved fares to show. Calculate and save an estimate to get started.','empty-state');
     const table = el('table',undefined,'records-table');
     const caption = el('caption',recent?'Recent saved fare estimates':'Loaded saved fare estimates','sr-only'); table.append(caption);
@@ -44,6 +47,7 @@ export function fareTable(records, { recent = false, onView, onDelete, ownerName
         if (!recent) cell('Date (PHT)',dateNode(record.created_at));
         const actions = el('div',undefined,'record-actions');
         actions.append(onView ? button('View',event=>onView(record,event.currentTarget)) : link('View','/history.html?fare='+encodeURIComponent(record.id)));
+        if (reporting) actions.append(reportLink(record.id));
         if (onDelete) actions.append(button('Delete',()=>onDelete(record),'button button-danger'));
         cell(recent?'Action':'Actions',actions); body.append(row);
     }

@@ -1,0 +1,138 @@
+{
+  "version": 5,
+  "name": "fare_reports",
+  "credit": "CS-08 | ELEC 3 - Node.js | JesseZero2 | December 16, 2026",
+  "tables": [
+    {
+      "name": "fare_reports",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "user_id": { "type": "INT UNSIGNED", "nullable": false },
+        "fare_id": { "type": "INT UNSIGNED" },
+        "source_fare_id": { "type": "INT UNSIGNED", "nullable": false },
+        "reference": { "type": "VARCHAR(24)", "nullable": false },
+        "submission_key": { "type": "CHAR(64)", "nullable": false },
+        "report_type": { "type": "ENUM('overcharging','discount_not_honored','incorrect_fare','other')", "nullable": false },
+        "passenger_name": { "type": "VARCHAR(100)", "nullable": false },
+        "passenger_email": { "type": "VARCHAR(150)", "nullable": false },
+        "passenger_category": { "type": "ENUM('regular','student','senior','pwd')", "nullable": false },
+        "origin_name": { "type": "VARCHAR(255)", "nullable": false },
+        "destination_name": { "type": "VARCHAR(255)", "nullable": false },
+        "distance_km": { "type": "DECIMAL(10,3)", "nullable": false },
+        "fare_setting_id": { "type": "INT UNSIGNED", "nullable": false },
+        "discount_type": { "type": "ENUM('none','student','senior','pwd')", "nullable": false },
+        "base_fare": { "type": "DECIMAL(10,2)", "nullable": false },
+        "additional_charge": { "type": "DECIMAL(10,2)", "nullable": false, "default": 0 },
+        "subtotal": { "type": "DECIMAL(10,2)", "nullable": false },
+        "discount_amount": { "type": "DECIMAL(10,2)", "nullable": false, "default": 0 },
+        "minimum_fare_applied": { "type": "BOOLEAN", "nullable": false, "default": 0 },
+        "estimated_fare": { "type": "DECIMAL(10,2)", "nullable": false },
+        "actual_fare": { "type": "DECIMAL(10,2)", "nullable": false },
+        "difference_amount": { "type": "DECIMAL(10,2)", "nullable": false },
+        "incident_at": { "type": "DATETIME(3)", "nullable": false },
+        "incident_location": { "type": "VARCHAR(255)" },
+        "plate_number": { "type": "VARCHAR(30)" },
+        "body_number": { "type": "VARCHAR(30)" },
+        "description": { "type": "TEXT", "nullable": false },
+        "declaration_accepted": { "type": "BOOLEAN", "nullable": false },
+        "status": { "type": "ENUM('pending_review','under_review','resolved','dismissed','withdrawn')", "nullable": false, "default": "pending_review" },
+        "revision": { "type": "INT UNSIGNED", "nullable": false, "default": 1 },
+        "admin_feedback": { "type": "VARCHAR(1000)" },
+        "reviewed_by": { "type": "INT UNSIGNED" },
+        "created_at": { "type": "DATETIME(3)", "nullable": false },
+        "updated_at": { "type": "DATETIME(3)", "nullable": false },
+        "closed_at": { "type": "DATETIME(3)" }
+      },
+      "primary": ["id"],
+      "unique": [["reference"], ["user_id", "submission_key"], ["user_id", "source_fare_id"], ["id", "user_id"]],
+      "indexes": [["user_id", "id"], ["status", "created_at"], ["fare_id"], ["reviewed_by"], ["passenger_category", "created_at"], ["report_type"], ["created_at"]],
+      "foreignKeys": [
+        { "columns": ["user_id"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["fare_id"], "table": "fare_calculations", "references": ["id"], "onDelete": "SET NULL" },
+        { "columns": ["reviewed_by"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" }
+      ],
+      "checks": [
+        "revision > 0",
+        "actual_fare > 0",
+        "estimated_fare >= 0",
+        "base_fare >= 0",
+        "additional_charge >= 0",
+        "subtotal >= 0",
+        "discount_amount >= 0",
+        "distance_km >= 0",
+        "declaration_accepted = 1",
+        "difference_amount = actual_fare - estimated_fare",
+        "status <> 'resolved' OR closed_at IS NOT NULL",
+        "status <> 'dismissed' OR closed_at IS NOT NULL",
+        "status <> 'withdrawn' OR closed_at IS NOT NULL"
+      ]
+    },
+    {
+      "name": "fare_report_evidence",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "report_id": { "type": "INT UNSIGNED", "nullable": false },
+        "user_id": { "type": "INT UNSIGNED", "nullable": false },
+        "storage_key": { "type": "CHAR(64)", "nullable": false },
+        "mime_type": { "type": "ENUM('image/jpeg','image/png')", "nullable": false },
+        "byte_size": { "type": "INT UNSIGNED", "nullable": false },
+        "width": { "type": "INT UNSIGNED", "nullable": false },
+        "height": { "type": "INT UNSIGNED", "nullable": false },
+        "sha256": { "type": "CHAR(64)", "nullable": false },
+        "validation_status": { "type": "ENUM('ready','quarantined','purged')", "nullable": false, "default": "quarantined" },
+        "created_at": { "type": "DATETIME(3)", "nullable": false },
+        "purged_at": { "type": "DATETIME(3)" }
+      },
+      "primary": ["id"],
+      "unique": [["storage_key"]],
+      "indexes": [["report_id", "id"], ["report_id", "user_id"]],
+      "foreignKeys": [{ "columns": ["report_id", "user_id"], "table": "fare_reports", "references": ["id", "user_id"], "onDelete": "RESTRICT" }],
+      "checks": ["byte_size > 0", "width > 0", "height > 0"]
+    },
+    {
+      "name": "fare_report_evidence_payloads",
+      "columns": {
+        "evidence_id": { "type": "INT UNSIGNED", "nullable": false },
+        "payload": { "type": "MEDIUMBLOB", "nullable": false },
+        "byte_size": { "type": "INT UNSIGNED", "nullable": false },
+        "created_at": { "type": "DATETIME(3)", "nullable": false },
+        "retain_until": { "type": "DATETIME(3)", "nullable": false }
+      },
+      "primary": ["evidence_id"],
+      "indexes": [["retain_until", "evidence_id"]],
+      "foreignKeys": [{ "columns": ["evidence_id"], "table": "fare_report_evidence", "references": ["id"], "onDelete": "RESTRICT" }],
+      "checks": ["byte_size > 0 AND byte_size <= 524288", "OCTET_LENGTH(payload) = byte_size", "retain_until > created_at", "retain_until <= DATE_ADD(created_at, INTERVAL 7 DAY)"]
+    },
+    {
+      "name": "fare_report_storage_quota",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false },
+        "payload_count": { "type": "INT UNSIGNED", "nullable": false, "default": 0 },
+        "payload_bytes": { "type": "INT UNSIGNED", "nullable": false, "default": 0 }
+      },
+      "primary": ["id"],
+      "checks": ["id = 1", "payload_count <= 200", "payload_bytes <= 104857600"]
+    },
+    {
+      "name": "fare_report_events",
+      "columns": {
+        "id": { "type": "INT UNSIGNED", "nullable": false, "autoIncrement": true },
+        "report_id": { "type": "INT UNSIGNED", "nullable": false },
+        "actor_id": { "type": "INT UNSIGNED", "nullable": false },
+        "event_type": { "type": "ENUM('submitted','under_review','clarification','resolved','dismissed','withdrawn','evidence_added','evidence_read')", "nullable": false },
+        "from_status": { "type": "VARCHAR(20)" },
+        "to_status": { "type": "VARCHAR(20)" },
+        "note": { "type": "VARCHAR(1000)" },
+        "evidence_id": { "type": "INT UNSIGNED" },
+        "created_at": { "type": "DATETIME(3)", "nullable": false }
+      },
+      "primary": ["id"],
+      "indexes": [["report_id", "id"], ["actor_id"], ["evidence_id"]],
+      "foreignKeys": [
+        { "columns": ["report_id"], "table": "fare_reports", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["actor_id"], "table": "users", "references": ["id"], "onDelete": "RESTRICT" },
+        { "columns": ["evidence_id"], "table": "fare_report_evidence", "references": ["id"], "onDelete": "RESTRICT" }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import express from 'express';
 import jwt from 'jsonwebtoken';
-import { STAGING, runtimeWritableTables } from '../src/db/stagingMigrations.js';
+import { STAGING, runtimeWritableTables, reportRuntimeGrants } from '../src/db/stagingMigrations.js';
 import { stagingRuntimePolicy, verifiedRuntimePool } from '../src/config/syntheticStaging.js';
 
 // Never load .env or open a real database. Keep the module's unused native pool
@@ -25,6 +25,7 @@ const policy=stagingRuntimePolicy({NODE_ENV:'production',TRIKE_DEPLOYMENT:'synth
 const grant=sql=>({grant:sql+" TO 'testprefix.v2_app'@'%'"});
 const grants=[grant('GRANT SELECT ON `trike\\_v2\\_staging`.*'),grant('GRANT INSERT ON `trike_v2_staging`.`passenger_account_activation`'),...runtimeWritableTables.map(table=>grant('GRANT INSERT, UPDATE'+(table==='eligibility_storage_quota'?'':', DELETE')+' ON `trike_v2_staging`.`'+table+'`'))];
 
+for(const [table,rights] of Object.entries(reportRuntimeGrants))grants.push(grant(`GRANT ${rights} ON trike_v2_staging.${table}`));
 async function setup(t,{empty=false}={}){
     const users=[{id:103,name:'Synthetic Reviewer',email:'staging103@synthetic.test',role:'admin'},{id:101,name:'Synthetic Passenger',email:'staging101@synthetic.test',role:'passenger'}];
     const fares=empty?[]:[{id:81,user_id:101,route_id:71,discount_type:'student',total_fare:'20.00',created_at:'2026-12-14T00:00:00.000Z'}];

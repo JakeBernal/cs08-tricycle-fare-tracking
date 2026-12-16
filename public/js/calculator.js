@@ -3,13 +3,14 @@
 import { apiRequest } from './api.js';
 import { readSession, verifySession, setStatus } from './auth.js';
 import { createRouteMap } from './map.js';
-import { notifyRecordsChanged } from './passenger-ui.js';
+import { notifyRecordsChanged, button, link, reportLink } from './passenger-ui.js';
 import { initializeLocationAutocomplete } from './location-autocomplete.js';
 import { validateCalculation, displayValues, changedValues, inputSnapshot, validateInput, calculationError } from './fare-view.js';
 const form = document.getElementById('calculator-form');
 const status = document.getElementById('calculation-status');
 const saveStatus = document.getElementById('save-status');
 const saveButton = document.getElementById('save-fare');
+const reporting = document.getElementById('report-fare');
 const calculateButton = document.getElementById('calculate');
 const resetButton = document.getElementById('reset');
 const differences = document.getElementById('saved-differences');
@@ -37,6 +38,7 @@ function syncControls() {
     form.setAttribute('aria-busy', String(busy));
 }
 function clearResult() {
+    reporting.replaceChildren();
     preview = null; submitted = null; routeMap.clear();
     document.querySelectorAll('.fare-breakdown dd').forEach(element => { element.textContent = '\u2014'; });
     context.textContent = 'Calculate a route to see current fare details.'; routeDescription.hidden = true;
@@ -44,6 +46,19 @@ function clearResult() {
     syncControls();
 }
 function render(data, saved = false) {
+    reporting.replaceChildren();
+    const user=readSession()?.user;
+    if(!user)reporting.append(link('Report a Fare Issue','/login.html'),' Log in as a passenger and save the fare to submit a report.');
+    else if(user.role==='passenger'){
+        if(user.activation?.status==='pending_verification')reporting.append(link('Complete verification to save and report','/dashboard.html#discount-verification'));
+        else if(saved)reporting.append(reportLink(data.fare_id));
+        else reporting.append(button('Report a Fare Issue',()=>{
+            if(busy)return;
+            setStatus(saveStatus,'A report needs a saved fare. Choose Save Fare first, or select an existing estimate in History.','loading');
+            saveStatus.append(document.createElement('br'),link('Choose saved fare','/history.html'));
+            (saveButton.disabled?saveStatus:saveButton).focus();
+        }));
+    }
     const values = displayValues(data);
     for (const [key, value] of Object.entries(values)) document.getElementById('fare-' + key).textContent = value;
     const source = data.discount_source === 'verified_passenger' ? 'Verified passenger discount' : data.discount_source === 'guest_estimate' ? 'Guest estimate only - eligibility not verified' : 'Regular fare';

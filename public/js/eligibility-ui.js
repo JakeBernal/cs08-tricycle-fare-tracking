@@ -72,7 +72,7 @@ export function withdrawalConfirmation(dialog) {
     });
     return {open(action){if(dialog.open)return;pending=action;dialog.showModal();keep.focus();}};
 }
-export function documentPreview(dialog) {
+export function documentPreview(dialog, contentPath = id => '/api/eligibility/documents/' + encodeURIComponent(id) + '/content') {
     const image = dialog.querySelector('img'), caption = dialog.querySelector('[data-preview-caption]');
     let objectUrl, version = 0;
     let scale=1;
@@ -107,7 +107,7 @@ export function documentPreview(dialog) {
         try {
             const token = readSession()?.token;
             if (!token) throw new ApiError('Log in to view your document.', 401);
-            const response = await fetch('/api/eligibility/documents/' + encodeURIComponent(id) + '/content', {
+            const response = await fetch(contentPath(id), {
                 headers: { Authorization: 'Bearer ' + token }, cache:'no-store', credentials:'same-origin', signal:AbortSignal.timeout(15000)
             });
             if (response.status === 401) { clearSession(); window.location.replace('/login.html?reason=expired'); }

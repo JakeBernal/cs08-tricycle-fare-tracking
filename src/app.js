@@ -23,6 +23,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import routeRoutes from './routes/routeRoutes.js';
 import fareRoutes from './routes/fareRoutes.js';
 import { createEligibilityRouters } from './routes/eligibilityRoutes.js';
+import { createFareReportRouters } from './routes/fareReportRoutes.js';
 import pool from './db/pool.js';
 import { authenticate } from './middleware/auth.js';
 
@@ -65,7 +66,10 @@ app.use((req, res, next) => {
 // request IDs also apply to preflight; actual requests retain all route controls.
 app.use('/api', createBrowserOriginPolicy());
 
-// Parse incoming JSON request bodies
+// Authenticate before parsing the larger, optional report image.
+const reports = createFareReportRouters({database:pool,authenticate});
+app.use('/api/reports',reports.passenger);
+app.use('/api/admin/reports',reports.admin);
 // One bounded synthetic image in registration JSON (base64 overhead included).
 // All other JSON endpoints retain the original 100 KiB ceiling.
 app.use('/api/auth/register',express.json({limit:'800kb'}));

@@ -13,6 +13,7 @@ function updateNavigation() {
     const session = readSession();
     const container = document.querySelector('.nav-auth');
     nav.querySelector('[data-passenger-history]')?.remove();
+    nav.querySelector('[data-passenger-reports]')?.remove();
     const about = nav.querySelector('a[href="/about.html"]');
 
     if (session?.user.role === 'passenger') {
@@ -20,6 +21,12 @@ function updateNavigation() {
         history.href = '/history.html'; history.textContent = 'History';
         history.dataset.page = 'history'; history.dataset.passengerHistory = '';
         nav.insertBefore(history, about || container);
+        if (session.user.activation?.status !== 'pending_verification') {
+            const reports = document.createElement('a');
+            reports.href = '/reports.html'; reports.textContent = 'My Reports';
+            reports.dataset.page = 'reports'; reports.dataset.passengerReports = '';
+            nav.insertBefore(reports, about || container);
+        }
     }
     document.querySelectorAll('[data-history-shortcut]').forEach(link => {
         link.href = session ? (session.user.role === 'admin' ? '/admin.html' : '/history.html') : '/login.html';

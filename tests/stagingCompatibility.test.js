@@ -8,6 +8,19 @@ import { ledger, createTableSQL } from '../src/db/migrationSchema.js';
 import { STAGING, verifyPreviousStagingHistory } from '../src/db/stagingMigrations.js';
 import { stagingCompatibilityV1, stagingLedger, STAGING_REPRESENTATION } from '../src/db/stagingCompatibilityV1.js';
 const sources=await loadMigrations(),compatible=stagingCompatibilityV1(sources);
+test('0005 preserves prior staging history, exact discrepancies and report ownership after fare deletion',()=>{
+    assert.deepEqual(compatible.slice(0,4),stagingCompatibilityV1(sources.slice(0,4)));
+    const [reports,evidence,payloads,quota,events]=compatible[4].tables;
+    assert.deepEqual(compatible[4].tables.map(t=>t.name),['fare_reports','fare_report_evidence','fare_report_evidence_payloads','fare_report_storage_quota','fare_report_events']);
+    for(const field of ['estimated_fare','actual_fare','difference_amount','discount_amount'])assert.equal(reports.columns[field].type,'DECIMAL(10,2)');
+    assert.match(reports.sql,/difference_amount = actual_fare - estimated_fare/);
+    assert.match(reports.sql,/REFERENCES `fare_calculations` \(`id`\) ON DELETE SET NULL/);
+    assert.equal(reports.columns.source_fare_id.nullable,false);
+    assert.ok(reports.unique.some(key=>key.join(',')==='user_id,source_fare_id'));
+    assert.match(evidence.sql,/FOREIGN KEY \(`report_id`, `user_id`\) REFERENCES `fare_reports` \(`id`, `user_id`\)/);
+    assert.match(payloads.sql,/INTERVAL 7 DAY/);assert.match(quota.sql,/payload_count <= 200/);
+    assert.ok(events.foreignKeys.every(key=>key.onDelete==='RESTRICT'));
+});
 function metadata(table){return{database:STAGING.database,engine:'InnoDB',
     columns:Object.entries(table.columns).map(([name,column])=>({COLUMN_NAME:name,COLUMN_TYPE:column.type,IS_NULLABLE:column.nullable===false?'NO':'YES',
         COLUMN_DEFAULT:column.default??null,EXTRA:(column.autoIncrement?'auto_increment':'')+(column.onUpdate?' on update CURRENT_TIMESTAMP':''),GENERATION_EXPRESSION:column.generated||''})),

@@ -18,7 +18,7 @@ const {authenticate}=await import('../src/middleware/auth.js');
 const {login}=await import('../src/controllers/authController.js');
 const response=()=>({statusCode:200,status(code){this.statusCode=code;return this;},json(value){this.body=value;return this;}});
 test('additive activation migration preserves all three existing source and staging checksums',async()=>{
-    const migrations=await loadMigrations();assert.equal(migrations.length,4);
+    const migrations=await loadMigrations();assert.equal(migrations.length,5);
     assert.deepEqual(migrations.slice(0,3).map(row=>row.checksum),['cd51496f7d9d0d19e817e6885bfad1f839a6295fec8f5a9b02e44f1a025ec54f','b5fb745ad7b6fe3bfdc4498a0ccb8a14ce1764dff79000d3531605bc224b3d00','2108a0f2a8e9a17c5ae56eccf9b12bbbcf22a5f5f65fcb81dc828e26ea15230f']);
     assert.deepEqual(stagingCompatibilityV1(migrations).slice(0,3),stagingCompatibilityV1(migrations.slice(0,3)));
     assert.equal(migrations[3].tables.length,1);assert.equal(migrations[3].tables[0].name,'passenger_account_activation');

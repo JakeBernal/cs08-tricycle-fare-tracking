@@ -47,8 +47,12 @@ test('calculator sends authenticated preview, hides client category and labels t
     await form.fire('submit');
     const preview=api.requests.find(row=>row.path==='/api/routes/calculate');assert.equal(preview.headers.Authorization,'Bearer offline-token');assert.equal(JSON.parse(preview.body).discount_type,'none');
     assert.match(get('fare-context').textContent,/PWD.*Verified passenger discount/);
+    await get('report-fare').children[0].fire('click');
+    assert.match(get('save-status').textContent,/Save Fare first/);
     await get('save-fare').fire('click');assert.match(get('fare-context').textContent,/Saved fare.*Senior citizen/);assert.match(get('save-status').textContent,/#25 saved/);
     assert.equal(get('save-fare').textContent,'Saved');
+    assert.equal(get('report-fare').children[0].href,'/reports.html?fare=25');
+    await form.fire('reset');assert.equal(get('report-fare').children.length,0);
 });
 
 test('pending passenger gets only regular public preview; a server rejection links to verification and fresh approval unlocks saving without relogin',async t=>{
