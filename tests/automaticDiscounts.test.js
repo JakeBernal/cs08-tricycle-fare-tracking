@@ -39,12 +39,6 @@ function setup(){
     db.execute=async(sql,args=[])=>{
         const text=sql.replace(/\s+/g,' ').trim();
         if(text.startsWith('SELECT id, name, email, role'))return[[{...db.state.users.find(row=>row.id===args[0])}]];
-        if(text.startsWith('SELECT p.user_id')){
-            db.queries.push(text);
-            const profile=db.state.profiles.find(row=>row.user_id===args[0]);
-            const application=db.state.applications.find(row=>row.id===profile?.active_application_id&&row.user_id===args[0]);
-            return[[{...db.state.activations.find(row=>row.user_id===args[0]),...application}]];
-        }
         if(text.startsWith('SELECT * FROM fare_settings'))return[[{...settings}]];
         if(text.startsWith('INSERT INTO route_history')){const id=db.state.routes.length+100;db.state.routes.push({id,user_id:args[0],origin_name:args[1],destination_name:args[2],distance_km:args[7]});return[{insertId:id}];}
         if(text.startsWith('INSERT INTO fare_calculations')){

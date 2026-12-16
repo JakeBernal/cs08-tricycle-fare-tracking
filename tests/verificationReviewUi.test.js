@@ -15,6 +15,7 @@ test('approval needs every checklist item, both PHT dates and a forward window',
     assert.match(decisionValidation({ ...valid, checked: 0 }), /remaining 4 checklist items/);
     assert.match(decisionValidation({ ...valid, validUntil: '' }), /valid-from and valid-until/);
     assert.match(decisionValidation({ ...valid, validUntil: '2026-12-14T08:00' }), /must be after the valid-from/);
+    assert.match(decisionValidation({ ...valid, validUntil: '2026-12-16T08:00' }), /in the future/);
     assert.match(decisionValidation({ ...valid, validFrom: '2026-12-20T08:00', validUntil: '2027-12-20T08:00' }), /current time or earlier/);
     assert.match(decisionValidation({ ...valid, validFrom: '2026-02-30T08:00' }), /valid date and time/);
     assert.match(decisionValidation({ ...valid, validFrom: '' }), /valid-from and valid-until/);

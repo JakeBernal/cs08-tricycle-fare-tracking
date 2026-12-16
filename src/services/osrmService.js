@@ -8,6 +8,7 @@
 
 // Phase 2 provider guard: JesseZero2, December 9, 2026.
 import { createProviderQueue } from '../utils/providerQueue.js';
+import { routeProviderConfig } from '../config/mapConfig.js';
 import { retryDelay } from '../utils/providerBackoff.js';
 
 // Create errors compatible with Express middleware.
@@ -80,14 +81,13 @@ export function createOSRMService({
         }
 
         if (
-            !baseUrl ||
+            !URL.canParse(baseUrl) ||
             !Number.isInteger(timeoutMs) ||
             timeoutMs <= 0
         ) {
-            throw serviceError(
-                'Invalid routing configuration.',
-                500
-            );
+            const error = serviceError('Invalid routing configuration.', 503);
+            error.code = 'INVALID_PROVIDER_CONFIG';
+            throw error;
         }
 
         // OSRM requires longitude before latitude.
@@ -206,13 +206,6 @@ export function createOSRMService({
 }
 
 // Shared routing service for the application.
-const osrmService = createOSRMService({
-    baseUrl: process.env.OSRM_BASE_URL,
-    userAgent: process.env.OSRM_USER_AGENT || process.env.NOMINATIM_USER_AGENT ||
-        'CS08-Tricycle-Fare-Tracking/1.0',
-    timeoutMs: Number(
-        process.env.EXTERNAL_API_TIMEOUT_MS || 8000
-    )
-});
+const osrmService = createOSRMService(routeProviderConfig().osrm);
 
 export const getRoute = osrmService.getRoute;

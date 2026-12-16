@@ -126,6 +126,20 @@ test('admin UI consumes actual protected API contracts, renders safe text and op
         assert.match(text(nodes.get('activity-list')),/Dec 14, 2026/);assert.doesNotMatch(text(nodes.get('activity-list')),/Time unavailable/);
         await find(nodes.get('users-list'),'View details').events.click();
         assert.equal(nodes.get('account-dialog').open,true);assert.match(text(nodes.get('account-dialog-values')),/Verification history/);
+        // Closing A and opening B while A is still loading must never display A in B's dialog.
+        const rows=findRows(nodes.get('users-list'));
+        function findRows(node){return node.tag==='tbody'?node.children:node.children.map(child=>child?.nodeType&&findRows(child)).find(Boolean);}
+        const request=globalThis.fetch;
+        let release;
+        const delayed=new Promise(resolve=>{release=resolve;});
+        globalThis.fetch=async(path,options)=>{if(path.endsWith('/101'))await delayed;return request(path,options);};
+        nodes.get('account-dialog-close').events.click();
+        const first=find(rows[0],'View details').events.click();
+        nodes.get('account-dialog-close').events.click();
+        await find(rows[1],'View details').events.click();
+        release();await first;
+        assert.match(text(nodes.get('account-dialog-values')),/Passenger Two/);
+        assert.doesNotMatch(text(nodes.get('account-dialog-values')),/<img onerror/);
         assert.equal(nodes.get('users-next').disabled,true);
     }finally{Object.assign(globalThis,saved);}
 });

@@ -68,7 +68,6 @@ test('a superseded pointer recovers to the replacement approval but a revocation
     database.state.profiles[0].active_application_id = first.id;
     assert.equal((await passengerActivation(database, user)).status, 'active');
     assert.equal((await service.getEligibility(1)).status, 'approved');
-    database.state.profiles[0].active_application_id = second.id;
     await service.transition({ actorId: reviewer, applicationId: second.id, expectedRevision: second.revision, to: 'revoked', reason: 'Synthetic revocation of the recovered approval.' });
     assert.equal(database.state.profiles[0].active_application_id, null);
     assert.equal((await passengerActivation(database, user)).status, 'pending_verification');
@@ -80,6 +79,7 @@ test('recovery never creates eligibility where the profile row is missing or the
     await approved(database, service, 'senior');
     database.state.profiles = [];
     // Existing contract: no eligibility profile row means no eligibility at all.
+    assert.equal((await passengerActivation(database, user)).status, 'pending_verification');
     assert.equal((await service.getEligibility(1)).status, 'unverified');
     await assert.rejects(fareEligibility(database, user, { enabled: true }), error => error.code === 'ACCOUNT_VERIFICATION_REQUIRED');
     database.state.profiles = [{ user_id: 1, declared_category: 'student', current_application_id: 1, active_application_id: null, revision: 1 }];

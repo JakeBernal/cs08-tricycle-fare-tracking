@@ -17,7 +17,7 @@ const accountSelect=`SELECT u.id,u.name,u.email,u.role,COALESCE(p.declared_categ
     FROM users u LEFT JOIN passenger_eligibility p ON p.user_id=u.id
     LEFT JOIN passenger_account_activation r ON r.user_id=u.id
     LEFT JOIN eligibility_applications a ON a.id=p.active_application_id AND a.user_id=u.id
-    LEFT JOIN eligibility_applications v ON v.approved_user_id=u.id
+    LEFT JOIN eligibility_applications v ON v.approved_user_id=p.user_id
     LEFT JOIN eligibility_applications c ON c.id=p.current_application_id AND c.user_id=u.id
     LEFT JOIN (SELECT user_id,MAX(UNIX_TIMESTAMP(created_at)) AS last_login_epoch FROM activity_logs WHERE action='USER_LOGIN' GROUP BY user_id) l ON l.user_id=u.id`;
 export function portalPage(query={}){

@@ -7,9 +7,14 @@
 import pool from '../db/pool.js';
 import { fareFields } from '../middleware/validate.js';
 import { publishActivity } from '../utils/eventBus.js';
+import { epochIso, timestampRecord } from '../utils/timestamps.js';
 
-function formatSettings(settings) {
-    const formatted = { ...settings };
+const selectSettings = `SELECT *, UNIX_TIMESTAMP(created_at) AS created_at_epoch,
+    UNIX_TIMESTAMP(updated_at) AS updated_at_epoch FROM fare_settings`;
+
+function formatSettings({ updated_at_epoch, ...settings }) {
+    const formatted = timestampRecord(settings);
+    formatted.updated_at = epochIso(updated_at_epoch);
 
     for (const field of fareFields) {
         formatted[field] = Number(settings[field]);
@@ -22,7 +27,7 @@ function formatSettings(settings) {
 export async function getFareSettings(req, res, next) {
     try {
         const [rows] = await pool.execute(`
-            SELECT * FROM fare_settings
+            ${selectSettings}
             WHERE is_active = TRUE
             ORDER BY id DESC
             LIMIT 1
@@ -123,7 +128,7 @@ export async function updateFareSettings(req, res, next) {
         );
 
         const [rows] = await connection.execute(
-            'SELECT * FROM fare_settings WHERE id = ?',
+            `${selectSettings} WHERE id = ?`,
             [result.insertId]
         );
 

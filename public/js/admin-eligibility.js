@@ -23,6 +23,7 @@ export function decisionValidation({ decision, reason = '', validFrom = '', vali
     catch (error) { return error.message; }
     if (!(start < end)) return 'The valid-until time must be after the valid-from time.';
     if (start > now) return 'The valid-from time must be the current time or earlier.';
+    if (end <= now) return 'The valid-until time must be in the future.';
     return '';
 }
 

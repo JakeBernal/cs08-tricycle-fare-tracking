@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { requireReviewer } from '../middleware/eligibilityAccess.js';
 import { requireSyntheticMode, documentLimits } from './documentStorage.js';
 import { EligibilityError, requireId, requireTransition, instant, sqlDate, decisionReason, approvalDates } from './eligibilityPolicy.js';
-import { eligibilityWithRecovery } from './approvalLookup.js';
+import { approvedApplicationSql, eligibilityWithRecovery } from './approvalLookup.js';
 import { evidenceType, registrationEnrollmentEnd } from './registrationEvidence.js';
 
 const applicationSelect = `SELECT a.*, CAST(a.valid_from AS CHAR) AS valid_from, CAST(a.valid_until AS CHAR) AS valid_until,
@@ -153,13 +153,17 @@ export function createEligibilityService({ database, storage, environment = 'dis
                     if (storage?.transactional) await storage.validateEvidence(connection, rows);
                     if (to === 'approved') dates = approvalDates(app, rows, { validFrom, validUntil }, now());
                 }
-                if (to === 'approved' && person.active_application_id) {
-                    const previous = await application(connection, person.active_application_id);
-                    requireTransition(previous.status, 'superseded');
-                    await connection.execute("UPDATE eligibility_applications SET status = 'superseded', revision = revision + 1 WHERE id = ?", [previous.id]);
-                    await event(connection, previous, actorId, 'superseded', 'approved', 'superseded', 'Replaced by a new approval.');
+                if (to === 'approved' || to === 'revoked') {
+                    // The pointer can be stale. Lock the same unique approval recovery
+                    // reads, including expired rows that still occupy the unique key.
+                    const [[previous]] = await connection.execute(approvedApplicationSql + ' FOR UPDATE', [app.user_id]);
+                    if (to === 'revoked' && previous?.id !== app.id) throw new EligibilityError('Application is not the active approval.', 409);
+                    if (to === 'approved' && previous) {
+                        requireTransition(previous.status, 'superseded');
+                        await connection.execute("UPDATE eligibility_applications SET status = 'superseded', revision = revision + 1 WHERE id = ?", [previous.id]);
+                        await event(connection, previous, actorId, 'superseded', 'approved', 'superseded', 'Replaced by a new approval.');
+                    }
                 }
-                if (to === 'revoked' && person.active_application_id !== app.id) throw new EligibilityError('Application is not the active approval.', 409);
                 const reviewer = ['approved', 'rejected', 'revoked'].includes(to) ? actorId : app.reviewed_by;
                 await connection.execute(`UPDATE eligibility_applications SET status = ?, revision = revision + 1, reviewed_by = ?, decision_reason = ?, valid_from = ?, valid_until = ?,
                     submitted_at = CASE WHEN ? = 'submitted' THEN ? ELSE submitted_at END,

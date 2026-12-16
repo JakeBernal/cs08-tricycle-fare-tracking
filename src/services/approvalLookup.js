@@ -16,8 +16,14 @@ export const approvedApplicationSql = `SELECT id, category, status, CAST(valid_f
     WHERE approved_user_id = ? LIMIT 1`;
 
 export async function approvedEligibility(database, userId, now) {
-    const [[row]] = await database.execute(approvedApplicationSql, [userId]);
-    return effectiveEligibility(row, now);
+    try {
+        const [[row]] = await database.execute(approvedApplicationSql, [userId]);
+        return effectiveEligibility(row, now);
+    } catch (error) {
+        // Both activation and fare eligibility can reach this read.
+        if (Object.isExtensible(error)) error.runtimeOperation = 'eligibility.recovery';
+        throw error;
+    }
 }
 
 // Resolve the pointer first so the authoritative reason (expired, not yet valid,

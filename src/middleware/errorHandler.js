@@ -66,7 +66,7 @@ export function errorHandler(error, req, res, next) {
     if (error.type === 'entity.too.large') message = 'Request body is too large.';
 
     if (statusCode >= 500) {
-        logRuntimeError(error,{requestId:req.requestId,operation:'api.request'});
+        logRuntimeError(error, { requestId: req.requestId, operation: error.runtimeOperation || req.runtimeOperation });
 
         // Hide unexpected internal error details.
         message = 'An internal server error occurred.';

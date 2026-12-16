@@ -226,6 +226,19 @@ Set these environment variables privately in the NEW service:
 | ELIGIBILITY_ENABLED / ELIGIBILITY_SYNTHETIC_ONLY | true |
 | ELIGIBILITY_STORAGE_PROVIDER | database |
 | CORS_ALLOWED_ORIGINS | empty for same-origin UI |
+| NOMINATIM_BASE_URL | `https://nominatim.openstreetmap.org` (synthetic staging default) |
+| NOMINATIM_USER_AGENT | identify TRIKE and include an operator contact; defaults to the academic application name/version on synthetic staging |
+| OSRM_BASE_URL | `https://router.project-osrm.org` (synthetic staging default) |
+| OSRM_USER_AGENT | optional; defaults to the Nominatim identifier |
+| EXTERNAL_API_TIMEOUT_MS | positive integer in milliseconds, default `8000` |
+
+Map tiles and active fare settings load independently of geocoding and routing.
+Explicit provider URLs take precedence; a failed request is never retried against
+another provider. For a failed calculation or save, match `X-Request-ID` to the
+server's `runtime_error` record. `fare.geocode` and `fare.route` identify the
+provider step; `INVALID_PROVIDER_CONFIG` means the configuration failed validation.
+`auth.activation`, `eligibility.recovery` and `fare.eligibility` identify separate
+account checks. Share only the sanitized diagnostic fields.
 
 Optional `TRIKE_STAGING_CA`: trusted PEM CA only if needed for your TiDB
 certificate chain. Never disable certificate/hostname verification. Do not set

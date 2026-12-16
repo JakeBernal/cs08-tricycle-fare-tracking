@@ -42,7 +42,9 @@
 .review-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:6px;}.review-actions .field-help{margin:0;max-width:56ch;}
 #review-result{display:grid;gap:4px;}#review-result strong{color:#215b43;}
 .account-dialog { width:min(1000px,94vw);max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:26px;color:#1b3264; }.account-dialog::backdrop{background:#14254bc9;}.account-dialog .profile-details{grid-template-columns:repeat(2,minmax(0,1fr));}.account-dialog .profile-details>div{min-width:0;overflow-wrap:anywhere;}
-.preview-controls { display:flex;gap:8px;flex-wrap:wrap;margin:14px 0; }.preview-viewport{max-height:64vh;overflow:auto;background:#eeeaf1;border-radius:10px;}.preview-viewport img{width:100%;max-width:none;display:block;object-fit:contain;}.eligibility-preview:fullscreen{width:100%;height:100%;max-width:none;max-height:none;background:white;}.eligibility-preview:fullscreen .preview-viewport{max-height:80vh;}
+.preview-controls { display:flex;gap:8px;flex-wrap:wrap;margin:14px 0; }.preview-viewport{max-height:64vh;overflow:auto;background:#eeeaf1;border-radius:10px;}.preview-viewport img{width:100%;max-width:none;display:block;object-fit:contain;}
+.preview-content:fullscreen{overflow:auto;padding:20px;background:white;}
+.preview-content:fullscreen .preview-viewport{max-height:80vh;}
 .registration-declaration{border:1px solid #e5dce8;border-radius:12px;padding:15px;margin:18px 0;}.registration-declaration summary{font-weight:650;color:#50356d;cursor:pointer;}#registration-evidence{padding:16px;border:1px solid #e5dce8;border-radius:12px;margin-top:20px;background:#fcf8fc;}.auth-page .review-check{font-size:.86rem;}
 .admin-page .records-table{table-layout:auto;}.admin-page .records-table th:nth-child(2){width:auto;}
 .admin-page #admin-fares-list,.admin-page #admin-routes-list,.admin-page #admin-recent-fares{max-width:100%;overflow-x:auto;}

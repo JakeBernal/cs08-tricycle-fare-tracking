@@ -76,10 +76,25 @@ export function documentPreview(dialog) {
     const image = dialog.querySelector('img'), caption = dialog.querySelector('[data-preview-caption]');
     let objectUrl, version = 0;
     let scale=1;
-    function clear() { version++;if(dialog.open)dialog.close(); if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = null; image.removeAttribute('src');scale=1;if(image.style)image.style.width='100%'; }
+    // A dialog cannot itself enter fullscreen. Keep its controls with the image.
+    const content = dialog.querySelector('.preview-content');
+    function clear() {
+        version++;
+        if (content && document.fullscreenElement === content) document.exitFullscreen().catch(() => {});
+        if (dialog.open) dialog.close();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = null; image.removeAttribute('src'); scale = 1;
+        if (image.style) image.style.width = '100%';
+    }
     const controls=dialog.querySelector('[data-preview-controls]');
-    if(typeof controls?.querySelectorAll==='function')for(const control of controls.querySelectorAll('[data-zoom]'))control.addEventListener('click',()=>{
-        if(control.dataset.zoom==='fullscreen'){if(document.fullscreenElement)document.exitFullscreen?.();else dialog.requestFullscreen?.();return;}
+    if(typeof controls?.querySelectorAll==='function')for(const control of controls.querySelectorAll('[data-zoom]'))control.addEventListener('click',async()=>{
+        if(control.dataset.zoom==='fullscreen'){
+            try {
+                if (document.fullscreenElement === content) await document.exitFullscreen();
+                else await content.requestFullscreen();
+            } catch { caption.textContent = 'Fullscreen is unavailable. Use the zoom controls to inspect the image.'; }
+            return;
+        }
         scale=control.dataset.zoom==='fit'?1:Math.min(3,Math.max(.5,scale+(control.dataset.zoom==='in'?.25:-.25)));image.style.width=scale*100+'%';
     });
     dialog.querySelector('[data-close-preview]').addEventListener('click', () => dialog.close());

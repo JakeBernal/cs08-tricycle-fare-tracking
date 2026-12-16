@@ -7,6 +7,7 @@
 // Date: December 7, 2026
 
 import { setTimeout as delay } from 'node:timers/promises';
+import { routeProviderConfig } from '../config/mapConfig.js';
 import { retryDelay } from '../utils/providerBackoff.js';
 
 // Create errors compatible with the Express error handler.
@@ -80,15 +81,14 @@ export function createNominatimService({
         if (Date.now() < blockedUntil) throw serviceError('Location service is currently busy.', 503);
 
         if (
-            !baseUrl ||
+            !URL.canParse(baseUrl) ||
             !userAgent ||
             !Number.isInteger(timeoutMs) ||
             timeoutMs <= 0
         ) {
-            throw serviceError(
-                'Invalid geocoding configuration.',
-                500
-            );
+            const error = serviceError('Invalid geocoding configuration.', 503);
+            error.code = 'INVALID_PROVIDER_CONFIG';
+            throw error;
         }
 
         // Enforce a delay between external requests.
@@ -227,13 +227,7 @@ export function createNominatimService({
 }
 
 // Shared service instance for the running application.
-const nominatimService = createNominatimService({
-    baseUrl: process.env.NOMINATIM_BASE_URL,
-    userAgent: process.env.NOMINATIM_USER_AGENT,
-    timeoutMs: Number(
-        process.env.EXTERNAL_API_TIMEOUT_MS || 8000
-    )
-});
+const nominatimService = createNominatimService(routeProviderConfig().nominatim);
 
 export const searchLocations =
     nominatimService.searchLocations;

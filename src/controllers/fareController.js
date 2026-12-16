@@ -15,6 +15,7 @@ import { publishActivity } from '../utils/eventBus.js';
 import { eligibilityConfig } from '../config/eligibility.js';
 import { fareEligibility } from '../services/fareEligibility.js';
 import { timestampRecord } from '../utils/timestamps.js';
+import { logRuntimeError } from '../utils/runtimeError.js';
 
 // Create errors compatible with existing middleware.
 function requestError(message, statusCode) {
@@ -193,24 +194,29 @@ export async function createFare(req, res, next) {
         const userId = req.user.id;
 
         // Resolve locations through Nominatim.
+        req.runtimeOperation = 'fare.geocode';
         const originResults = await searchLocations(origin);
         const destinationResults =
             await searchLocations(destination);
 
         // Calculate road distance through OSRM.
+        req.runtimeOperation = 'fare.route';
         const route = await getRoute(
             originResults[0],
             destinationResults[0]
         );
 
         // Start transaction after external API requests.
+        req.runtimeOperation = 'fare.transaction';
         connection = await pool.getConnection();
 
         await connection.beginTransaction();
 
+        req.runtimeOperation = 'fare.eligibility';
         const eligibility = await fareEligibility(connection, req.user, { enabled: eligibilityConfig().enabled, lock: true });
 
         // Retrieve active fare settings.
+        req.runtimeOperation = 'fare.settings';
         const [settingsRows] = await connection.execute(
             `SELECT * FROM fare_settings
              WHERE is_active = TRUE
@@ -228,6 +234,7 @@ export async function createFare(req, res, next) {
         const settings = settingsRows[0];
 
         // Calculate fare securely on the server.
+        req.runtimeOperation = 'fare.calculate';
         const fare = calculateFare(
             route.distance_km,
             settings,
@@ -235,6 +242,7 @@ export async function createFare(req, res, next) {
         );
 
         // Save route history.
+        req.runtimeOperation = 'fare.save';
         const [routeResult] = await connection.execute(
             `INSERT INTO route_history (
                 user_id,
@@ -321,10 +329,7 @@ export async function createFare(req, res, next) {
                 description
             );
         } catch (loggingError) {
-            console.error(
-                'Activity event failed:',
-                loggingError.message
-            );
+            logRuntimeError(loggingError, { requestId: req.requestId, operation: 'fare.activity' });
         }
 
         res.status(201).json({
@@ -351,10 +356,7 @@ export async function createFare(req, res, next) {
             try {
                 await connection.rollback();
             } catch (rollbackError) {
-                console.error(
-                    'Transaction rollback failed:',
-                    rollbackError.message
-                );
+                logRuntimeError(rollbackError, { requestId: req.requestId, operation: 'fare.rollback' });
                 connection.destroy(); connection = null;
             }
         }

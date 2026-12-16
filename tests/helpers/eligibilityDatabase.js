@@ -11,7 +11,7 @@ export function eligibilityDatabase() {
             const row=state.activations.find(row=>row.user_id===values[0]);if(!row)return[[]];
             const profile=state.profiles.find(row=>row.user_id===values[0]);
             const app=state.applications.find(row=>row.id===profile?.active_application_id&&row.user_id===values[0]);
-            return[[{...row,...app}]];
+            return[[{verification_required:row.verification_required,profile_user_id:profile?.user_id??null,...app}]];
         }
         if (sql.includes('GET_LOCK')) { db.locks++; return [[{ acquired: db.lock }]]; }
         if (sql.includes('RELEASE_LOCK')) { db.releases++; return [[{ released: 1 }]]; }
@@ -37,7 +37,11 @@ export function eligibilityDatabase() {
                 const size=pagination?Number(pagination[1]):values.at(-2),offset=pagination?Number(pagination[2]):values.at(-1);
                 rows = rows.toSorted((a,b) => b.id-a.id).slice(offset, offset+size);
             }
-            return [structuredClone(rows.map(app => ({...app,passenger_name:state.users.find(user => user.id === app.user_id)?.name || 'Synthetic passenger',passenger_email:state.users.find(user=>user.id===app.user_id)?.email,document_types:state.events.filter(event=>event.application_id===app.id&&event.event_type==='document_added'&&event.reason?.startsWith('Evidence type: ')).map(event=>event.reason.slice(15)).join(',')})))];
+            const documentTypes = app => [...new Set(state.events.filter(event =>
+                event.application_id === app.id && event.event_type === 'document_added' && event.reason?.startsWith('Evidence type: ') &&
+                (!sql.includes('d.purged_at IS NULL') || state.documents.some(doc => doc.id === event.document_id && !doc.purged_at))
+            ).map(event => event.reason.slice(15)))].join(',') || null;
+            return [structuredClone(rows.map(app => ({...app,passenger_name:state.users.find(user => user.id === app.user_id)?.name || 'Synthetic passenger',passenger_email:state.users.find(user=>user.id===app.user_id)?.email,document_types:documentTypes(app)})))];
         }
         if (sql.startsWith('SELECT id, mime_type')) return [structuredClone(state.documents.filter(doc => doc.application_id === values[0] && doc.user_id === values[1] && !doc.purged_at).map(doc=>({...doc,evidence_reason:state.events.find(event=>event.document_id===doc.id&&event.event_type==='document_added')?.reason})))];
         if (sql.startsWith('SELECT event_type, from_status')) return [structuredClone(state.events.filter(event => event.application_id === values[0]))];

@@ -53,6 +53,7 @@ export async function authenticate(req, res, next) {
     }
 
     try {
+        req.runtimeOperation = 'auth.account';
         const [rows] = await pool.execute(
             `SELECT id, name, email, role
              FROM users WHERE id = ?`,
@@ -68,7 +69,9 @@ export async function authenticate(req, res, next) {
         }
 
         req.user = rows[0];
+        req.runtimeOperation = 'auth.activation';
         req.user.activation = await passengerActivation(pool,req.user,{enabled:eligibilityConfig().enabled});
+        req.runtimeOperation = undefined;
         activationAccess(req,res,next);
 
     } catch (error) {

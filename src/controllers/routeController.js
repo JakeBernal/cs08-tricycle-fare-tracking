@@ -85,6 +85,7 @@ export async function calculateRoute(req, res, next) {
         }
 
         // Retrieve the currently active fare settings.
+        req.runtimeOperation = 'fare.settings';
         const [settingsRows] = await pool.execute(
             `SELECT * FROM fare_settings
              WHERE is_active = TRUE
@@ -102,6 +103,7 @@ export async function calculateRoute(req, res, next) {
         const settings = settingsRows[0];
 
         // Convert location names into coordinates.
+        req.runtimeOperation = 'fare.geocode';
         const originResults = await searchLocations(origin);
 
         const destinationResults = await searchLocations(
@@ -113,6 +115,7 @@ export async function calculateRoute(req, res, next) {
         const destinationLocation = destinationResults[0];
 
         // Retrieve road distance and route geometry.
+        req.runtimeOperation = 'fare.route';
         const route = await getRoute(
             originLocation,
             destinationLocation
@@ -120,8 +123,10 @@ export async function calculateRoute(req, res, next) {
 
         // Authenticated discounts come only from current approval. Guest category
         // selection is a hypothetical estimate and never establishes entitlement.
+        req.runtimeOperation = 'fare.eligibility';
         const eligibility = await fareEligibility(pool, req.user, { enabled: eligibilityConfig().enabled });
         // Calculate the estimated fare.
+        req.runtimeOperation = 'fare.calculate';
         const fare = calculateFare(
             route.distance_km,
             settings,

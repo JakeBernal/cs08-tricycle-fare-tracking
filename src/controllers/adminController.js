@@ -38,7 +38,7 @@ export async function getDashboard(req, res, next) {
                     r.distance_km,
                     f.discount_type,
                     f.total_fare,
-                    f.created_at
+                    f.created_at, UNIX_TIMESTAMP(f.created_at) AS created_at_epoch
                 FROM fare_calculations f
                 JOIN users u ON f.user_id = u.id
                 JOIN route_history r ON f.route_id = r.id
@@ -82,7 +82,7 @@ export async function getDashboard(req, res, next) {
                     fareTotals[0].estimated_fares
                 )
             },
-            fareRecords,
+            fareRecords: fareRecords.map(timestampRecord),
             activityLogs:activityLogs.map(timestampRecord)
         });
 

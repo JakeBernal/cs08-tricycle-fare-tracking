@@ -16,7 +16,7 @@ export function adminTable(headings,records,cells,empty='No records match these 
 export function badge(value){return el('span',accountStatusLabels[value]||value?.replaceAll('_',' ')||'Not recorded','status-badge status-'+value);}
 export function initializeAdminPortal(){
     const get=id=>document.getElementById(id),request=(path)=>apiRequest('/api/admin/'+path,{authenticated:true});
-    let usersPage=1,activityPage=1,userVersion=0,activityVersion=0,summaryVersion=0;
+    let usersPage=1,activityPage=1,userVersion=0,activityVersion=0,summaryVersion=0,detailVersion=0;
     const pagination=(prefix,data)=>{get(prefix+'-page').textContent='Page '+data.page+' of '+Math.max(1,Math.ceil(data.total/data.page_size))+' · '+data.total+' records';get(prefix+'-prev').disabled=data.page<=1;get(prefix+'-next').disabled=data.page*data.page_size>=data.total;};
     async function summary(){
         const version=++summaryVersion;setStatus(get('overview-status'),'Loading live database summaries…','loading');
@@ -34,14 +34,15 @@ export function initializeAdminPortal(){
         }catch(error){if(version!==summaryVersion)return;for(const node of document.querySelectorAll('[data-admin-stat]'))node.textContent='—';get('category-chart').replaceChildren();get('recent-activity').replaceChildren();setStatus(get('overview-status'),error.message+' Use Refresh dashboard to retry.');}
     }
     async function detail(id){
+        const version=++detailVersion;
         const dialog=get('account-dialog'),target=get('account-dialog-values');target.replaceChildren(el('p','Loading account details…'));dialog.showModal();
         try{
-            const data=await request('accounts/'+id);if(!dialog.open)return;target.replaceChildren();const user=data.user;
+            const data=await request('accounts/'+id);if(!dialog.open||version!==detailVersion)return;target.replaceChildren();const user=data.user;
             values(target,[['Full name',user.name],['Email',user.email],['Role',user.role],['Passenger category',categoryLabels[user.passenger_category]||'Not applicable'],['Account access',accountStatusLabels[user.activation_status]],['Verification',accountStatusLabels[user.verification_status]],['Registered',user.registered_at?dateNode(user.registered_at):'Not recorded'],['Last successful login',user.last_login_at?dateNode(user.last_login_at):'No successful login recorded']]);
             target.append(el('p','A successful login is an historical event. It does not indicate whether this account is online.','loaded-note'),el('h3','Verification history'));
             target.append(adminTable(['Application','Category','Status','Submitted (PHT)','Valid from (PHT)','Valid until (PHT, exclusive)','Feedback','Previous'],data.applications,app=>['#'+app.id,categoryLabels[app.category],badge(app.status),app.submitted_at?dateNode(app.submitted_at):'Not submitted',app.valid_from?dateNode(app.valid_from):'Not approved',app.valid_until?dateNode(app.valid_until):'Not approved',app.decision_reason||'No feedback recorded',app.previous_application_id?'#'+app.previous_application_id:'None'],'No verification applications for this account.'));
             target.append(el('p','Latest '+data.history_limit+' applications at most. Open Passenger Verification to securely review evidence if you are a designated reviewer.','loaded-note'));
-        }catch(error){target.replaceChildren(el('p',error.message,'notice'));}
+        }catch(error){if(dialog.open&&version===detailVersion)target.replaceChildren(el('p',error.message,'notice'));}
     }
     async function users(){
         const version=++userVersion;setStatus(get('users-status'),'Loading registered accounts…','loading');get('users-list').replaceChildren();

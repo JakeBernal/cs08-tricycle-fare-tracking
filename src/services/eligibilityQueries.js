@@ -47,7 +47,14 @@ export function createEligibilityQueries(database, service) {
             // DOUBLE types mysql2 encodes for numeric LIMIT/OFFSET bindings.
             // Interpolate only those validated integers; bind all identities
             // and category/status filters as before.
-            const [rows] = await database.execute(`SELECT ${selectApplication}${reviewer ? ", u.name AS passenger_name, u.email AS passenger_email, (SELECT GROUP_CONCAT(DISTINCT SUBSTRING(e.reason,16) SEPARATOR ',') FROM eligibility_events e WHERE e.application_id=a.id AND e.event_type='document_added' AND e.reason LIKE 'Evidence type: %') AS document_types" : ''} FROM eligibility_applications a
+            // Keep removed evidence in the audit trail, not in the current queue.
+            const reviewFields = reviewer ? `, u.name AS passenger_name, u.email AS passenger_email,
+                (SELECT GROUP_CONCAT(DISTINCT SUBSTRING(e.reason,16) SEPARATOR ',')
+                 FROM eligibility_events e JOIN eligibility_documents d
+                    ON d.id=e.document_id AND d.application_id=e.application_id
+                 WHERE e.application_id=a.id AND d.purged_at IS NULL
+                    AND e.event_type='document_added' AND e.reason LIKE 'Evidence type: %') AS document_types` : '';
+            const [rows] = await database.execute(`SELECT ${selectApplication}${reviewFields} FROM eligibility_applications a
                 ${reviewer ? 'JOIN users u ON u.id = a.user_id' : ''} WHERE ${where} ORDER BY a.id DESC LIMIT ${options.pageSize} OFFSET ${options.offset}`, parameters);
             const counts = {};
             if (reviewer) {
