@@ -116,7 +116,7 @@ async function viewFare(record,trigger){
         if(fare.id!==Number(record.id))throw new Error('The returned fare did not match this record.');if(version!==detailVersion)return;
         get('admin-detail-status').hidden=true;
         addValues([['Account',ownerName(fare)],['Origin',fare.origin_name],['Destination',fare.destination_name],['Distance',distance(fare.distance_km)],['Discount category',categories[fare.discount_type]||'Not recorded'],['Saved (PHT)',dateNode(fare.created_at)],
-            ...historicalAmounts(fare).map(([label,value])=>[label,value===null?'Not recorded':money(value)]),['Minimum fare applied',[true,1,'1'].includes(fare.minimum_fare_applied)?'Yes':[false,0,'0'].includes(fare.minimum_fare_applied)?'No':'Not recorded'],['Fare rate version',numeric(fare.fare_setting_id)===null?'Not recorded':'#'+fare.fare_setting_id]]);
+            ...historicalAmounts(fare).map(([label,value])=>[label,value===null?'Not recorded':money(value)]),['Minimum fare applied',[true,1,'1'].includes(fare.minimum_fare_applied)?'Yes':[false,0,'0'].includes(fare.minimum_fare_applied)?'No':'Not recorded']]);
         get('admin-detail-values').append(el('p','Historical amounts only. Current rates are never applied. Original discount rates and minimum-fare amounts are not stored in these records.','loaded-note'));
         await showRoute(resources.routes.data?.find(route=>route.id===Number(fare.route_id)),version);
     }catch(error){if(error.status===403)deny(error);else if(version===detailVersion)setStatus(get('admin-detail-status'),recordError(error));}

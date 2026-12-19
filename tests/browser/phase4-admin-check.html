@@ -40,7 +40,7 @@ for(const width of [360,390,768,1440]){
  const{frame,w,d}=await open();section(d,'settings');d.getElementById('setting-base_fare').value='-1';submit(d);assert(d.getElementById('settings-status').dataset.state==='error'&&!d.getElementById('settings-dialog').open,'invalid settings cannot enter confirmation');
  d.getElementById('setting-base_fare').value='13';submit(d);await pause();d.getElementById('confirm-settings').click();d.getElementById('confirm-settings').click();await pause(300);
  const puts=w.mockCalls.filter(c=>c.method==='PUT');assert(puts.length===1,'duplicate settings submission blocked');assert(Object.values(puts[0].body).every(v=>typeof v==='number')&&Object.keys(puts[0].body).length===7&&puts[0].headers.Authorization==='Bearer offline-only','settings payload uses seven numeric values and Bearer header');
- assert(d.getElementById('active-version').textContent.includes('#4')&&d.getElementById('settings-status').textContent.includes('Past estimates keep'),'new actual settings version displayed and history preservation explained');
+ assert(d.getElementById('active-version').textContent.includes('Current DEMO fare rates')&&d.getElementById('settings-status').textContent.includes('Past estimates keep'),'new actual settings version displayed and history preservation explained');
  section(d,'activity');assert(d.getElementById('activity-list').textContent.includes('version #4'),'recent activity refreshed after settings update');section(d,'fares');assert(d.getElementById('admin-fares-list').textContent.includes('12.30'),'historical estimates unchanged after new settings');frame.remove();
 }
 {

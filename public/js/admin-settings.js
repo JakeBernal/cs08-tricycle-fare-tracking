@@ -15,7 +15,7 @@ export function initializeSettings({ onUpdated, onDenied }) {
     function draft(){return settingsBody(Object.fromEntries(settingFields.map(field=>[field.key,form.elements[field.key].value])));}
     function dirty(){try{return !!active&&settingChanges(active,draft()).length>0;}catch{return !!active;}}
     function sync(){fields.disabled=!active||loading||saving;reviewButton.disabled=!active||loading||saving||mustReload;reload.disabled=loading||saving;confirm.disabled=saving||mustReload;cancel.disabled=saving;form.setAttribute('aria-busy',String(loading||saving));}
-    function fill(settings){active=settings;for(const field of settingFields)form.elements[field.key].value=settings[field.key];get('active-version').textContent='Current DEMO fare rates · version #'+settings.id;mustReload=false;}
+    function fill(settings){active=settings;for(const field of settingFields)form.elements[field.key].value=settings[field.key];get('active-version').textContent='Current DEMO fare rates';mustReload=false;}
     async function read(){return normalizeSettings((await apiRequest('/api/settings/fares',{authenticated:true})).settings);}
     async function load(discard=false){
         if(loading||saving)return;
@@ -52,7 +52,7 @@ export function initializeSettings({ onUpdated, onDenied }) {
             if(latest.id!==request.id||settingChanges(active,latest).length)throw new Error('The current fare rates changed during review. Cancel, reload settings, and review again.');
             const data=await apiRequest('/api/settings/fares',{method:'PUT',body:request.body,authenticated:true,expectedSettingsVersion:request.id});
             fill(normalizeSettings(data.settings));saving=false;dialog.close();
-            setStatus(status,'New fare rates saved (version #'+active.id+'). Past estimates keep the amounts they were saved with.','success');
+            setStatus(status,'New fare rates saved. Past estimates keep the amounts they were saved with.','success');
             try{await onUpdated();}catch{setStatus(status,'Fare rates were saved, but dashboard data could not refresh. Use Refresh dashboard.','success');}
         }catch(error){
             mustReload=true;setStatus(get('settings-dialog-status'),settingsError(error)+' Cancel and reload settings before trying again. If the connection failed, the update may already have completed.');

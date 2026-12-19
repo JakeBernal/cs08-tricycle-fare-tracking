@@ -31,7 +31,6 @@ export function renderSnapshot(target,r,{admin=false}={}){
     ]);
     const title=admin?'Saved fare record #'+r.source_fare_id+(r.saved_fare_linked?'':' · original deleted'):'Fare estimate you saved';
     block(target,title,[
-        ...(admin?[['Fare rate version','#'+r.fare_setting_id]]:[]),
         ['Base fare',money(r.base_fare)],['Additional charge',money(r.additional_charge)],
         ['Subtotal',money(r.subtotal)],['Discount',money(r.discount_amount)],
         ['Minimum applied',Number(r.minimum_fare_applied)?'Yes':'No'],['Saved estimate',money(r.estimated_fare)]
