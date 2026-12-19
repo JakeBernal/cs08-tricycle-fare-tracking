@@ -9,6 +9,31 @@ toggle.addEventListener('click', () => {
 nav.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); toggle.focus(); } });
 window.matchMedia('(min-width: 801px)').addEventListener('change', closeMenu);
+let logoutDialog, logoutTrigger;
+function openLogoutDialog(trigger) {
+    if (!logoutDialog) {
+        const dialog = document.createElement('dialog');
+        dialog.id = 'logout-dialog'; dialog.className = 'logout-dialog';
+        dialog.setAttribute('aria-labelledby', 'logout-title');
+        dialog.setAttribute('aria-describedby', 'logout-description');
+        const title = document.createElement('h2'); title.id = 'logout-title'; title.textContent = 'Log out of TRIKE?';
+        const description = document.createElement('p'); description.id = 'logout-description';
+        description.textContent = 'You will be signed out on this device. You can log in again to view your saved fares and reports.';
+        const actions = document.createElement('div'); actions.className = 'record-actions';
+        const stay = document.createElement('button'); stay.type = 'button'; stay.className = 'button button-light'; stay.textContent = 'Stay signed in'; stay.autofocus = true; stay.dataset.staySignedIn = '';
+        stay.addEventListener('click', () => dialog.close());
+        const leave = document.createElement('button'); leave.type = 'button'; leave.className = 'button'; leave.textContent = 'Log out'; leave.dataset.confirmLogout = '';
+        leave.addEventListener('click', () => { dialog.close(); logout(); });
+        actions.append(stay, leave); dialog.append(title, description, actions);
+        dialog.addEventListener('close', () => {
+            if (logoutTrigger && logoutTrigger.isConnected) logoutTrigger.focus();
+            logoutTrigger = null;
+        });
+        document.body.append(dialog); logoutDialog = dialog;
+    }
+    logoutTrigger = trigger;
+    if (!logoutDialog.open) logoutDialog.showModal();
+}
 function updateNavigation() {
     const session = readSession();
     const container = document.querySelector('.nav-auth');
@@ -35,7 +60,7 @@ function updateNavigation() {
     if (session) {
         const link = document.createElement('a'); link.href = landingPage(session.user.role); link.className = 'button button-outline'; link.textContent = session.user.role === 'admin' ? 'Admin dashboard' : 'My account';
         if (['dashboard', 'admin'].includes(document.body.dataset.page)) link.setAttribute('aria-current', 'page');
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'button'; button.textContent = 'Log out'; button.addEventListener('click', logout);
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'button'; button.textContent = 'Log out'; button.addEventListener('click', event => openLogoutDialog(event.currentTarget));
         container.replaceChildren(link, button);
     }
     document.querySelectorAll('[data-page]').forEach(link => { if (link.tagName === 'A' && link.dataset.page === document.body.dataset.page) link.setAttribute('aria-current', 'page'); });

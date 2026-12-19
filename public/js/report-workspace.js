@@ -38,6 +38,62 @@ export function renderSnapshot(target,r,{admin=false}={}){
     if(!admin)target.append(el('p',(!r.saved_fare_linked?'The original saved fare is no longer in your history; this report keeps its saved amounts. ':'')+
         'These amounts were saved with your estimate. Later rate changes don\u2019t affect them.','report-note'));
 }
+function summaryBlock(target,title,rows){
+    const section=el('section',undefined,'report-block');
+    section.append(el('h3',title));values(section,rows);target.append(section);
+}
+function summarySection(r){
+    const section=el('article',undefined,'report-summary-document');
+    section.append(el('h2','Fare report summary'),
+        el('p','Passenger-prepared summary from TRIKE, an academic fare tracking system. It is not an official finding of overcharging, liability, or refund by the LGU or TODA. Submit it yourself through the LGU or TODA\u2019s official channel.','report-note'));
+    summaryBlock(section,'Report',[
+        ['Reference',formatReference(r.reference)],['Status',states[r.status]||r.status],['Report type',reportTypes[r.report_type]||r.report_type]
+    ]);
+    summaryBlock(section,'Passenger & route',[
+        ['Passenger',r.passenger_name||'Not recorded'],['Fare category',categories[r.discount_type]||r.discount_type||'Not recorded'],
+        ['From',r.origin_name||'Not recorded'],['To',r.destination_name||'Not recorded'],['Distance',distance(r.distance_km)]
+    ]);
+    summaryBlock(section,'Fare comparison',[
+        ['Saved estimate',money(r.estimated_fare)],['Actual fare charged',money(r.actual_fare)],['Difference (actual - estimate)',money(r.difference_amount)]
+    ]);
+    summaryBlock(section,'Incident',[
+        ['When',dateNode(r.incident_at)],['Location',r.incident_location||'Not recorded'],['Plate number',r.plate_number||'Not recorded'],
+        ['Body number',r.body_number||'Not recorded'],['Description',r.description||'Not recorded']
+    ]);
+    summaryBlock(section,'Review',[
+        ['Submitted',dateNode(r.created_at)],['Updated',dateNode(r.updated_at)],
+        ...(r.closed_at?[['Closed',dateNode(r.closed_at)]]:[]),
+        ['Administrator feedback',r.admin_feedback||'No administrator feedback yet']
+    ]);
+    return section;
+}
+function summaryDialog(root){
+    const dialog=el('dialog',undefined,'report-summary'),content=el('div',undefined,'report-summary-content');
+    const actions=el('div',undefined,'record-actions');
+    const print=button('Print / Save as PDF',()=>window.print()),close=button('Close',()=>dialog.close());
+    print.dataset.printSummary='';close.dataset.closeSummary='';
+    actions.append(print,close);dialog.append(content,actions);root.append(dialog);
+    let copy=null,owner=null;
+    function cleanup(){
+        if(copy){copy.remove();copy=null;document.body.classList.remove('printing-report');}
+        content.replaceChildren();
+    }
+    dialog.addEventListener('close',()=>{
+        cleanup();
+        if(owner&&owner.isConnected&&owner.getClientRects().length)owner.focus();
+        owner=null;
+    });
+    return {
+        open(r,trigger){
+            cleanup();owner=trigger;
+            content.replaceChildren(summarySection(r));
+            copy=el('section',undefined,'report-print');copy.setAttribute('aria-hidden','true');copy.append(summarySection(r));
+            document.body.append(copy);document.body.classList.add('printing-report');
+            if(!dialog.open)dialog.showModal();
+        },
+        clear(){if(dialog.open)dialog.close();cleanup();}
+    };
+}
 function previewDialog(root,base){
     const dialog=el('dialog',undefined,'eligibility-preview'),caption=el('p'),image=el('img');
     dialog.setAttribute('aria-label','Private fare report evidence');
@@ -83,7 +139,7 @@ export function reportWorkspace(root,admin=false){
     const request=(path,options={})=>apiRequest(base+path,{authenticated:true,...options});
     const counts=el('div',undefined,'report-counts'),filters=el('form',undefined,'report-grid report-filters');
     const status=el('div',undefined,'notice'),list=el('div',undefined,'report-results'),pager=el('div',undefined,'record-actions');
-    const detail=el('section',undefined,'report-detail'),preview=previewDialog(root,base);
+    const detail=el('section',undefined,'report-detail'),preview=previewDialog(root,base),summary=admin?null:summaryDialog(root);
     const info=el('span'),prev=button('Previous',()=>refresh(page-1)),next=button('Next',()=>refresh(page+1));
     let page=1,version=0,applied=new URLSearchParams();
     status.setAttribute('role','status');status.tabIndex=-1;info.setAttribute('role','status');
@@ -101,7 +157,7 @@ export function reportWorkspace(root,admin=false){
     pager.append(prev,info,next);pager.hidden=detail.hidden=status.hidden=true;
     root.append(counts,filters,status,list,pager,detail);
     function clear(){
-        version++;preview.clear();detail.hidden=pager.hidden=status.hidden=true;
+        version++;preview.clear();summary?.clear();detail.hidden=pager.hidden=status.hidden=true;
         detail.replaceChildren();counts.replaceChildren();list.replaceChildren();
     }
     async function refresh(target=page){
@@ -128,7 +184,7 @@ export function reportWorkspace(root,admin=false){
         }catch(error){if(current===version)setStatus(status,error.message+' Choose Refresh reports to retry.');}
     }
     async function show(id,trigger){
-        const current=++version;preview.clear();detail.replaceChildren();detail.hidden=false;
+        const current=++version;preview.clear();summary?.clear();detail.replaceChildren();detail.hidden=false;
         const heading=el('h2','Loading report…'),bar=el('div',undefined,'card-toolbar');
         heading.tabIndex=-1;
         bar.append(heading,button('Close details',()=>{
@@ -146,6 +202,12 @@ export function reportWorkspace(root,admin=false){
                 ['Body number',r.body_number],['Description',r.description],['Declaration',r.declaration_accepted?'Accepted':'Not recorded']]);
             block(blocks,'Review',[...amounts(r),['Submitted',dateNode(r.created_at)],['Updated',dateNode(r.updated_at)],
                 ...(r.closed_at?[['Closed',dateNode(r.closed_at)]]:[]),['Administrator feedback',r.admin_feedback||'No feedback yet']]);
+            if(!admin){
+                const summaryAction=button('Print / save summary',event=>summary.open(r,event.currentTarget));
+                summaryAction.dataset.reportSummary='';
+                const summaryBar=el('div',undefined,'record-actions');summaryBar.append(summaryAction);
+                detail.append(el('p','Print or save a passenger summary to submit yourself to the LGU or TODA through its official channel.','report-note'),summaryBar);
+            }
             detail.append(el('h3','Private synthetic evidence'));
             if(!evidence.length)detail.append(el('p','No attachment was submitted.'));
             for(const file of evidence){

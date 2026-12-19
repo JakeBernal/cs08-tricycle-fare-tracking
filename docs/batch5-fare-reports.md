@@ -6,7 +6,11 @@ Target: V2 `feature/passenger-verification`, based on `21cb646`. This is a
 private academic review workflow. A discrepancy is **not** a finding of
 overcharging, liability, or entitlement to a refund. There is no publication,
 penalty, notification service or automated referral. Record an external referral
-in feedback only if one actually occurred.
+in feedback only if one actually occurred. A passenger may print or save a
+passenger-prepared summary from their own report detail to submit themselves
+through the LGU or TODA's official channel. The application does not transmit
+anything to the government and the summary states it is not an official finding.
+The receiving Lingayen office and official channel are not yet identified.
 
 ## Workflow and constraints
 
@@ -28,7 +32,12 @@ in feedback only if one actually occurred.
   dismissed. Clarification is passenger-visible feedback that starts or
   continues review, not a separate messaging channel. Terminal states cannot
   be reopened. All administrators can review reports, independently of the
-  designated eligibility reviewer list. No self-review.
+  designated eligibility reviewer list. No self-review. On their own report
+  detail, a passenger can choose **Print / save summary** to preview and print a
+  summary (reference, status, report type, route, amounts, incident details,
+  review timestamps and administrator feedback) for submission to the LGU or
+  TODA through its official channel. The summary omits passenger email, internal
+  IDs, rate versions and evidence bytes.
 - One optional image is submitted atomically with the report. The public
   fictional trip note is a **blank demonstration asset**, never an uploaded
   file. Only that unchanged image or an existing operator-allowlisted synthetic

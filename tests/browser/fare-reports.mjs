@@ -70,7 +70,7 @@ try{
         for(const width of [360,390,768,1440]){
             await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
             await run('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))');
-            const overflow=await run(`Array.from(document.querySelectorAll('body,main,.report-panel,.report-block,.report-results,.report-detail,.report-panel button,.report-panel select,.report-panel input:not([type=file])'))
+            const overflow=await run(`Array.from(document.querySelectorAll('body,main,.report-panel,.report-block,.report-results,.report-detail,.report-summary,.logout-dialog,.logout-dialog button,.report-panel button,.report-panel select,.report-panel input:not([type=file])'))
                 .filter(n=>n.clientWidth&&n.scrollWidth>n.clientWidth+2).map(n=>[n.id||n.className,n.scrollWidth,n.clientWidth])`);
             assert.deepEqual(overflow,[],label+' at '+width+'px: '+JSON.stringify(overflow));
             if(process.argv.includes('--screenshots')&&[390,1440].includes(width)){
@@ -100,6 +100,22 @@ try{
     await visible('#report-message[data-state=success]');await visible('.report-results article');
     await layouts('My Reports');await click('.report-results button');await visible('.report-detail .button-danger');
     await layouts('Passenger detail');
+    await click('.report-detail [data-report-summary]');
+    await visible('.report-summary[open]');
+    await layouts('Passenger summary');
+    const summaryText=await run(`document.querySelector('.report-summary').textContent`);
+    assert.ok(summaryText.includes('Fare report summary'));
+    assert.ok(summaryText.includes('not an official finding'));
+    assert.ok(summaryText.includes('No administrator feedback yet'));
+    assert.ok(summaryText.includes('FR-'),'summary contains the passenger reference');
+    assert.ok(!summaryText.includes('@'),'summary omits passenger email');
+    assert.ok(!summaryText.includes('version #'),'summary omits rate version');
+    assert.ok(await run(`document.querySelector('body > .report-print').textContent.includes('Fare report summary')`),'print-only summary is prepared');
+    assert.equal(await run(`document.body.classList.contains('printing-report')`),true);
+    await click('.report-summary [data-close-summary]');
+    await wait(`!document.querySelector('.report-summary').open`,'summary closes');
+    assert.equal(await run(`document.body.classList.contains('printing-report')`),false);
+    assert.equal(await run(`document.querySelector('body > .report-print')===null`),true);
     for(const id of [2,3]){
         f.state.fares.push({...f.state.fares[0],id});
         const result=await f.request('/api/reports',{user:101,method:'POST',body:{fare_id:id,report_type:'other',
@@ -125,8 +141,36 @@ try{
     await click('.report-detail .button-danger');await visible('.report-detail .notice[data-state=error]');
     await run(`document.querySelector('#report-feedback').value='Missing fictional details.'`);
     await click('.report-detail .button-danger');await visible('.report-dismissed');
+    await click('.nav-auth button');await visible('#logout-dialog[open]');
+    assert.ok(await run(`document.querySelector('#logout-dialog').getAttribute('aria-labelledby')==='logout-title'`),'logout dialog is labelled');
+    assert.ok(await run(`sessionStorage.length>0&&location.pathname==='/admin.html'`),'opening logout confirmation keeps the admin session');
+    await layouts('Logout confirmation');
+    await click('#logout-dialog [data-stay-signed-in]');
+    await wait(`!document.querySelector('#logout-dialog').open`,'stay signed in closes logout dialog');
+    await wait(`document.activeElement?.textContent==='Log out'`,'logout focus returns to trigger');
+    assert.ok(await run(`sessionStorage.length>0&&location.pathname==='/admin.html'`),'stay signed in keeps the admin session');
+    await click('.nav-auth button');await visible('#logout-dialog[open]');
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});
+    await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});
+    await wait(`!document.querySelector('#logout-dialog').open`,'Escape closes logout dialog');
+    assert.ok(await run(`sessionStorage.length>0&&location.pathname==='/admin.html'`),'Escape keeps the admin session');
     await login(101);await click('a[data-passenger-reports]');await visible('.report-resolved');
     assert.ok(await run(`document.querySelector('.report-results').textContent.includes('Reviewed fictional charge.')`));
+    await run(`Array.from(document.querySelectorAll('.report-results article')).find(a=>a.querySelector('.report-resolved')).querySelector('button').click()`);
+    await visible('.report-detail [data-report-summary]');
+    await click('.report-detail [data-report-summary]');
+    await visible('.report-summary[open]');
+    assert.ok(await run(`document.querySelector('.report-summary').textContent.includes('Reviewed fictional charge.')`),'summary includes reviewed feedback');
+    assert.ok(await run(`document.querySelector('body > .report-print').textContent.includes('Resolved')`),'print summary includes current status');
+    await click('.report-summary [data-close-summary]');
+    await wait(`!document.querySelector('.report-summary').open`,'summary closes after review');
+    await click('.nav-auth button');await visible('#logout-dialog[open]');
+    assert.ok(await run(`sessionStorage.length>0&&location.pathname==='/reports.html'`),'opening logout confirmation keeps the passenger session');
+    await click('#logout-dialog [data-confirm-logout]');
+    await wait(`location.pathname==='/login.html'`,'confirmed logout redirects to login');
+    await visible('#form-status');
+    assert.ok(await run(`document.querySelector('#form-status').textContent.includes('You have been logged out.')`),'confirmed logout shows the logged-out message');
+    assert.equal(await run(`sessionStorage.length`),0);
     assert.deepEqual(errors,[]);assert.deepEqual(f.state.reports.map(r=>r.status),['resolved','dismissed','withdrawn']);
     console.log('PASS: guest redirect, login, calculator, save, history, submission, evidence, withdrawal, filtering, review, resolution, dismissal and passenger feedback.');
 }finally{
