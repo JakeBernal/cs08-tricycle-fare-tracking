@@ -14,21 +14,30 @@ export const reportTypes={
 const states={pending_review:'Pending review',under_review:'Under review',resolved:'Resolved',dismissed:'Dismissed',withdrawn:'Withdrawn'};
 const events={...states,submitted:'Report submitted',clarification:'Clarification requested',evidence_added:'Evidence attached',evidence_read:'Evidence viewed'};
 const badge=state=>el('span',states[state],'report-state report-'+state);
+const referenceHint='Keep this to check your report.';
+export function formatReference(value){
+    const match=/^FR-([A-F0-9]{16})$/.exec(String(value??''));
+    return match?['FR',...match[1].match(/.{4}/g)].join('-'):String(value??'');
+}
 const amounts=r=>[['Estimated',money(r.estimated_fare)],['Actual',money(r.actual_fare)],['Difference',money(r.difference_amount)]];
 function block(target,title,rows){
     const section=el('section',undefined,'report-block');
     section.append(el('h3',title));values(section,rows);target.append(section);
 }
-export function renderSnapshot(target,r){
+export function renderSnapshot(target,r,{admin=false}={}){
     block(target,'Passenger & route',[
         ['Passenger',r.passenger_name],['Email',r.passenger_email],['Fare category',categories[r.discount_type]],
         ['From',r.origin_name],['To',r.destination_name],['Distance',distance(r.distance_km)]
     ]);
-    block(target,'Saved fare #'+r.source_fare_id+(r.saved_fare_linked?'':' · original deleted'),[
-        ['Settings version','#'+r.fare_setting_id],['Base fare',money(r.base_fare)],['Additional charge',money(r.additional_charge)],
+    const title=admin?'Saved fare record #'+r.source_fare_id+(r.saved_fare_linked?'':' · original deleted'):'Fare estimate you saved';
+    block(target,title,[
+        ...(admin?[['Fare rate version','#'+r.fare_setting_id]]:[]),
+        ['Base fare',money(r.base_fare)],['Additional charge',money(r.additional_charge)],
         ['Subtotal',money(r.subtotal)],['Discount',money(r.discount_amount)],
         ['Minimum applied',Number(r.minimum_fare_applied)?'Yes':'No'],['Saved estimate',money(r.estimated_fare)]
     ]);
+    if(!admin)target.append(el('p',(!r.saved_fare_linked?'The original saved fare is no longer in your history; this report keeps its saved amounts. ':'')+
+        'These amounts were saved with your estimate. Later rate changes don\u2019t affect them.','report-note'));
 }
 function previewDialog(root,base){
     const dialog=el('dialog',undefined,'eligibility-preview'),caption=el('p'),image=el('img');
@@ -54,8 +63,8 @@ function passengerCards(reports,show){
     const cards=el('div',undefined,'report-blocks');
     for(const r of reports){
         const card=el('article',undefined,'report-block');
-        card.append(badge(r.status),el('h3',r.reference),el('strong',reportTypes[r.report_type]),
-            el('p',r.origin_name+' → '+r.destination_name));
+        card.append(badge(r.status),el('h3','Fare report'),el('p','Reference '+formatReference(r.reference),'report-reference'),
+            el('strong',reportTypes[r.report_type]),el('p',r.origin_name+' → '+r.destination_name));
         values(card,[['Incident',dateNode(r.incident_at)],...amounts(r),['Submitted',dateNode(r.created_at)],
             ['Updated',dateNode(r.updated_at)],['Feedback',r.admin_feedback||'No feedback yet']]);
         card.append(button('View report',event=>show(r.id,event.currentTarget)));
@@ -130,10 +139,10 @@ export function reportWorkspace(root,admin=false){
         try{
             const {report:r,events:history,evidence}=await request('/'+id);
             if(current!==version)return;
-            heading.textContent=r.reference;
+            heading.textContent='Fare report';
             const blocks=el('div',undefined,'report-blocks');
-            detail.append(badge(r.status),el('h3',reportTypes[r.report_type]),blocks);
-            renderSnapshot(blocks,r);
+            detail.append(el('p','Reference '+formatReference(r.reference)+' · '+referenceHint,'report-reference'),badge(r.status),el('h3',reportTypes[r.report_type]),blocks);
+            renderSnapshot(blocks,r,{admin});
             block(blocks,'Incident',[['When',dateNode(r.incident_at)],['Location',r.incident_location],['Plate',r.plate_number],
                 ['Body number',r.body_number],['Description',r.description],['Declaration',r.declaration_accepted?'Accepted':'Not recorded']]);
             block(blocks,'Review',[...amounts(r),['Submitted',dateNode(r.created_at)],['Updated',dateNode(r.updated_at)],

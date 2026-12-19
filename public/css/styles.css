@@ -487,6 +487,8 @@ body[data-page="calculator"] .site-header{position:relative;z-index:1100}
 .report-filters,.report-block,.report-comparison{padding:18px;background:#f8f6fb;border:1px solid var(--border);border-radius:14px;min-width:0}
 .report-block h3{margin:8px 0}
 .report-block .profile-details{margin:8px 0}
+.report-reference{margin:6px 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.report-note{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}
 .report-block .profile-details>div{padding:9px 0}
 .report-block dd,.report-timeline p{white-space:pre-wrap}
 .report-comparison{grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(115deg,var(--navy),var(--purple));color:white;font-size:.875rem}

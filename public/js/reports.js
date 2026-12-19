@@ -5,7 +5,7 @@ import {ownedRecords,requirePassenger} from './passenger-data.js';
 import {link} from './passenger-ui.js';
 import {phtInstant,validateUpload} from './eligibility-ui.js';
 import {money} from './fare-view.js';
-import {reportWorkspace,reportTypes,renderSnapshot} from './report-workspace.js';
+import {reportWorkspace,reportTypes,renderSnapshot,formatReference} from './report-workspace.js';
 
 const get=id=>document.getElementById(id);
 const message=get('report-message');
@@ -90,7 +90,7 @@ function formFor(user,fare){
         }
         get('report-entry').hidden=true;form.reset();attachment=null;
         window.history.replaceState(null,'','/reports.html');
-        setStatus(message,saved.message+' Reference: '+saved.report.reference+' · Pending review.','success');
+        setStatus(message,saved.message+' Reference '+formatReference(saved.report.reference)+' — keep this to check its status. Pending review.','success');
         message.focus();history();
     });
     sync();get('report-entry').hidden=false;
